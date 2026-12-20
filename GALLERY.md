@@ -1,8 +1,12 @@
-# 谷屿 v1.2.2 · 界面与产品图
+# 谷屿 v1.2.3 · 界面与产品图
 
-[这一版的介绍](README.md) · [发布说明与下载](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2) · [English](README.en.md)
+[这一版的介绍](README.md) · [发布说明与下载](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.3) · [English](README.en.md)
 
 实物示例只供浏览，退出后不会写入自己的收藏。操作演示中的交易使用测试数据。
+
+## 横向切页与斜向滚动
+
+<p align="center"><a href="docs/assets/swipe.jpg"><img src="docs/assets/swipe.jpg" width="94%" alt="横向切换主页面，斜向滑动减少误触"></a></p>
 
 ## IP 库管理
 
@@ -12,7 +16,7 @@
 
 ## 买入、挂单与两次成交
 
-以下是 1.2.2 的界面演示，使用模拟交易。点击图片可以看原图。
+以下是 1.2.3 的界面演示，使用模拟交易。点击图片可以看原图。
 
 <p align="center">
   <a href="docs/assets/quantity.jpg"><img src="docs/assets/quantity.jpg" width="31%" alt="录入 15 件"></a>
@@ -60,7 +64,7 @@
   <a href="docs/assets/samples.jpg"><img src="docs/assets/samples.jpg" width="90%" alt="3 个 IP 的 9 件实物示例"></a>
 </p>
 
-## v1.2.2 产品海报
+## v1.2.3 产品海报
 
 <p align="center">
   <a href="docs/assets/poster.png"><img src="docs/assets/poster.png" width="44%" alt="社区海报"></a>

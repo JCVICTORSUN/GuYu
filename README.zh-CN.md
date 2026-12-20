@@ -1,12 +1,12 @@
-# 谷屿 v1.2.2 使用指南
+# 谷屿 v1.2.3 使用指南
 
-[返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/Guyu-1.2.2-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
+[返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/Guyu-1.2.3-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
 
 谷屿是一款离线的 Android 谷子收藏手账。用它记下买了什么、花了多少钱，还有哪些周边没到货。
 
 ## 开始使用
 
-在 Android 9 或更高版本的手机上下载 `Guyu-1.2.2-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2)和[文件校验值](BUILD.md)，按系统提示安装。
+在 Android 9 或更高版本的手机上下载 `Guyu-1.2.3-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.3)和[文件校验值](BUILD.md)，按系统提示安装。
 
 首次启动时阅读隐私政策和用户协议，填写一个仅保存在这台设备上的用户名。跟着三步引导操作，或从「我的 → 新手引导」重新查看。无需手机号和验证码。首次安装时，自己的首页和 IP 库都是空的。
 
@@ -18,7 +18,11 @@
 
 想先熟悉界面，可以在首页点「看示例」。示例只读，点「退出示例」回到自己的收藏。实物示例只供浏览，退出后不会写入自己的收藏。操作演示中的交易使用测试数据。
 
-在四个主页面左右滑动，依次切换首页、IP 库、统计和我的。也可以直接点底部图标。
+## 左右滑动切换页面
+
+横向滑动依次切换首页、IP 库、统计和我的。上下滚动时，即使手指略微往旁边偏，也更不容易翻到另一页。编辑、选择和弹窗中仍会停在当前页。
+
+<p align="center"><a href="docs/assets/swipe.jpg"><img src="docs/assets/swipe.jpg" width="94%" alt="横向切换主页面，斜向滑动减少误触"></a></p>
 
 ## 记下第一笔
 

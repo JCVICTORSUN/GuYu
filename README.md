@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://jcvictorsun.github.io/GuYu/"><img width="100%" src="docs/assets/cover.jpg" alt="谷屿 Android 版，实物示例收藏首页与花费统计"></a></p>
 
-<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/Guyu-1.2.2-Android.apk"><strong>下载 Android 版</strong></a> &nbsp; · &nbsp; <a href="README.zh-CN.md"><strong>中文图文指南</strong></a> &nbsp; · &nbsp; <a href="README.en.md"><strong>English</strong></a> &nbsp; · &nbsp; <a href="CHANGELOG.md"><strong>版本记录</strong></a> &nbsp; · &nbsp; <a href="https://jcvictorsun.github.io/GuYu/"><strong>产品页</strong></a></p>
+<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/Guyu-1.2.3-Android.apk"><strong>下载 Android 版</strong></a> &nbsp; · &nbsp; <a href="README.zh-CN.md"><strong>中文图文指南</strong></a> &nbsp; · &nbsp; <a href="README.en.md"><strong>English</strong></a> &nbsp; · &nbsp; <a href="CHANGELOG.md"><strong>版本记录</strong></a> &nbsp; · &nbsp; <a href="https://jcvictorsun.github.io/GuYu/"><strong>产品页</strong></a></p>
 
 <p align="center">
   <img src="docs/assets/android.svg" height="24" alt="Android 9 及以上">
@@ -45,9 +45,15 @@
 
 [逐步看这笔交易](https://jcvictorsun.github.io/GuYu/#walkthrough) · [查看全部操作图](GALLERY.md)
 
+## v1.2.3 · 左右切页更轻松
+
+从首页向左滑，依次打开 IP 库、统计和我的。横滑距离稍短也能翻页，斜着上下浏览时更不容易误切。动画节奏保持不变。
+
+<p align="center"><a href="docs/assets/swipe.jpg"><img src="docs/assets/swipe.jpg" width="94%" alt="横向切换主页面，斜向滑动减少误触"></a></p>
+
 ## 在 IP 库长按，直接整理收藏
 
-**v1.2.2 新增**　长按一个 IP 可以改名，也能继续勾选，批量删除空 IP。确认前会列出要删和会保留的作品。有关联谷子或回收站记录的 IP 会保留，误删空 IP 后可以立即撤销。
+长按一个 IP 可以改名，也能继续勾选，批量删除空 IP。确认前会列出要删和会保留的作品。有关联谷子或回收站记录的 IP 会保留，误删空 IP 后可以立即撤销。
 
 <p align="center">
   <a href="docs/assets/ip.png"><img src="docs/assets/ip.png" width="78%" alt="长按、改名、多选和删除前确认"></a>
@@ -64,9 +70,9 @@
 
 ## 安装和升级
 
-[下载 Guyu-1.2.2-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/Guyu-1.2.2-Android.apk) · [核对 SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/SHA256SUMS.txt) · [发布说明](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2)
+[下载 Guyu-1.2.3-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/Guyu-1.2.3-Android.apk) · [核对 SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/SHA256SUMS.txt) · [发布说明](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.3)
 
-适用于 Android 9 及以上系统。已安装公开版 1.1 至 1.2.1 的用户，请先备份，再直接覆盖安装。无需卸载。首次安装从空白收藏开始，填写的用户名只保存在本机。
+适用于 Android 9 及以上系统。已安装公开版 1.1 至 1.2.2 的用户，请先备份，再直接覆盖安装。无需卸载。首次安装从空白收藏开始，填写的用户名只保存在本机。
 
 > [!IMPORTANT]
 > 收藏不会自动同步到云端。卸载、清除数据或换机前，请把 ZIP 备份另存到安全的位置。CSV 只含表格明细，不能恢复图片。
@@ -75,6 +81,7 @@
 
 | 版本 | 这次更新了什么 | 这一版的资料 |
 | --- | --- | --- |
+| [v1.2.3](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.3) | 横向切页更轻松，减少斜滑误触 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.3/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.3) |
 | [v1.2.2](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2) | 长按整理 IP，单选改名、多选删除 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.2/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.2) |
 | [v1.2.1](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.1) | 闲鱼成交手续费自动估算 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.1/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.1) |
 | [v1.2.0](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.0) | 复数均价、多平台挂单与分批出谷 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.0/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.0) |

@@ -235,6 +235,9 @@ const Pager=(()=>{
     h.push({x:e.clientX,t:e.timeStamp});
     while(h.length>1&&e.timeStamp-h[0].t>100)h.shift();
   }
+  // Direction is independent of the travel threshold. A short, flat swipe
+  // should be easier, but a diagonal scroll must never get a velocity shortcut.
+  function horizontal(dx,dy){return Math.abs(dx)>=Math.abs(dy)*1.55;}
   function move(e){
     const d=drag;
     if(!d||e.pointerId!==d.id)return;
@@ -243,11 +246,20 @@ const Pager=(()=>{
       if(Math.max(Math.abs(dx),Math.abs(dy))<9)return;
       // Vertical scrolling remains completely native, including inertial scroll.
       if(d.hold){clearTimeout(d.hold);d.hold=0;}
-      if(Math.abs(dx)<Math.abs(dy)*1.25||!possible()){releasePointer();return;}
+      if(!possible()){releasePointer();return;}
+      if(!horizontal(dx,dy)){
+        // Give a few noisy initial pixels a chance to settle, never lock
+        // a predominantly vertical stroke later in the same gesture.
+        if(Math.abs(dx)<=Math.abs(dy)*1.2||Math.abs(dx)>=15)releasePointer();
+        return;
+      }
       d.origin=takeOver();d.locked=true;
       cancelWarmup();blockClick=true;
       try {track.setPointerCapture(e.pointerId);}catch(_){}
       if(Motion.allows()){markMoving(true);track.classList.add('dragging');}
+    } else if(Math.abs(dy)>=18&&Math.abs(dx)<Math.abs(dy)*1.3){
+      // Cancel a turn toward vertical, even if the pointer later curves back.
+      cancelDrag();return;
     }
     record(d,e);position(d,dx);
   }
@@ -256,14 +268,15 @@ const Pager=(()=>{
     if(!d||e.pointerId!==d.id)return;
     if(!d.locked){releasePointer();return;}
     if(!possible()){cancelDrag();return;}
-    const dx=e.clientX-d.x0;
+    const dx=e.clientX-d.x0,dy=e.clientY-d.y0;
+    if(!horizontal(dx,dy)){cancelDrag();return;}
     record(d,e);position(d,dx);
     releasePointer();
     const speed=releaseVelocity(d.history);
     const forward=-speed*d.dir,stretch=-dx*d.dir;
     const distance=Math.abs(d.x);
-    const enough=distance>=Math.min(134,d.width*.235);
-    const flick=forward>.46&&distance>=Math.max(22,d.width*.05);
+    const enough=distance>=Math.min(124,d.width*.215);
+    const flick=forward>.44&&distance>=Math.max(22,d.width*.05);
     if(peer&&stretch>=12&&forward>-.38&&(enough||flick))adopt(d.x,d.width,speed);
     else settle(d.x,d.width,false);
   }

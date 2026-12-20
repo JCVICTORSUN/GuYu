@@ -2,6 +2,14 @@
 
 按 Android 安装包中的版本号排列。每一版的源码、截图和安装包都固定在对应标签。
 
+## v1.2.3 · 横向切页更轻松，减少斜滑误触
+
+[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.3) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.3/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.3) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/Guyu-1.2.3-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/SHA256SUMS.txt)
+
+- **横向少滑一点就能翻页。** 慢滑距离由屏幕宽度的 23.5% 调至 21.5%，短促横滑的速度要求也略微降低。
+- **斜着翻看时更稳。** 起手和松手都会判断方向。手指先横移、随后明显转向上下时，会取消本次翻页。
+- 保留原有跟手动画、短拖回弹、系统边缘返回和 IP 长按操作。筛选、编辑或多选时不会切页。
+
 ## v1.2.2 · 长按整理 IP，单选改名、多选删除
 
 [发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.2/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.2) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/Guyu-1.2.2-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/SHA256SUMS.txt)
