@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="record" android:enabled="true"
+        android:icon="@drawable/shortcut_new" android:shortcutShortLabel="@string/quick_record">
+        <intent android:action="com.jcvictor.guyu.archive.NEW" android:targetPackage="com.jcvictor.guyu.archive"
+            android:targetClass="com.jcvictor.guyu.archive.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="waiting" android:enabled="true"
+        android:icon="@drawable/shortcut_waiting" android:shortcutShortLabel="@string/quick_waiting">
+        <intent android:action="com.jcvictor.guyu.archive.WAITING" android:targetPackage="com.jcvictor.guyu.archive"
+            android:targetClass="com.jcvictor.guyu.archive.MainActivity" />
+    </shortcut>
+</shortcuts>

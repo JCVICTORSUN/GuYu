@@ -1,0 +1,6 @@
+# Keep packaged resources byte-for-byte identical to the tagged Android assets.
+* -text
+*.webp binary
+*.png binary
+*.jpg binary
+*.mp4 binary
