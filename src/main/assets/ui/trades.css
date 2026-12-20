@@ -98,6 +98,10 @@
 .money-row .res-currency{color:#6892ad;font:550 16px var(--digits);margin-left:auto}
 .money-row input{flex:0 1 auto;text-align:right;max-width:52%}
 .main-price{padding-bottom:0}.main-price input{font-size:21px;color:#067ebd}
+.fee-reference{color:#41667f;font-weight:500}
+.fee-explain{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:6px;margin-top:2px}
+.fee-explain>span:last-child{color:#327394}
+.fee-reset{min-height:36px;min-width:60px;justify-content:flex-end;margin:-8px 0;font-size:12px;font-weight:600;color:#0076a9}
 .trade-price-hint{padding:4px 0 13px;text-align:right;color:#648399;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .quote-dock small{display:block;color:var(--soft);font-size:12px;line-height:1.6}.quote-dock strong{display:block;overflow-wrap:anywhere;color:#057fb4;font:720 22px/1.25 var(--digits)}
 .quote-dock>.primary{flex:none;min-width:40%}.res-dock button{padding:0 10px}

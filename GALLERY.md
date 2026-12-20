@@ -1,13 +1,13 @@
-# 谷屿 v1.2.0 · 界面与产品图
+# 谷屿 v1.2.1 · 界面与产品图
 
-[这一版的介绍](README.md) · [发布说明与下载](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.0) · [English](README.en.md)
+[这一版的介绍](README.md) · [发布说明与下载](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.1) · [English](README.en.md)
 
 实物示例只供浏览，退出后不会写入自己的收藏。操作演示中的交易使用测试数据。
 
-## 复数与分批出谷
+## 闲鱼手续费估算
 
 <p align="center">
-  <a href="docs/assets/resale.png"><img src="docs/assets/resale.png" width="90%" alt="从复数均价到多平台挂单、分批售出"></a>
+  <a href="docs/assets/fee.png"><img src="docs/assets/fee.png" width="90%" alt="自动估算、手动改费与恢复自动"></a>
 </p>
 
 ## 初次使用
@@ -41,7 +41,7 @@
   <a href="docs/assets/samples.jpg"><img src="docs/assets/samples.jpg" width="90%" alt="3 个 IP 的 9 件实物示例"></a>
 </p>
 
-## v1.2.0 产品海报
+## v1.2.1 产品海报
 
 <p align="center">
   <a href="docs/assets/poster.png"><img src="docs/assets/poster.png" width="44%" alt="社区海报"></a>

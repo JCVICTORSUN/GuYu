@@ -192,6 +192,18 @@ const Resale=(()=>{
       </div>`:''}
       ${remaining&&s.ads?'<p class="res-small">其他平台也在卖？点「添加挂单」单独设置价格和邮费。</p>':''}`;
   }
+  const platformOf=p=>M.platformName((p.custom?p.customName:p.platform).trim());
+  const xianyuSale=p=>p.kind==='sales'&&platformOf(p)==='闲鱼';
+  // Keep the manual value (including zero) separate from other platforms.
+  // A null override means the live estimate follows the sale total.
+  const feeText=p=>xianyuSale(p)?p.xyFee??M.decimal(M.xianyuFee(validPrice(p.price))):p.fee;
+  function feeHelp(p){
+    if(!xianyuSale(p))return (p.ship==='extra'?'商品价不含邮费。买家另付填入另收邮费，寄件花费填入寄件费。':p.ship==='included'?'商品价已包邮，只扣你支付的寄件费和手续费。':'自提不计邮费。')+' 费用按整单填，留空按 0 元。';
+    const shipping={included:'包邮，扣除实际寄件费',extra:'另收邮费计入实收，寄件费另扣',local:'自提不计邮费'}[p.ship];
+    const mode=p.xyFee===null?'<span>自动估算，可修改</span>':btn('res-fee-auto','恢复自动','fee-reset','','恢复按 0.6% 自动估算');
+    return `<div class="fee-reference">参考：闲鱼个人卖家 0.6% · 鱼小铺 1.6%</div>
+      <div class="fee-explain"><span>${shipping}</span>${mode}</div>`;
+  }
   function openForm(kind,id='',source=''){
     if(S.draft){show({type:'draft',next:()=>openForm(kind,id,source)});return;}
     const x=thing(page().id),listed=kind==='offers',prior=(x[kind]||[]).find(a=>a.id===id);
@@ -206,7 +218,13 @@ const Resale=(()=>{
       price:r?M.decimal(ad?M.gross(ad,true):r.fen):'',auto:!!ad,rate:ad?.fen,
       ship:r?.ship||'included',post:number('post'),buyerPost:number('buyerPost'),fee:number('fee'),
       note:r?.note||'',day:prior?.day||(ad?.day>M.today()?ad.day:(x.day>M.today()?x.day:M.today())),
-      dirty:false};
+      xyFee:null,dirty:false};
+    if(xianyuSale(q)){
+      // Preserve settled legacy amounts and explicit listing fees on conversion.
+      const keep=prior?prior.feeMode!=='auto'||prior.fee!==M.xianyuFee(prior.fen):ad&&(ad.fee||ad.feeMode==='manual');
+      if(keep)q.xyFee=M.decimal(r.fee);
+      q.fee='';
+    }else if(r?.feeMode==='manual'&&!r.fee)q.fee='0.00';
     push(q);
   }
   const fieldWidth=v=>Math.max(1,Math.min(11.5,(v||'0.00').length+.35));
@@ -241,8 +259,8 @@ const Resale=(()=>{
         </div>
         ${p.ship==='extra'?priceRow('trade-buyer','另收邮费',p.buyerPost):''}
         ${p.ship!=='local'?priceRow('trade-post',ad?'预计寄件费':'实际寄件费',p.post):''}
-        ${priceRow('trade-fee','手续费',p.fee)}
-        <div class="field-help">${p.ship==='extra'?'商品价不含邮费。买家另付填入另收邮费，寄件花费填入寄件费。':p.ship==='included'?'商品价已包邮，只扣你支付的寄件费和手续费。':'自提不计邮费。'} 费用按整单填，留空按 0 元。</div>
+        ${priceRow('trade-fee','手续费',feeText(p))}
+        <div class="field-help" id="tradeFeeHelp">${feeHelp(p)}</div>
       </section>
       <section class="glass form-box"><label class="note-field"><span>${ic('NotebookPen',18)}备注</span>
         <textarea rows="2" maxlength="500" data-field="trade-note" aria-label="出谷备注" placeholder="选填，记录挂单或成交细节">${h(p.note)}</textarea></label></section>
@@ -256,18 +274,20 @@ const Resale=(()=>{
     return p.source?'已带入挂单价格，成交金额可修改':'填写本次售出的商品总价';
   }
   function readQuote(p){
-    const amt=(key,label,required=false)=>{
+    const amt=(value,label,required=false)=>{
       let num;
-      try{num=M.parseFen(p[key]);}catch{throw Error(label+'请填非负金额，最多两位小数');}
+      try{num=M.parseFen(value);}catch{throw Error(label+'请填非负金额，最多两位小数');}
       if(required&&num===null)throw Error('请填写'+label);
       return num??0;
     };
     const ad=p.kind==='offers',qty=M.parseCount(p.count);
     if(qty>p.limit)throw Error('本次最多可填 '+p.limit+' 件');
-    const r={id:p.entry,platform:M.platformName((p.custom?p.customName:p.platform).trim()),day:p.day,qty,
-      fen:amt('price',ad?'标价':'成交总价',true),ship:p.ship,
-      buyerPost:p.ship==='extra'?amt('buyerPost','另收邮费'):0,post:p.ship==='local'?0:amt('post','寄件费'),
-      fee:amt('fee','手续费'),note:p.note.trim()};
+    const r={id:p.entry,platform:platformOf(p),day:p.day,qty,
+      fen:amt(p.price,ad?'标价':'成交总价',true),ship:p.ship,
+      buyerPost:p.ship==='extra'?amt(p.buyerPost,'另收邮费'):0,post:p.ship==='local'?0:amt(p.post,'寄件费'),
+      fee:amt(feeText(p),'手续费'),note:p.note.trim()};
+    if(xianyuSale(p))r.feeMode=p.xyFee===null?'auto':'manual';
+    else if(ad&&r.platform==='闲鱼'&&p.fee.trim())r.feeMode='manual';
     if(M.gross(r,ad)>M.MAX_PRICE)throw Error('总价不能超过 99999999.99 元');
     return r;
   }
@@ -286,6 +306,11 @@ const Resale=(()=>{
     return '';
   }
 
+  function updateFee(p,refreshHelp=false){
+    const el=$('[data-field="trade-fee"]',main),fee=feeText(p);
+    if(el&&el.value!==fee){el.value=fee;el.style.width=fieldWidth(fee)+'ch';}
+    if(refreshHelp)changeContent('#tradeFeeHelp',feeHelp(p));
+  }
   function updateQuote(p){
     const net=$('#tradeNet',dock),hintText=$('#tradePriceHint',main);
     if(net)net.textContent=estimate(p);
@@ -304,7 +329,10 @@ const Resale=(()=>{
     const k=({'trade-qty':'count','trade-platform':'customName','trade-price':'price',
       'trade-note':'note','trade-fee':'fee','trade-post':'post','trade-buyer':'buyerPost'})[key];
     if(!k||p.type!=='quote')return;
-    p[k]=value;p.dirty=true;
+    const wasXy=xianyuSale(p),wasAuto=wasXy&&p.xyFee===null;
+    if(k==='fee'&&wasXy)p.xyFee=value;
+    else p[k]=value;
+    p.dirty=true;
     if(['price','post','buyerPost','fee'].includes(k))$('[data-field="'+key+'"]',main).style.width=fieldWidth(value)+'ch';
     if(k==='price')p.auto=false;
     if(k==='count'&&p.auto&&validQty(p.count)){
@@ -312,6 +340,8 @@ const Resale=(()=>{
       const field=$('[data-field="trade-price"]',main);
       field.value=p.price;field.style.width=fieldWidth(p.price)+'ch';
     }
+    const refresh=wasXy!==xianyuSale(p)||(k==='fee'&&wasAuto);
+    if(refresh||k==='price'||k==='count')updateFee(p,refresh);
     updateQuote(p);
   }
   function step(k){
@@ -394,6 +424,9 @@ const Resale=(()=>{
       case 'res-platform':
         p.custom=k==='其他';p.platform=p.custom?p.customName:k;p.dirty=true;render();
         if(p.custom)focusField('trade-platform');break;
+      case 'res-fee-auto':
+        if(p.type!=='quote'||!xianyuSale(p))break;
+        p.xyFee=null;p.dirty=true;updateFee(p,true);updateQuote(p);break;
       case 'res-ship':p.ship=k;p.dirty=true;render();break;
       case 'res-date':show({type:'date',target:'trade',title:p.kind==='offers'?'挂单日期':'成交日期',day:p.day,month:p.day.slice(0,7)});break;
       case 'res-save':await save();break;

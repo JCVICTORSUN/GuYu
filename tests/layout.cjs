@@ -10,6 +10,14 @@ const {open}=require('./browser.cjs');
  const sweep=async page=>{
    for(const [width,height] of sizes){
      await size(width,height);await check(page+' '+width+'x'+height);
+     if(page.startsWith('guide '))await eq(`(()=>{
+       const stage=$('.guide-stage'),box=stage.getBoundingClientRect();
+       if(!box.width)return true;
+       const tag=stage.querySelector('small').getBoundingClientRect();
+       // The whole label must be inside the rounded corner, even when overflow is clipped.
+       const r=parseFloat(getComputedStyle(stage).borderBottomRightRadius);
+       return Math.hypot(Math.max(0,tag.right-box.right+r),Math.max(0,tag.bottom-box.bottom+r))<=r+0.5;
+     })()`,true);
      if(page==='example')await eq('Math.abs($(".sample-nav").getBoundingClientRect().left+$(".sample-nav").offsetWidth/2-innerWidth/2)<1',true);
    }
    await size(360,700);

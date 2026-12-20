@@ -1,12 +1,12 @@
-# 谷屿 v1.2.0 使用指南
+# 谷屿 v1.2.1 使用指南
 
-[返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/Guyu-1.2.0-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
+[返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/Guyu-1.2.1-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
 
 谷屿是一款离线的 Android 谷子收藏手账。用它记下买了什么、花了多少钱，还有哪些周边没到货。
 
 ## 开始使用
 
-在 Android 9 或更高版本的手机上下载 `Guyu-1.2.0-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.0)和[文件校验值](BUILD.md)，按系统提示安装。
+在 Android 9 或更高版本的手机上下载 `Guyu-1.2.1-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.1)和[文件校验值](BUILD.md)，按系统提示安装。
 
 首次启动时阅读隐私政策和用户协议，填写一个仅保存在这台设备上的用户名。跟着三步引导操作，或从「我的 → 新手引导」重新查看。无需手机号和验证码。首次安装时，自己的首页和 IP 库都是空的。
 
@@ -58,10 +58,10 @@
 
 **核对实收。** 实收 = 成交总价 + 另收邮费 − 实际寄件费 − 手续费。包邮时无需重复加邮费。到「我的 → 出谷管理」切换待卖、已售和可出谷，在已售里按成交日期查看实收。购买花费仍按下单日期统计。
 
-本版手续费按实际情况手动填写。下图演示如何从记入复数开始，分批记录两笔成交。
+**闲鱼成交的估算。** 填入成交总价后，谷屿会按 0.6% 预填手续费。包邮、另收邮费和自提都按商品成交总价算。按实际账单改费后，点「恢复自动」可以重新估算。界面显示的费率仅供参考。
 
 <p align="center">
-  <a href="docs/assets/resale.png"><img src="docs/assets/resale.png" width="90%" alt="从复数均价到多平台挂单、分批售出"></a>
+  <a href="docs/assets/fee.png"><img src="docs/assets/fee.png" width="90%" alt="自动估算、手动改费与恢复自动"></a>
 </p>
 
 ## 备份、换机和恢复

@@ -164,6 +164,8 @@ const Model = (() => {
   const offers=x=>x.offers||[];
   const sold=x=>x.sales||[];
   const gross=(r,isOffer=false)=>r.fen*(isOffer?r.qty:1);
+  // Six per thousand of the sale total only. Round once, in whole fen.
+  const xianyuFee=fen=>fen==null?null:Math.floor((fen*6+500)/1000);
   const net=(r,isOffer=false)=>gross(r,isOffer)+r.buyerPost-r.fee-r.post;
   function stock(x){
     const qty=quantity(x),sales=sold(x),ads=offers(x);
@@ -184,6 +186,7 @@ const Model = (() => {
         if(!r||typeof r.id!=='string'||!/^[a-z][a-z0-9_-]{0,63}$/.test(r.id)||seen.has(r.id))throw Error('出谷记录编号重复或无效');
         seen.add(r.id);
         if(typeof r.platform!=='string'||!r.platform.trim()||r.platform.length>80)throw Error('请填写出谷平台');
+        if(r.feeMode!==undefined&&!['auto','manual'].includes(r.feeMode))throw Error('手续费计算方式无效');
         if(typeof r.note!=='string'||r.note.length>500)throw Error('出谷备注最多 500 字');
         if(!validDay(r.day)||x.day&&r.day<x.day)throw Error((offer?'挂单':'成交')+'日期不能早于下单日期');
         if(!Number.isInteger(r.qty)||r.qty<1||r.qty>MAX_PIECES)throw Error('出谷数量必须为正整数');
@@ -367,7 +370,7 @@ const Model = (() => {
     return csvBuild(result);
   }
   return {ARRIVED,STATUS,CHANNEL,SORTS,platformName,standardizePlatforms,nickname,defaultFilter,copy,norm,active,pending,today,two,daysIn,validDay,range,periodLabel,rangeLabel,
-    MAX_PIECES,MAX_PRICE,SHIPPING,quantity,parseCount,unitCost,offers,sold,gross,net,stock,verifyTrades,putTrade,removeTrade,saleRows,tradeSummary,tradeCsv,
+    MAX_PIECES,MAX_PRICE,SHIPPING,quantity,parseCount,unitCost,offers,sold,gross,net,xianyuFee,stock,verifyTrades,putTrade,removeTrade,saleRows,tradeSummary,tradeCsv,
     parseFen,decimal,money,index,order,filter,sum,breakdown,ipList,newItem,put,putIP,removeIP,validate,csv};
 })();
 if(typeof module!=='undefined') module.exports=Model;

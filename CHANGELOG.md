@@ -2,6 +2,15 @@
 
 按 Android 安装包中的版本号排列。每一版的源码、截图和安装包都固定在对应标签。
 
+## v1.2.1 · 闲鱼成交手续费自动估算
+
+[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.1) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.1/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.1) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/Guyu-1.2.1-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/SHA256SUMS.txt)
+
+- **按成交总价自动预填。** 在闲鱼记录售出时，以商品成交总价的 0.6% 估算手续费，按分取整。成交 ¥100 时预填 ¥0.60。
+- **邮费单独算。** 包邮、另收邮费和自提都使用同一个手续费基数。另收的邮费不计入估算基数。
+- **可按账单修正。** 手动填费后，修改成交价会保留手填值。点「恢复自动」可重新估算。已有成交保留原手续费，其他平台继续手填。
+- **显示参考值。** 费率提示列出个人卖家 0.6% 和鱼小铺 1.6%。这是应用内的估算参考，请以实际账单为准。
+
 ## v1.2.0 · 复数均价、多平台挂单与分批出谷
 
 [发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.0) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.0/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.0) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/Guyu-1.2.0-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/SHA256SUMS.txt)

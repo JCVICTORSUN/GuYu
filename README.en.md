@@ -1,4 +1,4 @@
-<h1 align="center">GuYu · 谷屿  v1.2.0</h1>
+<h1 align="center">GuYu · 谷屿  v1.2.1</h1>
 
 <p align="center">
   <a href="docs/assets/01-home.jpg"><img src="docs/assets/01-home.jpg" width="29%" alt="Collection"></a>
@@ -6,7 +6,7 @@
   <a href="docs/assets/05-month.jpg"><img src="docs/assets/05-month.jpg" width="29%" alt="Spending"></a>
 </p>
 
-<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/Guyu-1.2.0-Android.apk"><strong>Download APK</strong></a> &nbsp; · &nbsp; <a href="README.en.md#quick-start"><strong>Quick guide</strong></a> &nbsp; · &nbsp; <a href="README.md"><strong>简体中文</strong></a> &nbsp; · &nbsp; <a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.0"><strong>Release notes</strong></a> &nbsp; · &nbsp; <a href="GALLERY.md"><strong>Screenshots</strong></a></p>
+<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/Guyu-1.2.1-Android.apk"><strong>Download APK</strong></a> &nbsp; · &nbsp; <a href="README.en.md#quick-start"><strong>Quick guide</strong></a> &nbsp; · &nbsp; <a href="README.md"><strong>简体中文</strong></a> &nbsp; · &nbsp; <a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.1"><strong>Release notes</strong></a> &nbsp; · &nbsp; <a href="GALLERY.md"><strong>Screenshots</strong></a></p>
 
 **GuYu is an offline Android organizer for anime merchandise.** Save photos of badges, acrylic stands and other collectibles, track orders that are still on the way, and see how much you have spent on each series.
 
@@ -15,12 +15,11 @@ The app interface is in Simplified Chinese. This guide pairs the controls with t
 > [!TIP]
 > Tap **看示例** on the home screen to explore a separate, read-only collection of nine real items from three series. Tap **退出示例** to return to your own collection.
 
-## v1.2.0 · Quantities, unit costs and partial resales
+## v1.2.1 · Editable Xianyu fee estimates
 
-- Enter the total price and quantity to see the unit cost. Each purchase counts once.
-- Set separate listings and shipping terms per platform. A completed sale reduces the shared inventory.
-- Log partial sales, enter fees and shipping, and export a separate sales CSV. Revenue uses the sale date.
-- The read-only demo and onboarding now feature photographs of nine items from three series.
+- For Xianyu sales, the app estimates 0.6% of the merchandise total, excluding separately charged shipping.
+- Type the exact fee or restore automatic calculation. Previously recorded fees are preserved.
+- The percentages in the interface are reference values. Check the actual platform statement.
 
 ## Quick start
 
@@ -45,8 +44,10 @@ Open an item and tap 出谷管理 to record your listings. Set different unit pr
 
 Tap 记录售出 to enter a sale, or mark a listing sold. Enter the number sold and the total for that sale. Net proceeds equal the merchandise total plus separately collected shipping, less postage paid and fees. You can review sales in 我的 → 出谷管理 by sale date.
 
+For Xianyu sales the app suggests a fee of 0.6% of the merchandise total. Enter the fee from your actual statement when it differs. Tap 恢复自动 to use the estimate again.
+
 <p align="center">
-  <a href="docs/assets/resale.png"><img src="docs/assets/resale.png" width="76%" alt="Quantities, unit costs and partial resales"></a>
+  <a href="docs/assets/fee.png"><img src="docs/assets/fee.png" width="76%" alt="Editable Xianyu fee estimates"></a>
 </p>
 
 ## Backups and updates
@@ -55,6 +56,6 @@ Under 我的, choose 备份到本地 to export a ZIP that includes your images. 
 
 When upgrading from an earlier public release, make a backup and install the official APK over the existing app. Keep the existing installation in place.
 
-[Download Guyu-1.2.0-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/Guyu-1.2.0-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/SHA256SUMS.txt) · [Build guide](BUILD.md) · [Gallery](GALLERY.md) · [Notices](NOTICE.md)
+[Download Guyu-1.2.1-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/Guyu-1.2.1-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/SHA256SUMS.txt) · [Build guide](BUILD.md) · [Gallery](GALLERY.md) · [Notices](NOTICE.md)
 
 Developed by **JCVICTOR**. [Report an issue](https://github.com/JCVICTORSUN/GuYu/issues) or [contact the developer](mailto:jcvictorsun@protonmail.com). Please remove personal data before sharing screenshots.
