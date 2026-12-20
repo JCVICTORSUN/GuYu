@@ -28,7 +28,7 @@ function ipSummary(id) {
   const rows=S.idx.byIP.get(id)||[], t=M.sum(rows);
   const pic=M.order(rows,'desc').find(x=>x.pics.length)?.pics[0];
   return `<section class="ip-summary glass">
-    <div class="flex middle gap">${avatar(p,pic,64)}<div class="grow min"><h2>${h(p.name)}</h2>${p.alias?`<p class="muted">${h(p.alias)}</p>`:''}</div>${iconBtn('edit-ip','PencilLine','编辑 IP','plain',p.id,19)}</div>
+    <div class="flex middle gap">${avatar(p,pic,64)}<div class="grow min"><h2>${h(p.name)}</h2>${p.alias?`<p class="muted">${h(p.alias)}</p>`:''}</div>${S.demo?'':iconBtn('edit-ip','PencilLine','编辑 IP','plain',p.id,19)}</div>
     <div class="ip-totals">${btn('ip-stats',`<span>累计花费</span><b>${cash(t.fen)}${ic('ChevronRight',16)}</b>`,'',id)}
       <span><span>谷子记录</span><b>${t.count}</b></span><span><span>待到货</span><b>${t.waiting}</b></span>
     </div>
@@ -58,15 +58,15 @@ function listTools(meta){
   <div class="list-caption">
     <div class="caption-main">${activeFilter||page().type==='results'?`<span>${meta.count} 条</span><em>·</em><strong>${cash(meta.fen)}</strong>`:`<h2>我的谷子</h2><span class="record-count">${meta.count}</span>`}</div>
     <div class="list-buttons">${btn('sort',sortName+ic('ArrowDownUp',14),'sort-btn')}
-      ${btn('select',S.select?'取消':ic('ListChecks',19),'select-btn '+(S.select?'on':''),'',S.select?'取消多选':'批量确认到货')}</div>
+      ${S.demo?'':btn('select',S.select?'取消':ic('ListChecks',19),'select-btn '+(S.select?'on':''),'',S.select?'取消多选':'批量确认到货')}</div>
   </div>`;
 }
 function collectionView(){
   const p=page(),home=p.type==='home', meta=recalcList();
-  const tools=(p.search?'':iconBtn('search','Search','搜索谷子'))+layoutButton();
+  const tools=(home&&!p.search&&!S.demo?sampleButton():'')+(p.search?'':iconBtn('search','Search','搜索谷子'))+layoutButton();
   const top=home?`<header class="topbar">${brand()}<div class="top-actions">${tools}</div></header>`
     :header(p.ip?'IP 详情':p.label,tools);
-  const search=p.search?searchbar('query',p.f.q,'搜索番剧、角色、渠道或备注',true):'';
+  const search=p.search?searchbar('query',p.f.q,'搜索谷子、番剧、角色、渠道或备注',true):'';
   return `${top}${p.search?search:home?homeHero():p.ip?ipSummary(p.ip):''}
     <div id="listTools">${listTools(meta)}</div>
     <section id="results">${cards()}</section>`;
@@ -92,7 +92,7 @@ function card(x,i){
 function cards(){
   if(!S.list.length) {
     const blank=!S.active.length || (page().ip && !S.idx.byIP.get(page().ip)?.length);
-    return blank?empty('ShoppingBag','还没有谷子','从相册选一张截图，记下第一笔。',btn('add',ic('Plus',18)+'记一笔','primary',page().ip||'')):
+    return blank?empty('ShoppingBag','还没有谷子','选好番剧，写下名称和谷价，就能开始收藏。',btn('add',ic('Plus',18)+'记第一笔','primary',page().ip||'')):
       empty('SearchX','没有符合条件的谷子','试试换个关键词，或放宽筛选条件。',btn('reset','清空筛选','outline'));
   }
   return `<div class="cards ${S.layout} ${S.select?'selecting':''}">${S.list.slice(0,S.limit).map(card).join('')}</div>
@@ -112,12 +112,16 @@ function moreCards(){
 function ipRows(q,mode,sort,picker=false,selected=''){
   const rows=M.ipList(S.db,S.idx,q,mode,sort);
   const action=picker?'choose-ip':'ip';
+  if(!S.db.series.length&&!q){
+    return picker ? empty('LibraryBig','IP 库还是空的','先点上面的“新建 IP”，给喜欢的作品起个名字。') :
+    empty('LibraryBig','还没有 IP','添加番剧或作品，以后记谷子时就能直接选。',btn('new-ip',ic('Plus',18)+'新建 IP','primary'));
+  }
   return `<div class="ip-rows ${picker?'as-picker':''}">${rows.map(p=>btn(action,
     `${avatar(p,p.pic,picker?43:52)}<div class="ip-data"><b class="ell">${h(p.name)}</b>
       <span class="ell">${p.count?`${p.count} 条${p.waiting?`<em>·</em>${p.waiting} 条待到货`:''}`:'还没吃谷'}${p.alias?`<em>·</em>${h(p.alias)}`:''}</span></div>
      ${picker?(selected===p.id?ic('Check',21,2.5):''):`<div class="ip-end">${p.count?`<strong>${cash(p.fen)}</strong>`:''}${ic('ChevronRight',16)}</div>`}`,
     'ip-row '+(selected===p.id?'chosen':''),p.id)).join('')||
-    empty('SearchX',q?'没找到这个 IP':'没有符合条件的 IP','',picker?'':btn('new-ip',ic('Plus',17)+'新建 IP','outline',q.trim()))}</div>`;
+    empty('SearchX',q?'没找到这个 IP':'没有符合条件的 IP','',picker||S.demo?'':btn('new-ip',ic('Plus',17)+'新建 IP','outline',q.trim()))}</div>`;
 }
 function libraryResults() {
   const p=page();
@@ -128,7 +132,7 @@ function libraryResults() {
 }
 const ipSorts={recent:'最近下单',cost:'花费最高',count:'记录最多',name:'名称排序'};
 function libraryView(){
-  return `${header('IP 库',btn('new-ip',ic('Plus',18,2.3)+'新建 IP','add-ip',page().q),false)}
+  return `${header('IP 库',S.demo?'':btn('new-ip',ic('Plus',18,2.3)+'新建 IP','add-ip',page().q),false)}
   ${searchbar('library',page().q,'搜索 IP 名称或别名')}
   <section id="libraryResults">${libraryResults()}</section>`;
 }
@@ -199,8 +203,7 @@ function statsView(){
    </section>
    <div class="stats-hints">${ic('Info',14)}<span>仅计谷价，合购计一次${t.missing?'，':''}${t.missing?btn('stat-list',t.missing+' 条价格待补','tiny-link','missing'):''}</span>
    ${!p.period&&t.undated?btn('stat-list',t.undated+' 条日期待补'+ic('ChevronRight',12),'tiny-link push','undated'):''}</div>
-   ${summaryChart(p,source)}
-   ${ranks(p,rows,t)}
+   ${S.active.length ? summaryChart(p,source)+ranks(p,rows,t) : empty('ChartColumn','还没有花费记录','记下第一笔后，就能按月份、IP 和渠道查看花费。',sampleButton())}
    ${p.ip?btn('stats-reset','返回全部 IP','outline wide'):''}`;
 }
 function itemView() {
@@ -210,7 +213,7 @@ function itemView() {
     const body=`${ic(icon,18)}<span>${h(name)}</span><b>${value}</b>${action?ic('ChevronRight',15):''}`;
     return action?btn(action,body,'detail-row',key):`<div class="detail-row">${body}</div>`;
   };
-  const actions=x.deleted?'':iconBtn('star','Star',x.star?'取消星标':'添加星标',x.star?'gold':'',x.id)+iconBtn('item-menu','Ellipsis','更多操作','',x.id);
+  const actions=x.deleted||S.demo?'':iconBtn('star','Star',x.star?'取消星标':'添加星标',x.star?'gold':'',x.id)+iconBtn('item-menu','Ellipsis','更多操作','',x.id);
   const group=x.group?(S.idx.groups.get(x.group)||[]).filter(a=>a.id!==x.id):[];
   return `${header(x.deleted?'已删除的谷子':'谷子详情',actions)}
     <section class="detail-photos">
@@ -219,7 +222,7 @@ function itemView() {
     </section>
     ${images.length>1?`<div class="photo-strip scroll-x">${images.map((k,i)=>btn('go-image',pathImg(k,'图片 '+(i+1)),i===0?'on':'',i)).join('')}</div>`:''}
     <section class="glass item-info">
-      <div class="item-money"><div>${topPrice(x)}</div>${x.deleted?statusTag(x):btn('item-status',statusTag(x)+ic('ChevronDown',15),'change-status',x.id)}</div>
+      <div class="item-money"><div>${topPrice(x)}</div>${x.deleted||S.demo?statusTag(x):btn('item-status',statusTag(x)+ic('ChevronDown',15),'change-status',x.id)}</div>
       <h2>${h(x.name||p.name)}</h2>
       ${x.role?`<p class="role-line">${h(x.role)}</p>`:''}
       <div class="detail-rows">
@@ -233,7 +236,7 @@ function itemView() {
       ${images.length>1?`<div class="attached">${images.slice(1).map((k,i)=>btn('see',pathImg(k,'附图 '+(i+1)),'',i+1)).join('')}</div>`:''}</section>`:''}
     ${x.group?`<section class="glass note-card"><h3>${ic('Link2',18)}合购记录</h3><p>这笔合购共 ${cash(x.fen)}，统计时仅计一次。修改谷价、IP、日期和渠道会同步到同单记录。</p>
       ${group.map(a=>btn('thing',pathImg(a.pics[0],a.role)+`<span class="ell">${h(a.role||p.name)}</span>${statusTag(a)}${ic('ChevronRight',15)}`,'group-row',a.id)).join('')}</section>`:''}
-    <p class="source-line">${x.row?'来源于 Excel 第 '+x.row+' 行':'本机添加'} · 谷价不含邮费和手续费</p>`;
+    <p class="source-line">${S.demo?'虚构示例 · AI 配图':x.row?'来源于 Excel 第 '+x.row+' 行':'本机添加'} · 谷价不含邮费和手续费</p>`;
 }
 function rowLink(icon,title,act,subtitle='',key='',tint='',trailing=''){
   return btn(act,`<span class="menu-icon ${tint}">${ic(icon,20)}</span><div class="grow min"><b>${h(title)}</b>${subtitle?`<small>${h(subtitle)}</small>`:''}</div>${trailing?`<span class="menu-end">${h(trailing)}</span>`:''}${ic('ChevronRight',16)}`,'menu-row',key);
@@ -241,17 +244,17 @@ function rowLink(icon,title,act,subtitle='',key='',tint='',trailing=''){
 function meView(){
   const total=M.sum(S.active), trash=S.db.items.length-S.active.length;
   return `${header('我的','',false)}
-  <section class="glass profile">
+  <section class="glass profile profile-person">
     <div class="app-logo"><img src="logo.svg" alt=""></div>
-    <div><h2>谷屿</h2><p>JCVICTOR</p></div>
-    <span class="private-label">${ic('LockKeyhole',13)}仅本机</span>
+    <div class="grow min"><h2>${h(S.nickname)}</h2><p>${ic('LockKeyhole',13)} 仅保存在本机</p></div>
+    ${iconBtn('rename','PencilLine','修改用户名','', '',18)}
   </section>
   <h3 class="group-title">我的收藏</h3>
   <section class="glass menu-list">
     ${rowLink('Star','星标谷子','me-list','','stars','sun',String(S.active.filter(x=>x.star).length))}
     ${rowLink('Package','待到货','me-list','','pending','peach',String(total.waiting))}
-    ${rowLink('ReceiptText','价格待补','me-list','','missing','purple',String(total.missing))}
-    ${rowLink('CalendarDays','日期待补','me-list','','undated','teal',String(total.undated))}
+    ${total.missing?rowLink('ReceiptText','价格待补','me-list','','missing','purple',String(total.missing)):''}
+    ${total.undated?rowLink('CalendarDays','日期待补','me-list','','undated','teal',String(total.undated)):''}
     ${rowLink('Trash2','回收站','trash','','','grey',String(trash))}
   </section>
   <h3 class="group-title">数据管理</h3>
@@ -263,8 +266,16 @@ function meView(){
   </section>
   <p class="local-note">${ic('ShieldCheck',16)}<span>数据仅存在本机。卸载或清除数据会丢失修改，请定期备份并妥善保管。</span></p>
   <section class="glass menu-list">
+    ${rowLink('Images','看看示例','sample','仅供浏览，不影响你的收藏','','purple')}
+    ${rowLink('BookOpen','新手引导','tour','','','teal')}
     ${rowLink('CircleHelp','记录与统计说明','help')}
-    ${rowLink('Info','关于谷屿','about','','','grey','v1.0.0')}
+  </section>
+  <section class="glass menu-list policy-links">
+    ${rowLink('ShieldCheck','隐私政策','privacy','','','teal')}
+    ${rowLink('ReceiptText','用户协议','terms')}
+    ${rowLink('ListChecks',ownList[0],'own-list','','','purple')}
+    ${rowLink('Share2',shareList[0],'share-list','','','teal')}
+    ${rowLink('Info','关于谷屿','about','','','grey','v1.1')}
   </section>
   <p class="signed">由 JCVICTOR 开发</p>`;
 }

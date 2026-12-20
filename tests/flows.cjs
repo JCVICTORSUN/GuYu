@@ -1,0 +1,107 @@
+'use strict';
+const {open}=require('./browser.cjs');
+(async()=>{
+ const {browser,errors,state,ops,p,idle,start,click,fill,eq,val,back,shot,assert,fit}=await open();
+ const ready=async()=>{await p.waitForTimeout(150);await idle();};
+ const sample=async()=>{
+   const n=ops.length;
+   await click('sample');await eq('S.demo',true);
+   await eq('[S.db.items.length,S.db.series.length,M.sum(S.active).waiting]',[9,3,4]);
+   await p.waitForFunction(()=>document.querySelector('.goods img')?.naturalWidth>0);
+   await eq('!!document.querySelector("[data-act=add],[data-act=select]")',false);
+   await shot('example');await fit('sample');
+   await click('state','pending');await eq('S.list.length',4);
+   await click('state','');await click('thing');
+   await eq('!!document.querySelector("[data-act=edit],[data-act=star],[data-act=arrive],[data-act=item-menu]")',false);
+   await click('see');await click('zoom');await back();await back();
+   await click('layout');await click('eye');
+   await click('tab','library');await eq('document.querySelectorAll(".ip-row").length',3);
+   await click('ip');await eq('S.list.length',3);await back();
+   await click('tab','stats');await click('period',await val('M.today().slice(0,4)'));
+   await click('rank','channel');await click('rank-detail');await back();
+   await p.evaluate(()=>action('backup',''));await eq('!sheet()',true);
+   await p.evaluate(()=>action('tab','me'));await eq('page().type','stats');
+   await click('exit-sample');await eq('S.demo',false);assert.equal(ops.length,n);
+ };
+ try{
+   await start();await eq('sheet().type','privacy-start');
+   assert.deepEqual(ops,['access']);await shot('privacy');
+   await click('privacy');await eq('document.querySelector(".legal").innerText.includes("jcvictorsun@protonmail.com")',true);
+   await back();await click('terms');await back();await click('decline');
+   await eq('page().type','welcome');await sample();
+   assert.deepEqual(ops,['access']);assert.equal(state.nickname,'');
+   await click('ask-agree');await click('agree');await eq('S.accepted',true);
+   await shot('welcome');await fit('welcome');
+   for(const bad of ['   ','\u200b','a'.repeat(25)]){
+     await fill('nickname',bad);await click('save-nickname');assert.equal(state.nickname,'');await eq('page().type','welcome');
+   }
+   await fill('nickname','  海盐 <b>星星</b>  ');await sample();
+   await eq('document.querySelector("#localName").value','  海盐 <b>星星</b>  ');
+   await click('save-nickname');assert.equal(state.nickname,'海盐 <b>星星</b>');
+   await eq('page().step',0);await shot('guide-1');await click('tour-next');await shot('guide-2');
+   await back();await eq('page().step',0);await click('tour-next');await click('tour-next');
+   await eq('page().step',2);await shot('guide-3');await click('tour-end');
+   await eq('page().type','home');await eq('[S.active.length,S.db.series.length,M.sum(S.active).fen]',[0,0,0]);
+   await shot('home');await sample();await eq('[S.active.length,S.db.series.length,S.hidden,S.layout]',[0,0,false,'grid']);
+   await click('tab','library');await eq('S.db.series.length',0);await shot('library');
+   await click('tab','stats');await eq('M.sum(S.active).fen',0);await shot('stats');
+   await click('tab','me');await eq('document.querySelector(".profile h2").textContent',state.nickname);
+   await eq('document.querySelector(".profile h2 b")===null',true);
+   await click('rename');await fill('nickname','小屿');await click('save-nickname');await shot('profile');
+   await click('tour');await click('tour-end');await eq('page().type','me');
+   for(const k of ['own-list','share-list','terms']){
+     await click(k);await eq('sheet().type',k);await eq('!!document.querySelector(".legal p")',true);await back();
+   }
+   await click('backup');await click('confirm');assert.deepEqual(state.data,{schema:1,series:[],items:[]});
+   await start();await eq('[page().type,S.nickname,S.guided]',['home','小屿',true]);
+   console.log('PASS consent and guest mode, independent read-only sample, nickname, guided onboarding and empty collection after restart');
+   await click('add');await shot('editor');await click('save');await eq('sheet().type','ip-picker');
+   await fill('ip-search','小岛日记');await click('new-ip');await click('save-ip');
+   await eq('S.db.series.length',1);await eq('S.active.length',0);
+   await fill('name','　');await click('save-next');await eq('S.active.length',0);await eq('document.activeElement.dataset.field','name');
+   await fill('name','甜筒徽章');await click('save');await eq('S.active.length',0);await eq('document.activeElement.dataset.field','price');
+   await fill('price','-12');await click('save-next');await eq('S.active.length',0);
+   await fill('price','0');await click('date');await eq('!!document.querySelector("[data-act=date-choose][data-key=\\"\\"]")',false);
+   await fill('exactDate','20260229');await click('date-written');await eq('sheet().type','date');
+   await fill('exactDate','20261201');await click('date-written');await click('save-next');
+   await eq('[S.active[0].fen,S.active[0].role,S.active[0].note,S.active[0].channel,S.active[0].pics.length]',[0,'','','',0]);
+   await eq('S.edit.item.day','2026-12-01');
+   await fill('name','云朵吊坠');await fill('price','19.87');await click('choose-channel');
+   await eq('Array.from(document.querySelectorAll(".choice-grid button"),b=>b.dataset.key)',['QQ群','乐库淘','闲鱼','线下','微信群']);
+   await shot('channels');await click('field-option','QQ群');await fill('detail','自填测试');
+   await eq('document.querySelectorAll(".qq-panel button").length',0);
+   await click('choose-channel');await click('field-option','线下');await eq('S.edit.item.detail','');await eq('!document.querySelector(".qq-panel")',true);
+   await click('choose-channel');await click('field-option','QQ群');await eq('S.edit.item.detail','自填测试');
+   await click('choose-status');
+   await eq('Array.from(document.querySelectorAll(".choice-grid button"),b=>b.dataset.key)',['未发货','未出货','已出货','已发货','可出库','未到货','已到货','暂不确定']);
+   await shot('statuses');await click('field-option','暂不确定');await click('save-next');
+   await eq('S.edit.item.detail','');await eq('document.querySelectorAll(".qq-panel button").length',0);
+   await eq('S.active[1].status','暂不确定');
+   await fill('price','39.50');await fill('name','立牌');await click('choose-channel');
+   await fill('custom','同好小铺');await click('use-custom');await click('choose-status');await fill('custom','等补款');await click('use-custom');
+   await click('photo');await click('cover','1');await fill('note','换行\n<script>bad</script>');
+   await p.evaluate(()=>window.flushDraft());await start();await eq('sheet().type','draft');await click('close');await sample();
+   await click('add');await click('resume');await eq('[S.edit.item.pics.length,S.edit.item.channel,S.edit.item.status]',[2,'同好小铺','等补款']);
+   await click('save');await eq('S.active.length',3);await eq('M.sum(S.active).fen',5937);
+   await click('arrive');await eq('M.sum(S.active).waiting',2);
+   await click('edit');await fill('name','');await click('save');await eq('page().type','edit');await fill('name','立牌');await click('save');
+   await click('star');await back();await eq('page().type','home');
+   await click('layout');const initial=JSON.stringify(state.data);await sample();
+   assert.equal(JSON.stringify(state.data),initial);await eq('[S.layout,S.hidden,S.nickname,S.active.length]',['list',false,'小屿',3]);
+   await click('search');await fill('query','自填测试');await eq('S.list.length',1);await click('end-search');
+   await click('state','pending');await eq('S.list.length',2);await click('select');await click('select-all');
+   await click('arrive-selected');await click('confirm');await eq('M.sum(S.active).waiting',0);await click('undo');await eq('M.sum(S.active).waiting',2);
+   await click('tab','stats');await click('period','picker');await click('period-choose','2026-12');await click('stat-list','');await eq('M.sum(S.list).fen',5937);
+   await back();await click('tab','me');await click('backup');await click('confirm');await click('export-csv');await click('confirm');
+   assert.ok(state.csv.includes('立牌')&&!state.csv.includes('海风邮局')&&!state.csv.includes('小屿'));
+   await click('me-list','stars');await click('thing');await click('item-menu');await click('delete');await click('confirm');
+   await eq('S.active.length',2);await back();await click('restore');await click('confirm');await eq('S.active.length',3);
+   await click('tab','me');await click('previous');await click('undo-restore');await click('confirm');await eq('S.active.length',2);
+   await click('tab','me');await click('trash');await click('thing');await click('recover');await eq('S.active.length',3);await back();
+   await click('privacy');await click('withdraw');await click('confirm');await eq('!S.accepted&&!S.db',true);
+   await sample();await click('ask-agree');await click('agree');await eq('[S.active.length,S.nickname,S.db.series.length]',[3,'小屿',1]);
+   await ready();assert.deepEqual(errors,[]);
+   console.log('PASS required fields and zero price, channel and status lists, QQ isolation, drafts, custom values, search, bulk receipt, totals, delete, backup, undo, consent withdrawal and reopening');
+ }catch(e){await shot('failed').catch(()=>{});console.error('errors',errors.slice(0,5));throw e;}
+ finally{await browser.close();}
+})().catch(e=>{console.error(e.stack.slice(0,1000));process.exitCode=1;});

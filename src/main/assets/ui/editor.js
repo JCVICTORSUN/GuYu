@@ -11,8 +11,8 @@ function beginEdit(x,existing=false) {
 function beginNew(ip='',from=null) {
   const x=M.newItem(idFor('r'),ip);
   if(from){
-    x.channel=from.channel;x.detail=from.detail;
-    x.day=from.day||M.today();x.status=from.status;
+    x.channel=from.channel;
+    x.day=from.day||M.today();x.status=from.status||'暂不确定';
   }
   beginEdit(x,false);
 }
@@ -29,7 +29,7 @@ window.flushDraft=()=>{
   return native('draft',{draft}).catch(()=>toast('草稿未能暂存，请及时保存'));
 };
 window.guyuRecovered=draft=>{
-  if(!draft?.item||draft.revision!==S.rev)return;
+  if(S.demo||!S.accepted||!draft?.item||draft.revision!==S.rev)return;
   if(S.edit?.item.id===draft.item.id) {
     S.edit.item.pics=unique([...S.edit.item.pics,...draft.item.pics]).slice(0,20);
     queueDraft();changeContent('#editPhotos',editPhotos());
@@ -56,12 +56,14 @@ async function saveEdit(next=false,confirmed=false) {
   const e=S.edit;
   const x=M.copy(e.item);
   if(!x.ip||!series(x.ip)) { show({type:'ip-picker',for:'edit',q:'',selected:''});return; }
-  try {x.fen=M.parseFen(e.price);}
-  catch(err) { focusField('price',true);throw err; }
-  if(!x.pics.length&&!x.role&&!x.name&&!x.note&&x.fen===null&&!confirmed) {
-    confirmBox('保存空白记录？','还没添加图片、价格或文字，可以先记下 IP，之后再补充。','先保存',()=>saveEdit(next,true));
-    return;
+  if(!x.name.trim()){focusField('name');throw Error('请填写谷子名称');}
+  try {
+    x.fen=M.parseFen(e.price);
+    if(x.fen===null)throw Error('请填写谷价，赠品可填 0');
   }
+  catch(err) { focusField('price',true);throw err; }
+  if(!M.validDay(x.day)){showDate();throw Error('请选择下单日期');}
+  if(!x.status.trim()){show('status');throw Error('请选择到货状态');}
   if(x.group && !confirmed) {
     const old=thing(x.id);
     if(['ip','fen','day','channel','detail'].some(k=>x[k]!==old[k])) {
@@ -77,7 +79,7 @@ async function saveEdit(next=false,confirmed=false) {
   S.edit=null;
   if(next) {
     const n=M.newItem(idFor('r'),x.ip,x.day);
-    n.channel=x.channel;n.detail=x.detail;n.status=x.status;
+    n.channel=x.channel;n.status=x.status;
     S.edit=editorState(n);
     render(0);toast('已保存，继续记下一条');
   } else {
@@ -165,6 +167,7 @@ async function removeIP(id) {
 }
 async function chooseOption(value) {
   const s=sheet();
+  if(s.type==='status'&&!value.trim())throw Error('请选择到货状态');
   if(s.id) {closeSheet(true);await statusChange([s.id],value);return;}
   const e=S.edit,x=e.item;
   if(s.type==='status')x.status=value;
@@ -176,6 +179,7 @@ async function chooseOption(value) {
   closeSheet();queueDraft();render();
 }
 async function statusChange(ids,value) {
+  if(!value.trim())throw Error('请选择到货状态');
   const prev=new Map(ids.map(id=>[id,thing(id).status]));
   await commit(db=>{for(const x of db.items)if(prev.has(x.id))x.status=value;});
   S.select=null;
@@ -224,6 +228,7 @@ function showDate(target='day'){
 }
 function setDay(day) {
   const s=sheet();
+  if(!day&&s.target==='day')throw Error('请选择下单日期');
   if(day&&!M.validDay(day))throw Error('请输入有效日期，如 20261219');
   closeSheet();
   if(s.target==='day') {

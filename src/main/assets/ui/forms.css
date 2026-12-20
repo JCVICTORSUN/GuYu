@@ -35,8 +35,6 @@
 .qq-panel{margin:-2px 0 12px 0;padding:0 10px 0 12px;background:#eff8fe;border-radius:13px}
 .qq-field{display:flex;align-items:center;gap:8px;min-height:44px;color:#57829e}
 .qq-field input{font-size:14px;flex:1;color:var(--ink)}
-.qq-suggest{padding:0 0 9px;gap:6px}
-.hint-chip{display:inline-block;background:#ffffffda;border-color:#daedf9;font-size:12px;min-height:31px;max-width:156px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.8}
 .note-field{display:block;padding:0 0 13px}
 .note-field>span{min-height:48px;padding-top:5px;color:#2e4761}
 .note-field textarea{font-size:14px;line-height:1.65;padding:11px 13px;border-radius:14px;resize:vertical;width:100%;background:#f3f8fb;min-height:84px}
@@ -66,8 +64,8 @@ input:focus::placeholder,textarea:focus::placeholder{color:#b4c1ce}
 .dialog-actions{display:grid;grid-template-columns:1fr 1.28fr;gap:12px;margin-top:14px}
 .dialog-actions button{width:100%;padding:0 10px}
 .sheet .link-btn.wide{margin-top:9px}
-.sheet-ip-picker,.sheet-qq{height:85%}
-.sheet-ip-picker .sheet-body,.sheet-qq .sheet-body{padding-top:0}
+.sheet-ip-picker{height:85%}
+.sheet-ip-picker .sheet-body{padding-top:0}
 .sheet-body .search-row{position:sticky;top:0;background:#f8fcff;padding:4px 1px 8px;margin:0;z-index:3}
 .sheet-body .search-box{background:#f1f7fb;border-color:#e5eef6;box-shadow:none;min-height:45px}
 .sheet-body .search-box:focus-within{border-color:#76cefc}

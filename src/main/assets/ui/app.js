@@ -9,12 +9,15 @@ window.guyuBack=()=>{
   if(S.busy||S.locked)return true;
   if(S.photo)hidePhoto();
   else if(sheet())closeTop();
+  else if(page()?.type==='welcome')return false;
+  else if(page()?.type==='guide')guideBack();
   else if(S.select){S.select=null;render();}
   else if(S.edit)editorBack();
   else if(page()?.search)endSearch();
   else if(S.stack.length)popPage();
   else if(S.tab!=='home')toTab('home');
   else if(page()?.f?.state||page()?.f?.q||page()?.f&&filterLabels(page().f).length) resetList();
+  else if(S.demo)leaveSample();
   else if(main.scrollTop>100)main.scrollTo({top:0,behavior:'smooth'});
   else return false;
   return true;
@@ -100,7 +103,19 @@ async function applyBackup(undo){
 }
 async function action(act,k,el){
   const p=page(),s=sheet();
+  if(S.demo&&!sampleCanRun(act,k))return;
   switch(act){
+    case 'ask-agree':show('privacy-start');break;
+    case 'agree':await allowLocal();break;
+    case 'decline':closeSheet(true);break;
+    case 'privacy':case 'terms':case 'own-list':case 'share-list':case 'rename':show(act);break;
+    case 'withdraw':await withdrawConsent();break;
+    case 'save-nickname':await saveNickname();break;
+    case 'tour':push({type:'guide',step:0,review:true});break;
+    case 'tour-next':p.step=Math.min(lessons.length-1,p.step+1);render(0);break;
+    case 'tour-end':await finishGuide();break;
+    case 'sample':enterSample();break;
+    case 'exit-sample':leaveSample();break;
     case 'back':window.guyuBack();break;
     case 'jump-top':main.scrollTo({top:0,behavior:'smooth'});break;
     case 'close':closeTop();break;
@@ -195,8 +210,6 @@ async function action(act,k,el){
       if(s.type==='channel')value=channels().find(c=>M.norm(c)===M.norm(value))||value;
       await chooseOption(value);break;
     }
-    case 'qq-list':show({type:'qq',q:''});break;
-    case 'pick-qq':S.edit.item.detail=k;S.edit.qqValue=k;queueDraft();if(s)closeSheet();render();break;
     case 'date':showDate();break;
     case 'date-choose':setDay(k);break;
     case 'date-written':typedDay();break;
@@ -240,9 +253,13 @@ function inputChanged(el) {
   if(!key)return;
   if(el.type==='search')el.parentElement.querySelector('.clear')?.classList.toggle('invisible',!v);
   switch(key) {
+    case 'nickname':
+      if(page().type==='welcome')page().value=v;
+      el.removeAttribute('aria-invalid');
+      if($('#nameHelp')?.classList.contains('warn')){$('#nameHelp').classList.remove('warn');$('#nameHelp').textContent='最多 24 个字，仅保存在这台设备。';}
+      break;
     case 'query':page().f.q=v;S.select=null;refreshCollection();main.scrollTop=0;break;
     case 'library':page().q=v;changeContent('#libraryResults',libraryResults());break;
-    case 'qq-search':s.q=v;changeContent('#qqList',qqRows(s));break;
     case 'ip-search':s.q=v;changeContent('#pickerList',pickerResults(s));$('#sheetBody').scrollTop=0;break;
     case 'ip-name':s.name=v;break;
     case 'ip-alias':s.alias=v;break;
@@ -273,7 +290,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();window.guyuBack();return;}
   if(e.key!=='Enter'||e.isComposing||e.target.tagName!=='INPUT')return;
   const key=e.target.dataset.field;
-  const act=({custom:'use-custom',exactDate:'date-written','ip-alias':'save-ip','ip-name':'save-ip'})[key];
+  const act=({nickname:'save-nickname',custom:'use-custom',exactDate:'date-written','ip-alias':'save-ip','ip-name':'save-ip'})[key];
   if(act){e.preventDefault();if(!S.locked&&!S.busy)action(act,'').catch(fail);}
   else e.target.blur();
 });
@@ -299,20 +316,19 @@ document.addEventListener('error',e=>{
   }
 },true);
 window.guyuShortcut=key=>{
-  if(!S.ready||S.busy||S.locked||S.edit||S.draft||S.photo||sheet())return;
+  if(!S.ready||S.demo||S.busy||S.locked||S.edit||S.draft||S.photo||sheet())return;
+  if(!S.guided||!S.nickname||page()?.type==='guide'){S.shortcut=key;return;}
   newSession(key);
 };
+function bootError(e){
+  S.ready=false;S.sheets=[];paintSheet();dock.innerHTML='';
+  main.innerHTML=empty('Database','本地数据未能打开',e.message,btn('retry','重新加载','primary'));
+}
 async function boot(){
-  try {
-    const data=await native('load');
-    acceptNative(data);S.ready=true;
-    newSession(data.shortcut);
-    if(data.missing)toast(data.missing+' 张图片缺失，请从备份恢复');
-    if(S.draft)show('draft');
-    await native('ready');
-  } catch(e) {
-    S.ready=false;
-    main.innerHTML=empty('Database','本地数据未能打开',e.message,btn('retry','重新加载','primary'));
-  }
+  try{
+    const access=await native('access');
+    if(!access.accepted)showWelcome(true);
+    else await openCollection();
+  }catch(e){bootError(e);}
 }
 boot();

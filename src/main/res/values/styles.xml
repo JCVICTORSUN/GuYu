@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">谷屿 · 归档</string>
+    <string name="app_name">谷屿</string>
     <string name="quick_record">记一笔</string>
     <string name="quick_waiting">待到货</string>
     <color name="brand">#33C3FF</color>

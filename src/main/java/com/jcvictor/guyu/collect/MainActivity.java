@@ -1,4 +1,4 @@
-package com.jcvictor.guyu.archive;
+package com.jcvictor.guyu.collect;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -34,7 +34,8 @@ public final class MainActivity extends Activity {
     private static final String HOME="https://"+HOST+"/ui/index.html";
     private static final int PICK=10, EXPORT=11, RESTORE=12, CSV=13;
     private static final ExecutorService IO=Executors.newSingleThreadExecutor();
-    private Ledger ledger;
+    private volatile Ledger ledger;
+    private static final int PRIVACY_VERSION=1;
     private WebView web;
     private int requestId=-1;
     private boolean uiReady;
@@ -74,8 +75,6 @@ public final class MainActivity extends Activity {
         super.onCreate(saved);
         settings=getSharedPreferences("guyu",MODE_PRIVATE);
         if(saved==null)shortcut=launchAction(getIntent());
-        try { ledger=new Ledger(this); }
-        catch(Exception ex) { fatal("无法打开本地目录。请检查手机可用空间。"); return; }
         SafeFrame frame=new SafeFrame();
         try { web=new WebView(this); }
         catch(RuntimeException ex) { fatal("请启用或更新手机的 Android 系统 WebView 组件后重试。"); return; }
@@ -123,8 +122,8 @@ public final class MainActivity extends Activity {
     }
     private String launchAction(Intent i) {
         if(i==null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)!=0)return "";
-        if("com.jcvictor.guyu.archive.NEW".equals(i.getAction()))return "new";
-        if("com.jcvictor.guyu.archive.WAITING".equals(i.getAction()))return "waiting";
+        if("com.jcvictor.guyu.collect.NEW".equals(i.getAction()))return "new";
+        if("com.jcvictor.guyu.collect.WAITING".equals(i.getAction()))return "waiting";
         return "";
     }
     private void deliverShortcut(){
@@ -189,6 +188,7 @@ public final class MainActivity extends Activity {
                 InputStream body;
                 if(path.matches("/[pt]/[a-f0-9]{64}\\.webp")) {
                     mime="image/webp";
+                    if(ledger==null || !accepted()) return deny();
                     body=ledger.photo(path.substring(3,67),path.charAt(1)=='t');
                 } else if(path.matches("/ui/[a-z0-9_-]+\\.(js|css|html|svg|webp|txt|woff2)")) {
                     String ext=path.substring(path.lastIndexOf('.')+1);
@@ -236,9 +236,14 @@ public final class MainActivity extends Activity {
         if(!(e instanceof IOException)||msg==null||!msg.matches("^[\\u4e00-\\u9fa5，。a-zA-Z0-9 ]{2,60}$")) msg=fallback;
         reply(id,null,msg);
     }
+    private boolean accepted() {
+        return settings.getInt("privacy",0)==PRIVACY_VERSION;
+    }
     private JSONObject withPreferences(JSONObject obj) throws Exception {
         return obj.put("layout",settings.getString("layout","grid")).put("hidden",settings.getBoolean("hidden",false))
-            .put("lastBackup",settings.getString("lastBackup",""));
+            .put("lastBackup",settings.getString("lastBackup",""))
+            .put("nickname",settings.getString("nickname",""))
+            .put("guided",settings.getBoolean("guided",false));
     }
     private final class Bridge {
         @JavascriptInterface public void request(int id,String op,String json) {
@@ -247,6 +252,16 @@ public final class MainActivity extends Activity {
                 try {
                     JSONObject args=new JSONObject(json);
                     JSONObject result=new JSONObject();
+                    if("access".equals(op)) {reply(id,result.put("accepted",accepted()),null);return;}
+                    if("consent".equals(op)) {
+                        boolean allow=args.getBoolean("allow");
+                        Ledger.require(settings.edit().putInt("privacy",allow?PRIVACY_VERSION:0).commit(),"未能保存隐私选择，请重试");
+                        if(!allow){ledger=null;shortcut="";recoveredDraft=null;uiReady=false;}
+                        reply(id,result.put("accepted",allow),null);
+                        return;
+                    }
+                    Ledger.require(accepted(),"请先查看隐私政策");
+                    if(ledger==null)ledger=new Ledger(MainActivity.this);
                     switch(op) {
                         case "load":
                             result=withPreferences(ledger.load()).put("shortcut",shortcut);
@@ -260,6 +275,22 @@ public final class MainActivity extends Activity {
                         case "draft":
                             ledger.saveDraft(args.optJSONObject("draft"));
                             if(args.isNull("draft"))ledger.forgetUnused();
+                            break;
+                        case "nickname": {
+                            // The local display name is intentionally outside the ledger and ZIP.
+                            String name=args.getString("value").trim();
+                            Ledger.require(name.length()>0 && name.length()<=48 &&
+                                name.codePointCount(0,name.length())<=24 &&
+                                !name.matches(".*[\\p{Cc}\\u202a-\\u202e\\u2066-\\u2069].*") &&
+                                name.codePoints().anyMatch(c->!Character.isWhitespace(c) &&
+                                    !Character.isSpaceChar(c) && Character.getType(c)!=Character.FORMAT),
+                                "请填写有效的用户名");
+                            Ledger.require(settings.edit().putString("nickname",name).commit(),"用户名保存失败，请重试");
+                            break;
+                        }
+                        case "guided":
+                            Ledger.require(!settings.getString("nickname","").isEmpty(),"请先填写用户名");
+                            Ledger.require(settings.edit().putBoolean("guided",true).commit(),"未能保存引导进度，请重试");
                             break;
                         case "prefs":
                             settings.edit().putString("layout","list".equals(args.optString("layout"))?"list":"grid")
@@ -338,6 +369,8 @@ public final class MainActivity extends Activity {
         if(result!=RESULT_OK||data==null){if(!recovered)reply(id,null,null);return;}
         IO.execute(()->{
             try {
+                Ledger.require(accepted(),"请先查看隐私政策");
+                if(ledger==null)ledger=new Ledger(MainActivity.this);
                 Uri uri=data.getData();
                 JSONObject response=new JSONObject();
                 if(code==PICK) {

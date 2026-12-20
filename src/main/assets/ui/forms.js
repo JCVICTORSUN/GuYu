@@ -15,30 +15,28 @@ function editPhotos(){
 }
 function editView(){
   const e=S.edit,x=e.item;
-  const people=unique(S.active.slice().reverse().filter(a=>a.channel==='QQ群').map(a=>a.detail));
   const hasQQ=x.channel==='QQ群';
-  const priceField=field('price','谷价','0.00',e.price,`inputmode="decimal" maxlength="11" enterkeyhint="done" style="width:${decimalWidth(e.price)}ch"`);
+  const priceField=field('price','谷价','0.00',e.price,`required aria-required="true" inputmode="decimal" maxlength="11" enterkeyhint="done" style="width:${decimalWidth(e.price)}ch"`);
   return `${header(e.existing?'编辑谷子':'记一笔',e.existing?iconBtn('delete','Trash2','删除这条记录','plain danger-icon',x.id):'')}
     <section class="glass photo-form" id="editPhotos">${editPhotos()}</section>
     <section class="glass form-box">
      ${arrowRow('LibraryBig','番剧 / IP',x.ip?h(ipName(x.ip)):'','choose-series','搜索或新建 IP','required')}
-     <label class="form-row price-field">${ic('Wallet',19)}<span class="field-name">${x.group?'合购谷价':'谷价'}</span>
+     <label class="form-row required">${ic('Tag',19)}<span class="field-name">谷子名称</span>${field('name','谷子名称','如 夏日限定吧唧',x.name,'maxlength="500" required aria-required="true" enterkeyhint="next"')}</label>
+     <label class="form-row price-field required">${ic('Wallet',19)}<span class="field-name">${x.group?'合购谷价':'谷价'}</span>
        <div class="flex middle min grow">¥ ${priceField}</div></label>
-     <div class="field-help">人民币，不含邮费和手续费。未填价格不计入花费。</div>
+     <div class="field-help">只填人民币谷价，不含邮费和手续费。赠品填 0。</div>
      ${x.group?`<div class="bundle-info">${ic('Link2',16)}<span>同单合购，谷价、IP、下单日期和渠道会一起更新。</span>${btn('split','拆分','small-link')}</div>`:''}
     </section>
     <section class="glass form-box">
-     ${arrowRow('ShoppingBag','购买渠道',h(x.channel),'choose-channel')}
+     ${arrowRow('ShoppingBag','购买渠道',h(x.channel),'choose-channel','选填，建议填写')}
      ${hasQQ?`<div class="qq-panel">
        <label class="qq-field">${ic('UsersRound',17)}${field('detail','群名或对方昵称','群名、群号或对方昵称（选填）',x.detail,'maxlength="500"')}
-       ${people.length?btn('qq-list','常用'+ic('ChevronDown',15),'small-link'):''}</label>
-       ${people.length?`<div class="qq-suggest scroll-x">${people.slice(0,5).map(v=>btn('pick-qq',h(v),'hint-chip',v)).join('')}</div>`:''}
-     </div>`:x.detail?`<label class="form-row">${ic('AlignLeft',18)}<span class="field-name">渠道补充</span>${field('detail','渠道补充','原表信息',x.detail,'maxlength="500"')}</label>`:''}
-     ${arrowRow('CalendarDays','下单日期',x.day?M.periodLabel(x.day):'','date','暂未填写')}
-     ${arrowRow('Package','到货状态',statusTag(x),'choose-status')}
+       </label>
+     </div>`:''}
+     ${arrowRow('CalendarDays','下单日期',x.day?M.periodLabel(x.day):'','date','选择下单日期','required')}
+     ${arrowRow('Package','到货状态',x.status?statusTag(x):'','choose-status','请选择','required')}
     </section>
     <section class="glass form-box">
-      <label class="form-row">${ic('Tag',19)}<span class="field-name">谷子名称</span>${field('name','谷子名称','选填，如生日吧唧',x.name,'maxlength="500"')}</label>
       <label class="form-row">${ic('UserRound',19)}<span class="field-name">角色名称</span>${field('role','角色名称','选填',x.role,'maxlength="500"')}</label>
       <label class="note-field"><span>${ic('NotebookPen',19)}备注</span><textarea data-field="note" aria-label="备注" maxlength="10000" rows="3" placeholder="选填，记录特典、数量或其他细节">${h(x.note)}</textarea></label>
     </section>
@@ -59,7 +57,7 @@ function editOptions(s) {
       return btn('field-option',t+h(v)+(v===current?ic('Check',15,2.5):''),'choice '+(v===current?'on':''),v);
     }).join('')}</div>
     <div class="custom-line">${field('custom',ask,ask,s.custom||'',`maxlength="${status?48:80}" enterkeyhint="done"`)}${btn('use-custom','使用','button-soft')}</div>
-    ${btn('field-option',status?'暂不确定到货状态':'暂不填写渠道','text-muted wide')}
+    ${status?'':btn('field-option','暂不填写渠道','text-muted wide')}
     ${status?'<p class="sheet-tip">除“已到货”外，所有状态都归入待到货。</p>':''}`;
 }
 function periodSheet(s) {
@@ -68,7 +66,7 @@ function periodSheet(s) {
   const rows=page().type==='stats'&&page().ip?S.idx.byIP.get(page().ip)||[]:S.active;
   return `<div class="year-choose">${iconBtn('year-step','ChevronLeft','上一年','',-1,18)}
     <b>${y} 年</b>${iconBtn('year-step','ChevronRight','下一年','',1,18)}</div>
-    <div class="scroll-x quick-years">${btn('period-choose','全部时间','chip','')}${years.map(k=>btn('year-pick',k+' 年','chip '+(k===y?'on':''),k)).join('')}${btn('period-choose','日期待补','chip','?')}</div>
+    <div class="scroll-x quick-years">${btn('period-choose','全部时间','chip','')}${years.map(k=>btn('year-pick',k+' 年','chip '+(k===y?'on':''),k)).join('')}${rows.some(x=>!x.day)?btn('period-choose','日期待补','chip','?'):''}</div>
     <div class="month-grid">${Array.from({length:12},(_,i)=>{
       const key=y+'-'+pad(i+1);
       const t=M.sum(rows.filter(x=>x.day.startsWith(key)));
@@ -88,21 +86,21 @@ function dateSheet(s) {
       return btn('date-choose',i+1,'date-num '+(d===M.today()?'today ':'')+(d===s.day?'on':''),d,M.periodLabel(d));
     }).join('')}</div>
     <div class="custom-line date-input">${field('exactDate','输入下单日期','如 20261219',s.day,'maxlength="10" inputmode="numeric" enterkeyhint="done"')}${btn('date-written','确定','button-soft')}</div>
-    <div class="dialog-actions">${btn('date-choose','暂不填写','outline','')}${btn('date-choose','今天','primary',M.today())}</div>`;
+    <div class="dialog-actions">${s.target==='day'?btn('close','取消','outline'):btn('date-choose','不限日期','outline','')}${btn('date-choose','今天','primary',M.today())}</div>`;
 }
 function filterSheet(s) {
   const f=s.f;
   const range=(key,text)=>btn('set-period',h(text),'chip '+((!key&&!f.from&&!f.to&&!f.missingDay)||(key==='?'&&f.missingDay)||(key&&key!=='?'&&f.from===M.range(key).from&&f.to===M.range(key).to)?'on':''),key);
-  const filters=(type,list,current)=>`<div class="chips">${[['','全部'],...list.map(v=>[v,v]),['?',type==='filter-status'?'待确认':'未填渠道']].map(([v,label])=>
+  const filters=(type,list,current)=>`<div class="chips">${[['','全部'],...list.map(v=>[v,v]),...(type==='filter-status'?(S.active.some(x=>!x.status)?[['?','待确认']]:[]):[['?','未填渠道']])].map(([v,label])=>
     btn(type,h(label),'chip '+(current===v?'on':''),v)).join('')}</div>`;
   const toggle=(key,label)=>btn('toggle-filter',(f[key]?ic('Check',14,2.5):'')+label,'chip '+(f[key]?'on':''),key);
   const n=M.filter(S.active,f,S.idx).length;
   return `${!page().ip?arrowRow('LibraryBig','番剧 / IP',f.ip?h(ipName(f.ip)):'全部 IP','filter-ip'):''}
     <div class="sheet-headline">${sectionTitle('下单时间')}${btn('filter-period',ic('CalendarDays',16)+'按月选择','small-link')}</div>
-    <div class="chips">${range('','全部')}${range(M.today().slice(0,7),'本月')}${activeYears().slice(0,4).map(y=>range(y,y+' 年')).join('')}${range('?','日期待补')}</div>
+    <div class="chips">${range('','全部')}${range(M.today().slice(0,7),'本月')}${activeYears().slice(0,4).map(y=>range(y,y+' 年')).join('')}${S.active.some(x=>!x.day)?range('?','日期待补'):''}</div>
     <div class="range-inputs">${btn('date-from',h(f.from||'开始日期'),'date-select')}<span>至</span>${btn('date-to',h(f.to||'结束日期'),'date-select')}</div>
     ${sectionTitle('到货状态')}${filters('filter-status',statuses(),f.status)}
     ${sectionTitle('购买渠道')}${filters('filter-channel',channels(),f.channel)}
-    ${sectionTitle('更多条件')}<div class="chips">${toggle('star','已星标')}${toggle('missingPrice','价格待补')}${toggle('hasNote','含备注或附图')}</div>
+    ${sectionTitle('更多条件')}<div class="chips">${toggle('star','已星标')}${S.active.some(x=>x.fen===null)?toggle('missingPrice','价格待补'):''}${toggle('hasNote','含备注或附图')}</div>
     <div class="filter-submit">${btn('filter-reset','重置','outline')}${btn('filter-ok',`查看 ${n} 条谷子`,'primary grow')}</div>`;
 }

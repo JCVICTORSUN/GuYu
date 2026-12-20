@@ -1,7 +1,6 @@
-package com.jcvictor.guyu.archive;
+package com.jcvictor.guyu.collect;
 
 import android.content.Context;
-import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.ImageDecoder;
@@ -31,10 +30,8 @@ final class Ledger {
     private static final int MAX_PHOTO = 32 * 1024 * 1024;
     private static final long MAX_ARCHIVE = 16L * 1024 * 1024 * 1024;
     private final Context context;
-    private final AssetManager assets;
     private final File images, thumbs;
     private final AtomicFile current, previous, draft;
-    private final Set<String> included = new HashSet<>();
     private byte[] staged;
     private String stagedAt;
     private String revision;
@@ -42,7 +39,6 @@ final class Ledger {
 
     Ledger(Context ctx) throws Exception {
         context=ctx.getApplicationContext();
-        assets=context.getAssets();
         File root=context.getFilesDir();
         current=new AtomicFile(new File(root,"guyu-v1.json"));
         previous=new AtomicFile(new File(root,"before-restore.json"));
@@ -50,8 +46,6 @@ final class Ledger {
         images=new File(root,"photos");
         thumbs=new File(context.getCacheDir(),"previews");
         ensureDir(images); ensureDir(thumbs);
-        String[] names=assets.list("seed/p");
-        if(names!=null) for(String name:names) if(name.endsWith(".webp")) included.add(name.substring(0,name.length()-5));
     }
 
     static void require(boolean ok,String msg) throws IOException {
@@ -119,7 +113,7 @@ final class Ledger {
         return set;
     }
     private boolean exists(String key) {
-        return included.contains(key)||new File(images,key+".webp").isFile();
+        return new File(images,key+".webp").isFile();
     }
     private void checkMedia(JSONObject db) throws Exception {
         for(String key:refs(db)) require(exists(key),"有图片缺失，未覆盖现有数据");
@@ -128,10 +122,11 @@ final class Ledger {
         try {
             return current.readFully();
         } catch(FileNotFoundException e) {
-            if(context.getSharedPreferences("guyu",0).getBoolean("started",false))
+            if(context.getSharedPreferences("guyu",0).getBoolean("started",false) || exists(previous) || exists(draft))
                 throw new IOException("本机记录文件缺失，请恢复备份");
             byte[] seed;
-            try(InputStream in=assets.open("seed/ledger.json")) { seed=read(in,MAX_DATA); }
+            try(InputStream in=context.getAssets().open("seed/ledger.json")) { seed=read(in,128); }
+            require("{\"schema\":1,\"series\":[],\"items\":[]}".equals(string(seed)),"新建清单校验失败");
             checkMedia(object(seed));
             atomic(current,seed);
             context.getSharedPreferences("guyu",0).edit().putBoolean("started",true).apply();
@@ -201,7 +196,6 @@ final class Ledger {
     InputStream photo(String key,boolean small) throws IOException {
         require(KEY.matcher(key).matches(),"图片索引无效");
         String filename=key+".webp";
-        if(included.contains(key)) return assets.open("seed/"+(small?"t/":"p/")+filename);
         File full=new File(images,filename);
         if(!small) return new FileInputStream(full);
         File thumb=new File(thumbs,filename);
@@ -311,7 +305,7 @@ final class Ledger {
                 byte[] img=read(zip,MAX_PHOTO);
                 size+=img.length;
                 require(size<=MAX_ARCHIVE && hash(img).equals(key)&&isWebP(img),"备份图片损坏或超出限制");
-                if(!included.contains(key)) {
+                {
                     File local=new File(images,key+".webp");
                     boolean write=true;
                     if(local.isFile()) {

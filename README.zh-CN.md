@@ -1,24 +1,27 @@
-# 谷屿 v1.0.0 使用指南
+# 谷屿 v1.1 使用指南
 
-[返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.0.0/Guyu-1.0.0-Archive-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
+[返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1/Guyu-1.1-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
 
-这是谷屿最初的个人记账界面。可以直接建立作品和收藏，空缺的谷价或日期之后再补。
+谷屿是一款离线的 Android 谷子收藏手账。用它记下买了什么、花了多少钱，还有哪些周边没到货。
 
 ## 开始使用
 
-在 Android 9 或更高版本的手机上下载 `Guyu-1.0.0-Archive-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.0.0)和[文件校验值](BUILD.md)，按系统提示安装。
+在 Android 9 或更高版本的手机上下载 `Guyu-1.1-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.1)和[文件校验值](BUILD.md)，按系统提示安装。
 
-**归档说明**　原来的 1.0.0 是个人版。这里提供空账本重制包，使用独立包名 `com.jcvictor.guyu.archive`。截图用当时的界面和虚构记录重现，原始安装包与私人收藏未公开。
+首次启动时阅读隐私政策和用户协议，填写一个仅保存在这台设备上的用户名。跟着三步引导操作，或从「我的 → 新手引导」重新查看。无需手机号和验证码。首次安装时，自己的首页和 IP 库都是空的。
 
 <p align="center">
-  <a href="docs/assets/00-empty.jpg"><img src="docs/assets/00-empty.jpg" width="44%" alt="首次打开"></a>
-  <a href="docs/assets/02-edit.jpg"><img src="docs/assets/02-edit.jpg" width="44%" alt="新增记录"></a>
+  <a href="docs/assets/welcome-nickname.jpg"><img src="docs/assets/welcome-nickname.jpg" width="31%" alt="本机用户名"></a>
+  <a href="docs/assets/welcome-guide.jpg"><img src="docs/assets/welcome-guide.jpg" width="31%" alt="引导"></a>
+  <a href="docs/assets/welcome-empty.jpg"><img src="docs/assets/welcome-empty.jpg" width="31%" alt="空白首页"></a>
 </p>
+
+想先熟悉界面，可以在首页点「看示例」。示例只读，点「退出示例」回到自己的收藏。这一版保留发布当时的虚构示例与 AI 配图。示例与个人收藏分开保存。
 
 ## 记下第一笔
 
 1. 点底部「＋」，搜索 IP 名称或别名。没有匹配的作品就点「新建 IP」。
-2. 选图、填谷价、购买渠道、下单日期和到货状态。谷子名称、角色和备注可以补充。空价和零元分开处理，赠品可填 0。
+2. 填谷子名称、谷价、下单日期、到货状态。赠品可以填 0。图片、角色名称、渠道和备注按需填写。
 3. 选择「QQ群」时可以填群名、群号或对方昵称。日后在首页直接搜这些信息就能找到记录。
 4. 点「保存谷子」。同一批还有别的款式时，点「保存并继续」沿用本次的 IP、渠道、下单日期和状态。
 
@@ -40,7 +43,7 @@
 <p align="center">
   <a href="docs/assets/03-waiting.jpg"><img src="docs/assets/03-waiting.jpg" width="31%" alt="待到货"></a>
   <a href="docs/assets/04-library.jpg"><img src="docs/assets/04-library.jpg" width="31%" alt="IP 库"></a>
-  <a href="docs/assets/05-stats.jpg"><img src="docs/assets/05-stats.jpg" width="31%" alt="花费统计"></a>
+  <a href="docs/assets/05-month.jpg"><img src="docs/assets/05-month.jpg" width="31%" alt="花费统计"></a>
 </p>
 
 ## 备份、换机和恢复

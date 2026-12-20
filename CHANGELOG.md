@@ -2,6 +2,17 @@
 
 按 Android 安装包中的版本号排列。每一版的源码、截图和安装包都固定在对应标签。
 
+## v1.1 · 首次公开发布 · 从空白收藏开始
+
+[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.1) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.1/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.1) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1/Guyu-1.1-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1/SHA256SUMS.txt)
+
+- **每个人都有独立的空白账本。** 首次打开设置本机用户名，首页和 IP 库从零开始。增加隐私说明、用户协议和三步引导。
+- **先看示例再上手。** 首页的「看示例」打开只读收藏。示例包含 3 个作品、9 件虚构谷子，使用当时版本的 AI 配图，退出后不会写进自己的账本。
+- **统一必填信息。** 新增时填写 IP、谷子名称、谷价、下单日期和到货状态。角色、图片、购买渠道、群名和备注按需填写。
+- **精简购买渠道和状态。** 预设 QQ 群、乐酷淘、闲鱼、线下和微信群，支持自定义。选择 QQ 群才出现群名、群号或昵称输入框，不预填个人联系人。
+
+首个公开版在安装包中标作 `1.1`。这里沿用该版本号。
+
 ## v1.0.0 · 个人收藏手账 · 空账本归档版
 
 [发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.0.0) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.0.0/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.0.0) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.0.0/Guyu-1.0.0-Archive-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.0.0/SHA256SUMS.txt)

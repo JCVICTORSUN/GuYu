@@ -16,13 +16,15 @@ const shortDate=(day,full=false)=>day?(full?day.replaceAll('-','.'):day.slice(2)
 const shortStatus=x=>x.status||'待确认';
 const statusText=(s)=>s==='?'?'待确认':s;
 const channelText=(s)=>s==='?'?'未填渠道':s;
-const fileImg=(v,full=false)=>`/${full?'p':'t'}/${v}.webp`;
+const fileImg=(v,full=false)=>S.demo ? samplePath(v) : `/${full?'p':'t'}/${v}.webp`;
 const pathImg=(key,alt,cls='',full=false,eager=false)=>key?`<img class="${cls}" alt="${h(alt)}" draggable="false" loading="${eager?'eager':'lazy'}" decoding="async" src="${fileImg(key,full)}">`:'';
-const S={
+function blankSession(){return {
+ demo:false,nickname:"",guided:false,accepted:false,shortcut:"",missing:0,
  db:null,idx:null,rev:'',active:[],hidden:false,layout:'grid',lastBackup:'',prior:false,draft:null,
  stack:[],tabs:{},tab:'home',page:null,sheets:[],photo:null,edit:null,select:null,
  list:[],limit:28,busy:false,locked:false,toastTimer:0,undo:null,ready:false
-};
+};}
+let S=blankSession();
 const page=()=>S.page;
 const sheet=()=>S.sheets[S.sheets.length-1]||null;
 const thing=id=>S.idx.things.get(id);
@@ -48,6 +50,7 @@ function setData(db) {
   S.db=M.validate(db);S.idx=M.index(db);S.active=M.active(db);
 }
 function acceptNative(obj) {
+  S.nickname=obj.nickname||'';S.guided=!!obj.guided;S.missing=obj.missing||0;
   setData(obj.data);S.rev=obj.revision;S.prior=!!obj.prior;S.lastBackup=obj.lastBackup||'';
   S.hidden=!!obj.hidden;S.layout=obj.layout==='list'?'list':'grid';
   S.draft=obj.draft?.item?.pics && obj.draft.revision===S.rev ? obj.draft:null;
@@ -61,6 +64,8 @@ window.guyuReply=(id,error,result)=>{
   error?rec.reject(new Error(error)):rec.resolve(result);
 };
 function native(op,data={}) {
+  // No storage, file picker or export is available in a showcase.
+  if(S.demo)return Promise.reject(Error('示例不读写个人收藏'));
   return new Promise((resolve,reject)=>{
     if(!window.GuziNative) return reject(Error('未能连接本地存储'));
     const n=++seq;
@@ -86,6 +91,7 @@ async function task(label,worker) {
   finally {clearTimeout(timer);el.innerHTML='';S.busy=false;}
 }
 async function commit(fn,opts={}) {
+  if(S.demo)throw Error('示例为只读展示');
   if(S.locked) throw Error('正在保存，请稍候');
   S.locked=true;
   try {
@@ -100,7 +106,7 @@ async function commit(fn,opts={}) {
 }
 async function pref(key,value){
   const prefs={layout:S.layout,hidden:S.hidden,[key]:value};
-  await native('prefs',prefs);
+  if(!S.demo)await native('prefs',prefs);
   S[key]=value;render();
 }
 function push(next) {
@@ -135,6 +141,7 @@ function openItem(id) {
   push({type:'item',id});
 }
 function show(s,replace=false) {
+  if(!S.undo && $('#message').firstChild)clearToast();
   if(typeof s==='string')s={type:s};
   const prior=sheet();
   if(prior && $('#sheetBody')) prior.scroll=$('#sheetBody').scrollTop;
@@ -152,7 +159,7 @@ function confirmBox(title,text,yes,run,danger=false) {
 function empty(name,title,tips='',button=''){
   return `<div class="empty"><span>${ic(name,36,1.6)}</span><strong>${h(title)}</strong>${tips?'<p>'+h(tips)+'</p>':''}${button}</div>`;
 }
-function searchbar(key,value,placeholder='搜索番剧、角色、渠道或备注',cancel=false) {
+function searchbar(key,value,placeholder='搜索谷子、番剧、角色、渠道或备注',cancel=false) {
   return `<div class="search-row"><label class="search-box">${ic('Search',20)}${field(key,'搜索',placeholder,value,'type="search" enterkeyhint="search" maxlength="180"')}${btn('clear-query',ic('CircleX',17),'clear '+(value?'':'invisible'),key,'清空搜索')}</label>${cancel?btn('end-search','取消','link-btn'):''}</div>`;
 }
 function focusField(key,select=false) {
@@ -161,6 +168,8 @@ function focusField(key,select=false) {
 }
 function changeContent(selector,html) {const root=$(selector);if(root)root.innerHTML=html;}
 function footNav(){
+  if(['welcome','guide'].includes(page().type))return '';
+  if(S.demo)return sampleNav();
   if(S.select){
     const n=S.list.filter(M.pending).length;
     return `<div class="action-bar">${btn('select-all',S.select.size===n?'取消全选':`全选 ${n} 条`,'outline')}${btn('arrive-selected',ic('PackageCheck',20)+'标为已到货'+(S.select.size?' · '+S.select.size:''),'primary grow','','',S.select.size?'':'disabled')}</div>`;
@@ -178,8 +187,9 @@ function footNav(){
 }
 function render(y=main.scrollTop) {
   const p=page();
-  const funcs={home:collectionView,results:collectionView,library:libraryView,stats:statsView,me:meView,item:itemView,edit:editView,trash:trashView};
+  const funcs={welcome:welcomeView,guide:guideView,home:collectionView,results:collectionView,library:libraryView,stats:statsView,me:meView,item:itemView,edit:editView,trash:trashView};
   S.limit=p.limit||28;
+  paintSampleBar();
   main.className='screen '+p.type;
   main.innerHTML=funcs[p.type]();
   dock.innerHTML=footNav();
@@ -190,7 +200,7 @@ function render(y=main.scrollTop) {
 }
 function syncJump(){
   const el=$('#jump');
-  const needed=main.scrollTop>Math.max(560,main.clientHeight*.94) && !S.photo && !sheet() && !S.edit;
+  const needed=!['guide','welcome'].includes(page()?.type) && main.scrollTop>Math.max(560,main.clientHeight*.94) && !S.photo && !sheet() && !S.edit;
   if(needed&&!el.firstChild)el.innerHTML=iconBtn('jump-top','ArrowUp','返回顶部','float-top','',20);
   else if(!needed&&el.firstChild)el.innerHTML='';
 }

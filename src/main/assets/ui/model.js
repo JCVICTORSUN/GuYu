@@ -2,15 +2,15 @@
 // Shared by the Android UI and the headless regression tests. No browser dependencies.
 const Model = (() => {
   const ARRIVED = '已到货';
-  const STATUS = ['未发货', '未出荷', '已出荷', '已发货', '可出库', '未到货', '未出货', '未排发', ARRIVED];
-  const CHANNEL = ['QQ群', '乐酷淘', '闲鱼', '拍酱切切', '线下', '淘宝', '微信小店', 'VX群'];
+  const STATUS = ['未发货', '未出货', '已出货', '已发货', '可出库', '未到货', ARRIVED, '暂不确定'];
+  const CHANNEL = ['QQ群', '乐库淘', '闲鱼', '线下', '微信群'];
   const SORTS = {
     desc: '最新下单', asc: '最早下单', recent: '最近添加', high: '价格从高到低', low: '价格从低到高'
   };
   const defaultFilter = () => ({q:'', ip:'', state:'', status:'', channel:'', from:'', to:'', missingDay:false, missingPrice:false, hasNote:false, star:false, sort:'desc'});
   const copy = obj => JSON.parse(JSON.stringify(obj));
   const norm = str => (str || '').normalize('NFKC').trim().toLowerCase()
-    .replace(/乐库淘/g,'乐酷淘').replace(/咸鱼/g,'闲鱼').replace(/[\s\-_·~!！?？。、&（）()]/g,'');
+    .replace(/乐酷淘/g,'乐库淘').replace(/咸鱼/g,'闲鱼').replace(/[\s\-_·~!！?？。、&（）()]/g,'');
   const active = db => db.items.filter(x=>!x.deleted);
   const pending = x => x.status!==ARRIVED;
   const two = n => String(n).padStart(2,'0');
@@ -147,7 +147,10 @@ const Model = (() => {
     const x=copy(form);
     for(const k of ['role','name','detail','channel','note','status']) x[k]=x[k].trim();
     if(!db.series.some(p=>p.id===x.ip)) throw Error('请先选择一个 IP');
-    if(x.day&&!validDay(x.day)) throw Error('请检查下单日期');
+    if(!x.name) throw Error('请填写谷子名称');
+    if(!Number.isSafeInteger(x.fen)||x.fen<0||x.fen>9999999999) throw Error('请填写有效谷价，赠品可填 0');
+    if(!validDay(x.day)) throw Error('请填写有效的下单日期');
+    if(!x.status) throw Error('请选择到货状态');
     const i=db.items.findIndex(y=>y.id===x.id);
     if(i<0) db.items.push(x);
     else {
@@ -157,6 +160,14 @@ const Model = (() => {
       if(x.group) for(const y of db.items) if(y.group===x.group) for(const k of shared) y[k]=x[k];
       db.items[i]=x;
     }
+  }
+  function nickname(raw) {
+    const v=String(raw??'').trim();
+    if(!v.replace(/[\s\u00ad\u034f\u061c\u180e\u200b-\u200f\u2060-\u206f\ufeff\ufe0e\ufe0f]/gu,''))
+      throw Error('请先填写用户名');
+    if(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(v))throw Error('请换一个用户名');
+    if(Array.from(v).length>24)throw Error('用户名最多 24 个字');
+    return v;
   }
   function putIP(db,p) {
     const name=p.name.trim(),alias=p.alias.trim();
@@ -216,7 +227,7 @@ const Model = (() => {
     }
     return '\ufeff'+result.map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
   }
-  return {ARRIVED,STATUS,CHANNEL,SORTS,defaultFilter,copy,norm,active,pending,today,two,daysIn,validDay,range,periodLabel,rangeLabel,
+  return {ARRIVED,STATUS,CHANNEL,SORTS,nickname,defaultFilter,copy,norm,active,pending,today,two,daysIn,validDay,range,periodLabel,rangeLabel,
     parseFen,decimal,money,index,order,filter,sum,breakdown,ipList,newItem,put,putIP,removeIP,validate,csv};
 })();
 if(typeof module!=='undefined') module.exports=Model;

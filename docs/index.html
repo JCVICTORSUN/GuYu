@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="谷屿是给谷子收藏者的离线手账。按 IP 整理吧唧、立牌、挂件和毛绒，随手记录谷价和到货状态。无需注册，无广告。">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#effaff">
+<title>谷屿 1.1 · 谷子收藏手账 | Android 版下载</title>
+<link rel="icon" type="image/png" href="assets/icon.png">
+<style>
+:root{--ink:#0b2b49;--ink2:#425f78;--blue:#0788dc;--sky:#33c3ff;--light:#f3faff}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.7 "Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:white;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1476c9;outline-offset:5px}
+button,summary{cursor:pointer}button{font:inherit;border:none}
+svg,img{display:block}img{max-width:100%}h1,h2,h3,p{margin:0}
+.wrap{width:min(1120px,88%);margin:auto}
+.sky{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 84% 30%,#c6dfff9e 0,transparent 46%),radial-gradient(ellipse at 55% 55%,#bcf5ffb5,transparent 54%),linear-gradient(139deg,#effcff 3%,#f6faff 58%,#eaf4ff)}
+.sky:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(#499dce30 .9px,transparent 1.25px) 0 0/21px 21px;mask-image:linear-gradient(109deg,transparent 52%,black 100%);-webkit-mask-image:linear-gradient(109deg,transparent 52%,black 100%)}
+header,nav,.wordmark,.download,.highlights,.foot,.download-set,.cardtitle{display:flex;align-items:center}
+header{height:100px;justify-content:space-between}
+.wordmark{font-size:27px;font-weight:800;gap:12px;letter-spacing:1px;line-height:1.3}
+.wordmark img{width:45px;height:45px;border-radius:13px;box-shadow:0 6px 14px #119ce525}
+nav{gap:35px;font-size:15px;color:#385872;font-weight:500}
+nav a:hover,.foot a:hover,.policy:hover{color:#0973bc;text-decoration:underline;text-underline-offset:4px}
+.hero{display:grid;grid-template-columns:50% 50%;align-items:center;min-height:640px;padding:34px 0 76px;gap:0}
+.copy{position:relative;z-index:2;padding-left:2%}
+.label{display:inline-flex;gap:8px;align-items:center;font-weight:650;font-size:15px;color:#066ba6;letter-spacing:.08em;margin-bottom:17px}
+.label svg{color:#079ef0;width:19px}
+h1{font-size:clamp(44px,4.9vw,70px);line-height:1.24;letter-spacing:-.04em;color:#112f51;font-weight:850}
+h1 span{color:#098ade;background:linear-gradient(110deg,#00b6ed,#1177e3);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:#425d7b;font-size:clamp(16px,1.32vw,19px);font-weight:450;max-width:26em;line-height:1.9;margin-top:23px;text-wrap:pretty}
+.highlights{list-style:none;margin:22px 0 35px;gap:24px;padding:0;color:#285476;font-size:15px}
+.highlights li{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.highlights svg{width:18px;height:18px;color:#089fbb}
+.download-set{gap:20px;flex-wrap:wrap}
+.download{justify-content:center;gap:11px;background:#007bdb;background-image:linear-gradient(106deg,#00a9ea,#1479ea);border-radius:18px;padding:15px 28px;color:white;font-size:18px;font-weight:700;box-shadow:0 10px 24px #078fe630,inset 0 1px 2px #ffffff52;transition:box-shadow .2s,transform .2s}
+.download:hover{box-shadow:0 15px 28px #078fe642;transform:translateY(-2px)}
+.download svg{width:22px;height:22px}
+.meta{font-size:13px;color:#557087;line-height:1.8;white-space:nowrap}
+.meta b{color:#264d70;font-size:14px}
+.stage{height:598px;display:grid;place-items:center;position:relative;isolation:isolate;user-select:none}
+.halo{position:absolute;width:92%;aspect-ratio:1;border:1px solid #fff;box-shadow:inset 5px 3px 41px #fcffffb5;background:linear-gradient(145deg,#ffffff4f,#ffffff0f);border-radius:50%}
+.ring{position:absolute;width:121%;height:46%;border:2px solid #ffffffb4;transform:rotate(-29deg);border-radius:50%}
+.ring.second{width:112%;height:57%;border-width:1px;transform:rotate(-14deg)}
+.device{box-sizing:content-box;width:clamp(258px,24vw,306px);border:9px solid #fff;border-radius:36px;position:relative;background:#d2f5ff;box-shadow:0 0 0 1px #fff,0 2px 1px #bdd6ed,0 14px 27px #1b6ba42b,0 32px 68px #148ae727;z-index:2;overflow:hidden}
+.device img{width:100%;border-radius:26px}
+.sticker{width:26%;padding:6px;background:white;border-radius:24%;box-shadow:0 15px 30px #15558d26;position:absolute}
+.sticker img{width:100%;border-radius:21%;aspect-ratio:1;object-fit:cover}
+.bunny{right:-2%;bottom:16%;transform:rotate(13deg);z-index:3;pointer-events:none}
+.star{left:-3%;top:15%;transform:rotate(-13deg)}
+.glint{position:absolute;fill:#fff;filter:drop-shadow(0 3px 4px #43bfea56)}
+.g1{width:42px;top:7%;right:10%;fill:#ffcb60}.g2{width:27px;bottom:11%;left:7%}
+.g3{width:25px;top:21%;right:5%}
+.showcase{padding:82px 0 36px}
+.section-title{font-size:clamp(26px,2.6vw,38px);line-height:1.42;letter-spacing:-.026em;text-align:center;font-weight:780}
+.lead{text-align:center;color:#516d86;margin:10px 0 34px;font-size:16px;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:19px}
+.card{border-radius:25px;padding:22px 15px 15px;background:linear-gradient(168deg,#e6f7ff,#f0f7ff);box-shadow:inset 0 0 0 1px #dfeffb;transition:transform .22s;min-width:0}
+.card:nth-child(2){background:linear-gradient(168deg,#fff3e5,#fff7ec);box-shadow:inset 0 0 0 1px #f8eadb}
+.card:nth-child(3){background:linear-gradient(168deg,#edf0ff,#f4f3ff);box-shadow:inset 0 0 0 1px #e8eafd}
+.card:nth-child(4){background:linear-gradient(168deg,#e6fbf6,#effbfd);box-shadow:inset 0 0 0 1px #dcf2ef}
+.card:hover{transform:translateY(-4px)}
+.cardtitle{padding:0 4px;justify-content:space-between;gap:4px}
+.card h3{font-size:21px;line-height:1.5;letter-spacing:-.02em}
+.card p{color:#455d76;font-size:14px;margin:7px 4px 19px;line-height:1.65;min-height:3.3em;text-wrap:pretty}
+.card svg{color:#537394;width:17px}
+.card img{width:100%;border-radius:15px;box-shadow:0 6px 20px #124d7710}
+.mininote{font-size:13px;color:#56728b;text-align:center;margin:24px auto 0}
+.info{width:min(840px,88%);padding:45px 0 73px;margin:auto}
+.info h2{font-size:26px;margin:0 0 16px}
+details{border-bottom:1px solid #dde9f5}
+summary{padding:17px 25px 17px 0;line-height:1.45;font-size:17px;font-weight:600;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';position:absolute;right:3px;top:11px;font:400 26px/1.4 Arial;color:#078ce2}
+details[open] summary:after{content:'−'}
+details p{margin-bottom:19px;color:#3f5c75;font-size:15px;line-height:1.9}
+details code{display:block;word-break:break-all;padding:12px;margin:9px 0;background:#edf7ff;color:#143651;border-radius:10px;font:14px/1.65 ui-monospace,Consolas,monospace}
+details a{color:#036fad;text-decoration:underline}
+.foot{border-top:1px solid #e0ecf4;padding:26px 0 35px;justify-content:space-between;gap:8px;color:#516c85;font-size:14px;flex-wrap:wrap}
+.foot nav{font-size:14px;gap:20px;flex-wrap:wrap}
+dialog{padding:0;margin:auto;border:none;max-height:96dvh;max-width:96vw;border-radius:22px;box-shadow:0 10px 50px #0b203658}
+dialog::backdrop{background:#04203dde;backdrop-filter:blur(9px)}
+dialog img{max-height:82vh;max-width:min(96vw,450px);border-radius:18px;object-fit:contain;background:#eaf7ff}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 8px 20px}
+.dialog-head button{border-radius:20px;padding:5px 13px;color:#126196;background:#eef8ff;font-weight:600}
+@media(max-width:1080px){
+ .wrap{width:90%}.grid{gap:13px}.card{padding:18px 12px 12px}
+ .card h3{font-size:18px}.card p{font-size:13px}
+ .hero{grid-template-columns:51% 49%;min-height:580px;padding:22px 0 52px}
+ .stage{height:550px}.sticker{width:24%}.star{left:0}.bunny{right:0}
+ .copy{padding-left:0}.sub{max-width:22em}.highlights{gap:19px}.download-set{gap:14px}
+}
+@media(max-width:890px){
+ header{height:82px}.grid{grid-template-columns:1fr 1fr;gap:18px}
+ .stage{height:500px}.device{width:232px;border-width:7px;border-radius:31px}
+ .sticker{padding:4px}.bunny{right:-3%}.star{left:-2%}
+ .download{padding:14px 21px;font-size:16px;border-radius:15px}
+ .highlights{font-size:14px;gap:14px}.highlights li{gap:5px}
+ .meta{font-size:12px}.meta b{font-size:13px}
+ .card{padding:23px 20px 20px}.card h3{font-size:22px}.card p{font-size:15px}
+}
+@media(max-width:740px){
+ .wrap{width:min(90%,540px)}
+ header{height:72px}.wordmark{font-size:22px;gap:8px}.wordmark img{width:36px;height:36px;border-radius:10px}
+ nav{font-size:13px;gap:17px}header nav a:last-child{display:none}
+ .hero{display:block;text-align:center;padding:35px 0 32px}
+ .label{font-size:14px;margin-bottom:12px;letter-spacing:.06em}
+ h1{font-size:clamp(40px,10.6vw,56px);line-height:1.23;letter-spacing:-.035em}
+ .sub{width:min(96%,360px);font-size:16px;margin:16px auto 0;line-height:1.8}
+ .highlights{justify-content:center;margin:16px 0 23px;gap:18px}
+ .download-set{justify-content:center;gap:12px}
+ .download{padding:14px 25px;border-radius:16px;font-size:17px}
+ .meta{text-align:left}
+ .stage{height:492px;margin:30px auto 0;width:min(410px,100%)}
+ .device{width:244px}.sticker{width:25%}.star{left:-2.5%}.bunny{right:-2%}.halo{width:112%}.ring{width:133%}
+ .g1{width:32px;right:4%}.g2{left:2%}.g3{width:20px;right:0}
+ .showcase{padding:54px 0 23px}.lead{font-size:14px;margin:9px auto 26px;max-width:23em}
+ .grid{gap:12px}.card{padding:15px 10px 10px;border-radius:18px}.card h3{font-size:17px}
+ .card p{font-size:13px;margin:5px 3px 13px}.card img{border-radius:11px}.card svg{width:14px}
+ .mininote{font-size:12px;margin-top:20px}
+ .info{padding:29px 0 46px}.info h2{font-size:22px}.info summary{font-size:16px}
+ .foot{padding:22px 0;justify-content:center;flex-direction:column-reverse;font-size:13px}
+ .foot nav{justify-content:center;font-size:13px;gap:9px 15px}
+}
+@media(max-width:390px){
+ .highlights{font-size:13px;gap:12px}.download{padding:13px 16px;font-size:16px}.download svg{width:18px}
+ .device{width:216px}.stage{height:430px}.grid{gap:10px}.card p{min-height:5em}
+ .sticker{width:24%}.hero{padding-top:25px}.sub{font-size:15px}.card svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true"><defs>
+ <path id="twinkle" d="M20 0Q22 17 40 20Q22 23 20 40Q18 23 0 20Q18 17 20 0Z"/>
+ <symbol id="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+ <circle cx="12" cy="12" r="9.25"/><path d="m8 12 3 3 5-6"/></symbol>
+</defs></svg>
+<div class="sky">
+ <header class="wrap">
+  <a href="index.html" class="wordmark"><img src="assets/icon.png" alt="">谷屿</a>
+  <nav aria-label="页面导航"><a href="#preview">功能预览</a><a href="privacy.html">隐私政策</a><a href="terms.html">用户协议</a></nav>
+ </header>
+ <main class="wrap hero">
+  <div class="copy">
+   <div class="label"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><use href="#twinkle"/></svg>谷子收藏手账</div>
+   <h1>把喜欢的谷子，<br><span>一件件收好。</span></h1>
+   <p class="sub">从第一枚吧唧到满满一面谷墙，随手记下谷价和到货状态，按作品整理你的收藏。</p>
+   <ul class="highlights">
+    <li><svg aria-hidden="true"><use href="#check"/></svg>本地保存</li>
+    <li><svg aria-hidden="true"><use href="#check"/></svg>无需注册</li>
+    <li><svg aria-hidden="true"><use href="#check"/></svg>没有广告</li>
+   </ul>
+   <div class="download-set">
+    <a class="download" id="download" href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1/Guyu-1.1-Android.apk" download="Guyu-1.1-Android.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 16v3q0 2 2 2h14q2 0 2-2v-3"/></svg>下载 Android 版</a>
+    <p class="meta"><b>v1.1 · 619 KB</b><br>Android 9 及以上</p>
+   </div>
+  </div>
+  <div class="stage">
+    <div class="halo"></div><div class="ring"></div><div class="ring second"></div>
+    <svg class="glint g1" viewBox="0 0 40 40" aria-hidden="true"><use href="#twinkle"/></svg>
+    <svg class="glint g2" viewBox="0 0 40 40" aria-hidden="true"><use href="#twinkle"/></svg>
+    <svg class="glint g3" viewBox="0 0 40 40" aria-hidden="true"><use href="#twinkle"/></svg>
+    <a class="device preview-image" href="assets/01-home.jpg" data-title="收藏首页" aria-label="放大查看示例收藏首页"><img src="assets/01-home.jpg" width="1080" style="height:auto" alt="谷屿首页，虚构示例与 AI 配图"></a>
+  </div>
+ </main>
+</div>
+<section class="wrap showcase" id="preview">
+ <h2 class="section-title">记得下，也找得到</h2>
+ <p class="lead">第一次打开就能点「看示例」，先逛一逛，再开始自己的收藏。</p>
+ <div class="grid"><a href="assets/02-edit.jpg" class="card preview-image" data-title="随手记一笔">
+ <div class="cardtitle"><h3>随手记一笔</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M8 6h10v10"/></svg></div>
+ <p>从相册选图，填好谷价和下单日期，还能继续记下一件。</p><img src="assets/02-edit.jpg" loading="lazy" width="1080" style="height:auto;aspect-ratio:9/16" alt="查看随手记一笔截图"></a>
+<a href="assets/03-waiting.jpg" class="card preview-image" data-title="等谷不漏单">
+ <div class="cardtitle"><h3>等谷不漏单</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M8 6h10v10"/></svg></div>
+ <p>点「待到货」看所有未收货的谷子，收到后可以批量确认。</p><img src="assets/03-waiting.jpg" loading="lazy" width="1080" style="height:auto;aspect-ratio:9/16" alt="查看等谷不漏单截图"></a>
+<a href="assets/04-library.jpg" class="card preview-image" data-title="按 IP 找收藏">
+ <div class="cardtitle"><h3>按 IP 找收藏</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M8 6h10v10"/></svg></div>
+ <p>搜索作品名或别名，查看每部作品的谷子、花费和到货情况。</p><img src="assets/04-library.jpg" loading="lazy" width="1080" style="height:auto;aspect-ratio:9/16" alt="查看按 IP 找收藏截图"></a>
+<a href="assets/05-month.jpg" class="card preview-image" data-title="每月花了多少">
+ <div class="cardtitle"><h3>每月花了多少</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M8 6h10v10"/></svg></div>
+ <p>按年、月、IP 和购买渠道查花费，再点进明细看每一笔。</p><img src="assets/05-month.jpg" loading="lazy" width="1080" style="height:auto;aspect-ratio:9/16" alt="查看每月花了多少截图"></a></div>
+ <p class="mininote">以上为 Android 版界面截图。示例记录和金额均为虚构，示例配图由 AI 生成。</p>
+</section>
+<section class="info" id="help">
+ <h2>开始使用前</h2>
+ <details><summary>如何安装和开始记录？</summary><p>在安卓手机浏览器下载 APK，打开文件并按系统提示安装。首次使用请阅读<a href="privacy.html">隐私政策</a>和<a href="terms.html">用户协议</a>，取一个仅保存在本机的用户名。点底部「＋」新建 IP，填写谷子名称、谷价、下单日期和到货状态就能保存。首次打开没有个人记录，查看示例也不会写入自己的账本。</p></details>
+ <details><summary>换手机时，收藏会跟着转移吗？</summary><p>谷屿没有云端账号。请先在旧手机的「我的」里选择「备份到本地」，把 ZIP 复制到新手机，再点「从备份恢复」。恢复会替换现有收藏，请先备份。ZIP 含记录和图片且未加密，请妥善保管。导出的 CSV 仅供查看，不能用来恢复图片。</p></details>
+ <details><summary>怎样核对安装包？</summary><p>请使用可信来源的原始 APK。遇到安全警告，请先停止安装并核对来源和文件。当前版本的包名是 com.jcvictor.guyu.collect，文件为 633777 字节。以下是这份文件的 SHA-256 校验值。</p><code>255177B9C20FB2549B1DB2E6F7BB8E42BDA366CE5FF29FAE8C64F2CE71AC4219</code></details>
+</section>
+<footer class="wrap foot">
+ <span>谷屿 · 由 JCVICTOR 开发</span>
+ <nav aria-label="联系与条款"><a href="privacy.html">隐私政策</a><a href="terms.html">用户协议</a><a href="mailto:jcvictorsun@protonmail.com">jcvictorsun@protonmail.com</a></nav>
+</footer>
+<dialog id="lightbox" aria-labelledby="caption"><div class="dialog-head"><b id="caption"></b><button type="button">关闭</button></div><img alt="应用截图大图"></dialog>
+<script>
+ const box=document.querySelector('#lightbox');
+ if(box && box.showModal){
+   for(const a of document.querySelectorAll('.preview-image'))a.addEventListener('click',e=>{
+     if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+     e.preventDefault();
+     box.querySelector('img').src=a.href;box.querySelector('b').textContent=a.dataset.title;box.showModal();
+   });
+   box.querySelector('button').addEventListener('click',()=>box.close());
+   box.addEventListener('click',e=>{if(e.target===box)box.close();});
+ }
+</script>
+</body>
+</html>
