@@ -1,0 +1,39 @@
+/* The dock and the demo ribbon stay outside the translating viewport. */
+#pager,#tabTrack{position:relative;width:100%;height:100%}
+#pager{overflow:hidden;isolation:isolate}
+#tabTrack>.screen{position:absolute;inset:0;width:100%}
+#tabTrack>.peer{pointer-events:none}
+/* During the glide a second pointer can land on the track outside the live page. */
+#main[data-swipe],#pager.moving,#tabTrack.moving{touch-action:pan-y pinch-zoom}
+#tabTrack.moving{will-change:transform}
+#tabTrack.dragging button:active:not(:disabled){transform:none;opacity:1;transition:none}
+#tabTrack.dragging .screen{overscroll-behavior-y:none}
+#pager.moving~#jump{visibility:hidden}
+#pager.moving~#dock .glass-nav{
+  /* Keep a stationary glass surface while the artwork is in motion. */
+  background:rgba(253,254,255,.98);backdrop-filter:none;-webkit-backdrop-filter:none
+}
+/* The avatar fixes the library row's inner height. Preserve that space
+   while deferring the offscreen layout of names and totals on large lists. */
+@supports (contain-intrinsic-block-size:auto 52px){
+  .library .ip-rows>.ip-row{content-visibility:auto;contain-intrinsic-block-size:auto 52px}
+}
+.nav-item .ic,.icon-btn .ic{transform-origin:center}
+.primary,.outline,.add-main,.add-ip,.icon-btn,.chip,.sample-btn{
+  transition:background-color .15s,opacity .14s,transform .215s cubic-bezier(.21,.82,.29,1.21)
+}
+:is(.primary,.outline,.add-main,.add-ip,.icon-btn,.chip,.sample-btn):active:not(:disabled){
+  transition-duration:80ms;transition-timing-function:ease-out;opacity:.86
+}
+.segments.sliding{position:relative;isolation:isolate}
+.segments.sliding .segment{position:relative;z-index:1}
+.segments.sliding .segment.on{box-shadow:none;background:transparent}
+.segment-indicator{position:absolute;top:50%;margin-top:-17px;left:4px;width:calc((100% - 8px) / 3);height:34px;
+  border-radius:12px;background:white;pointer-events:none;box-shadow:0 2px 7px #337aaf17}
+.col-fill{transform-origin:center bottom}.track>div{transform-origin:left center}
+.sheet{transform-origin:center bottom}
+.retiring,.retiring *{pointer-events:none!important}
+.retiring{position:absolute;inset:0;z-index:10}
+#app[data-still] *,#app[data-still] *::before,#app[data-still] *::after{
+  transition:none!important;animation:none!important;scroll-behavior:auto!important
+}

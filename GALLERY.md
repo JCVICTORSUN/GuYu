@@ -1,8 +1,12 @@
-# 谷屿 v1.1 · 界面与产品图
+# 谷屿 v1.1.1 · 界面与产品图
 
-[这一版的介绍](README.md) · [发布说明与下载](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.1) · [English](README.en.md)
+[这一版的介绍](README.md) · [发布说明与下载](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.1.1) · [English](README.en.md)
 
 这一版保留发布当时的虚构示例与 AI 配图。示例与个人收藏分开保存。
+
+## 左右滑动与弹层
+
+[▶ 查看 12.9 秒滑动演示（MP4）](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/Guyu-1.1.1-Motion.mp4)
 
 ## 初次使用
 
@@ -29,7 +33,7 @@
   <a href="docs/assets/05-month.jpg"><img src="docs/assets/05-month.jpg" width="44%" alt="花费统计"></a>
 </p>
 
-## v1.1 产品海报
+## v1.1.1 产品海报
 
 <p align="center">
   <a href="docs/assets/poster.png"><img src="docs/assets/poster.png" width="44%" alt="社区海报"></a>

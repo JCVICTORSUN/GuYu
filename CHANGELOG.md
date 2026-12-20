@@ -2,6 +2,16 @@
 
 按 Android 安装包中的版本号排列。每一版的源码、截图和安装包都固定在对应标签。
 
+## v1.1.1 · 左右滑动切页与轻量动效
+
+[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.1.1) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.1.1/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.1.1) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/Guyu-1.1.1-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/SHA256SUMS.txt)
+
+- **主页面跟手滑动。** 向左依次经过首页、IP 库、统计、我的，向右返回。轻拖可以取消，快速滑动能切页。
+- **保留当前浏览位置。** 切页后再回来可以接着看。纵向滚动、横向筛选条和编辑表单等操作各自处理手势。
+- **对话框与页面过渡更轻。** 详情、底部弹层和提示采用不同的缓动曲线。系统关闭动画或要求减少动态效果时会相应收敛。
+
+[▶ 查看 12.9 秒滑动演示（MP4）](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/Guyu-1.1.1-Motion.mp4)
+
 ## v1.1 · 首次公开发布 · 从空白收藏开始
 
 [发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.1) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.1/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.1) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1/Guyu-1.1-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1/SHA256SUMS.txt)

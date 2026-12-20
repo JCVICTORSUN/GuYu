@@ -6,7 +6,7 @@ function closeTop(){
   closeSheet();
 }
 window.guyuBack=()=>{
-  if(S.busy||S.locked)return true;
+  if(S.busy||S.locked||Pager.cancelDrag())return true;
   if(S.photo)hidePhoto();
   else if(sheet())closeTop();
   else if(page()?.type==='welcome')return false;
@@ -18,7 +18,7 @@ window.guyuBack=()=>{
   else if(S.tab!=='home')toTab('home');
   else if(page()?.f?.state||page()?.f?.q||page()?.f&&filterLabels(page().f).length) resetList();
   else if(S.demo)leaveSample();
-  else if(main.scrollTop>100)main.scrollTo({top:0,behavior:'smooth'});
+  else if(main.scrollTop>100)main.scrollTo({top:0,behavior:Motion.allows()?'smooth':'auto'});
   else return false;
   return true;
 };
@@ -60,7 +60,7 @@ function selectItem(id) {
 }
 function applyMetric(key){
   if(key==='owned') {
-    toTab('library',true);page().mode='owned';render(0);return;
+    toTab('library',true,{mode:'owned'});return;
   }
   const f={...M.defaultFilter(),state:key==='waiting'?'pending':''};
   page().search=false;page().f=f;S.select=null;render(0);
@@ -112,12 +112,12 @@ async function action(act,k,el){
     case 'withdraw':await withdrawConsent();break;
     case 'save-nickname':await saveNickname();break;
     case 'tour':push({type:'guide',step:0,review:true});break;
-    case 'tour-next':p.step=Math.min(lessons.length-1,p.step+1);render(0);break;
+    case 'tour-next':p.step=Math.min(lessons.length-1,p.step+1);render(0,'forward');break;
     case 'tour-end':await finishGuide();break;
     case 'sample':enterSample();break;
     case 'exit-sample':leaveSample();break;
     case 'back':window.guyuBack();break;
-    case 'jump-top':main.scrollTo({top:0,behavior:'smooth'});break;
+    case 'jump-top':main.scrollTo({top:0,behavior:Motion.allows()?'smooth':'auto'});break;
     case 'close':closeTop();break;
     case 'confirm':closeSheet();await s.run();break;
     case 'undo':{
@@ -129,10 +129,10 @@ async function action(act,k,el){
     case 'metric':applyMetric(k);break;
     case 'thing':selectItem(k);break;
     case 'ip':libraryDetail(k);break;
-    case 'lib-mode':p.mode=k;changeContent('#libraryResults',libraryResults());break;
+    case 'lib-mode':p.mode=k;changeContent('#libraryResults',libraryResults());Motion.refresh($('.ip-rows',main));break;
     case 'ip-sort':show('ip-sort');break;
     case 'apply-ip-sort':p.sort=k;closeSheet();render(0);break;
-    case 'ip-stats':toTab('stats',true);page().ip=k;page().rank='channel';render(0);break;
+    case 'ip-stats':toTab('stats',true,{ip:k,rank:'channel'});break;
     case 'search':p.search=true;S.select=null;render(0);focusField('query');break;
     case 'end-search':endSearch();break;
     case 'clear-query':{
@@ -142,7 +142,12 @@ async function action(act,k,el){
     }
     case 'sort':show('sort');break;
     case 'apply-sort':p.f.sort=k;closeSheet();render(0);break;
-    case 'state':p.f.state=k;p.f.status='';S.select=null;p.limit=28;render(0);break;
+    case 'state':{
+      const old=p.f.state;
+      p.f.state=k;p.f.status='';S.select=null;p.limit=28;render(0);
+      if(old!==k)Motion.segment(old,k);
+      break;
+    }
     case 'filter':show({type:'filter',f:M.copy(p.f)});break;
     case 'filter-period':showPeriod(s.f.from?.slice(0,7));break;
     case 'filter-channel':updateFilter('channel',k);break;
@@ -172,7 +177,7 @@ async function action(act,k,el){
     }
     case 'arrive':await statusChange([k],M.ARRIVED);break;
     case 'star':await commit(db=>{const x=db.items.find(a=>a.id===k);x.star=!x.star;});
-      render();toast(thing(k).star?'已添加星标':'已取消星标');break;
+      render();Motion.pulse($('[data-act=star] svg',main));toast(thing(k).star?'已添加星标':'已取消星标');break;
     case 'item-menu':show({type:'item-menu',id:k});break;
     case 'item-status':show({type:'status',id:k},!!s);break;
     case 'add':beginNew(k);break;
@@ -224,7 +229,7 @@ async function action(act,k,el){
     case 'period-choose':closeSheet();
       if(sheet()?.type==='filter'){Object.assign(sheet().f,M.range(k));paintSheet();}else setPeriod(k);break;
     case 'stat-list':statDetail(k);break;
-    case 'rank':p.rank=k;p.allRanks=false;render();break;
+    case 'rank':p.rank=k;p.allRanks=false;render();Motion.bars(true);break;
     case 'more-ranks':p.allRanks=!p.allRanks;render();break;
     case 'rank-detail':{
       const f=statFilter(p);f[p.rank]=k;
@@ -303,11 +308,11 @@ document.addEventListener('click',e=>{
   if(sheet()&&!overlay.contains(el)&&act!=='undo')return;
   action(act,el.dataset.key||'',el).catch(fail);
 });
-main.addEventListener('scroll',()=>{
-  if(!S.ready)return;
+$('#pager').addEventListener('scroll',event=>{
+  if(event.target!==main||!S.ready||Pager.dragging())return;
   syncJump();
   if(['home','results'].includes(page().type)&&main.scrollTop+main.clientHeight>=main.scrollHeight-820) moreCards();
-},{passive:true});
+},{passive:true,capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)window.flushDraft();});
 document.addEventListener('error',e=>{
   if(e.target instanceof HTMLImageElement) {
@@ -327,6 +332,7 @@ function bootError(e){
 async function boot(){
   try{
     const access=await native('access');
+    Motion.setEnabled(access.animations!==false);
     if(!access.accepted)showWelcome(true);
     else await openCollection();
   }catch(e){bootError(e);}

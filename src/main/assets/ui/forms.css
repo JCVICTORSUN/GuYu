@@ -47,7 +47,6 @@ input:focus::placeholder,textarea:focus::placeholder{color:#b4c1ce}
   border-radius:28px 28px 0 0;background:linear-gradient(165deg,#f3fbff 0%,#fff 37%,#fff);
   box-shadow:0 -9px 42px #173e6830;border:1px solid white;overflow:hidden;
 }
-.sheet.opening{animation:rise .2s cubic-bezier(.21,.87,.28,1)}
 @keyframes rise{from{transform:translateY(32px);opacity:.5}to{transform:translateY(0);opacity:1}}
 .handle{width:37px;min-height:4px;margin:9px auto 0;background:#d5e4ee;border-radius:5px;flex:none}
 .sheet>header{display:flex;gap:9px;align-items:center;justify-content:space-between;min-height:57px;padding:4px 17px 4px 21px;flex:none}

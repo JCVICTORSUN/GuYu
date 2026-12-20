@@ -1,10 +1,11 @@
 'use strict';
-function showPhoto(i) {
+function showPhoto(i,direction=0) {
   const item=S.edit?.item||thing(page().id);
   if(!item?.pics[i])return;
   const photos=item.pics;
   S.photo={photos,i,scale:1,x:0,y:0};
   renderPhoto();
+  Motion.photo($(direction?'#zoomArea':'.lightbox',viewer),direction);
 }
 function renderPhoto(){
   const p=S.photo;
@@ -77,7 +78,7 @@ function renderPhoto(){
 function stepPhoto(offset){
   const p=S.photo;
   if(!p||p.photos.length<2)return;
-  showPhoto((p.i+offset+p.photos.length)%p.photos.length);
+  showPhoto((p.i+offset+p.photos.length)%p.photos.length,offset);
 }
 function hidePhoto(){
   if(S.photo && $('.photo-rail')) moveToImage(S.photo.i,false);
@@ -85,7 +86,7 @@ function hidePhoto(){
 }
 function moveToImage(i,smooth=true) {
   const rail=$('.photo-rail');
-  if(rail)rail.scrollTo({left:i*rail.clientWidth,behavior:smooth?'smooth':'auto'});
+  if(rail)rail.scrollTo({left:i*rail.clientWidth,behavior:smooth&&Motion.allows()?'smooth':'auto'});
 }
 document.addEventListener('scroll',event=>{
   const rail=event.target;

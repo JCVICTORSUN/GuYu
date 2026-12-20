@@ -144,7 +144,11 @@ public final class MainActivity extends Activity {
     }
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if(hasFocus)syncSystemBars();
+        if(hasFocus) {
+            syncSystemBars();
+            if(web!=null&&!closed)web.evaluateJavascript(
+                "window.guyuMotion && window.guyuMotion("+android.animation.ValueAnimator.areAnimatorsEnabled()+")",null);
+        }
     }
     private void fatal(String message) {
         new AlertDialog.Builder(this).setTitle("谷屿").setMessage(message).setCancelable(false)
@@ -252,7 +256,10 @@ public final class MainActivity extends Activity {
                 try {
                     JSONObject args=new JSONObject(json);
                     JSONObject result=new JSONObject();
-                    if("access".equals(op)) {reply(id,result.put("accepted",accepted()),null);return;}
+                    if("access".equals(op)) {
+                        result.put("animations",android.animation.ValueAnimator.areAnimatorsEnabled());
+                        reply(id,result.put("accepted",accepted()),null);return;
+                    }
                     if("consent".equals(op)) {
                         boolean allow=args.getBoolean("allow");
                         Ledger.require(settings.edit().putInt("privacy",allow?PRIVACY_VERSION:0).commit(),"未能保存隐私选择，请重试");

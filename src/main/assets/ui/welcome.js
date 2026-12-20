@@ -71,11 +71,11 @@ async function saveNickname(){
   await task('正在保存',async()=>{
     await native('nickname',{value});S.nickname=value;
     if(rename){closeSheet();render();toast('用户名已更新');}
-    else {S.page={type:'guide',step:0,review:false};render(0);}
+    else {S.page={type:'guide',step:0,review:false};render(0,'forward');}
   });
 }
 function guideBack(){
-  if(page().step){page().step--;render(0);}
+  if(page().step){page().step--;render(0,'back');}
   else if(page().review)popPage();
   else showWelcome();
 }

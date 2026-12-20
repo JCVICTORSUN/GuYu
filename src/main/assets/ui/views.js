@@ -34,9 +34,9 @@ function ipSummary(id) {
     </div>
   </section>`;
 }
-function filterLabels(f) {
+function filterLabels(f,host=page()) {
   const labels=[];
-  if(f.ip&&!page().ip) labels.push(['ip',ipName(f.ip)]);
+  if(f.ip&&!host.ip) labels.push(['ip',ipName(f.ip)]);
   if(f.channel)labels.push(['channel',channelText(f.channel)]);
   if(f.status)labels.push(['status',statusText(f.status)]);
   if(f.missingDay||f.from||f.to)labels.push(['date',M.rangeLabel(f)]);
@@ -45,8 +45,8 @@ function filterLabels(f) {
   if(f.hasNote)labels.push(['hasNote','含备注或附图']);
   return labels;
 }
-function listTools(meta){
-  const f=page().f, labels=filterLabels(f);
+function listTools(meta,p=page()){
+  const f=p.f, labels=filterLabels(f,p);
   const seg=(id,name)=>btn('state',name,'segment '+(f.state===id?'on':''),id,name,`aria-pressed="${f.state===id}"`);
   const activeFilter=f.q||f.state||labels.length;
   const sortName={asc:'最早下单',desc:'最新下单',recent:'最近添加',high:'价格降序',low:'价格升序'}[f.sort];
@@ -56,20 +56,20 @@ function listTools(meta){
   </div>
   ${labels.length?`<div class="filter-labels scroll-x">${labels.map(([key,label])=>btn('unset',h(label)+ic('X',13,2.4),'pill',key)).join('')}${btn('reset','清空','clear-text')}</div>`:''}
   <div class="list-caption">
-    <div class="caption-main">${activeFilter||page().type==='results'?`<span>${meta.count} 条</span><em>·</em><strong>${cash(meta.fen)}</strong>`:`<h2>我的谷子</h2><span class="record-count">${meta.count}</span>`}</div>
+    <div class="caption-main">${activeFilter||p.type==='results'?`<span>${meta.count} 条</span><em>·</em><strong>${cash(meta.fen)}</strong>`:`<h2>我的谷子</h2><span class="record-count">${meta.count}</span>`}</div>
     <div class="list-buttons">${btn('sort',sortName+ic('ArrowDownUp',14),'sort-btn')}
       ${S.demo?'':btn('select',S.select?'取消':ic('ListChecks',19),'select-btn '+(S.select?'on':''),'',S.select?'取消多选':'批量确认到货')}</div>
   </div>`;
 }
-function collectionView(){
-  const p=page(),home=p.type==='home', meta=recalcList();
+function collectionView(p,list,limit){
+  const home=p.type==='home',meta=M.sum(list);
   const tools=(home&&!p.search&&!S.demo?sampleButton():'')+(p.search?'':iconBtn('search','Search','搜索谷子'))+layoutButton();
   const top=home?`<header class="topbar">${brand()}<div class="top-actions">${tools}</div></header>`
     :header(p.ip?'IP 详情':p.label,tools);
   const search=p.search?searchbar('query',p.f.q,'搜索谷子、番剧、角色、渠道或备注',true):'';
   return `${top}${p.search?search:home?homeHero():p.ip?ipSummary(p.ip):''}
-    <div id="listTools">${listTools(meta)}</div>
-    <section id="results">${cards()}</section>`;
+    <div id="listTools">${listTools(meta,p)}</div>
+    <section id="results">${cards(p,list,limit)}</section>`;
 }
 function card(x,i){
   const p=series(x.ip), pending=M.pending(x), checked=S.select?.has(x.id);
@@ -89,17 +89,17 @@ function card(x,i){
     </div>`,`goods ${!pending?'completed':''} ${checked?'chosen':''} ${S.select&&!pending?'unselectable':''}`,
     x.id,`${title}，${role}，${cash(x.fen)}，${shortStatus(x)}`, S.select&&!pending?'disabled':'');
 }
-function cards(){
-  if(!S.list.length) {
-    const blank=!S.active.length || (page().ip && !S.idx.byIP.get(page().ip)?.length);
-    return blank?empty('ShoppingBag','还没有谷子','选好番剧，写下名称和谷价，就能开始收藏。',btn('add',ic('Plus',18)+'记第一笔','primary',page().ip||'')):
+function cards(p=page(),list=S.list,limit=S.limit){
+  if(!list.length) {
+    const blank=!S.active.length || (p.ip && !S.idx.byIP.get(p.ip)?.length);
+    return blank?empty('ShoppingBag','还没有谷子','选好番剧，写下名称和谷价，就能开始收藏。',btn('add',ic('Plus',18)+'记第一笔','primary',p.ip||'')):
       empty('SearchX','没有符合条件的谷子','试试换个关键词，或放宽筛选条件。',btn('reset','清空筛选','outline'));
   }
-  return `<div class="cards ${S.layout} ${S.select?'selecting':''}">${S.list.slice(0,S.limit).map(card).join('')}</div>
-    <div class="end" id="end">${endText()}</div>`;
+  return `<div class="cards ${S.layout} ${S.select?'selecting':''}">${list.slice(0,limit).map(card).join('')}</div>
+    <div class="end" id="end">${endText(list,limit)}</div>`;
 }
-function endText(){
-  return S.limit>=S.list.length?`<span>已显示全部 ${S.list.length} 条</span>`:btn('more','显示更多','link-btn');
+function endText(list=S.list,limit=S.limit){
+  return limit>=list.length?`<span>已显示全部 ${list.length} 条</span>`:btn('more','显示更多','link-btn');
 }
 function moreCards(){
   const grid=$('.cards',main);
@@ -123,18 +123,17 @@ function ipRows(q,mode,sort,picker=false,selected=''){
     'ip-row '+(selected===p.id?'chosen':''),p.id)).join('')||
     empty('SearchX',q?'没找到这个 IP':'没有符合条件的 IP','',picker||S.demo?'':btn('new-ip',ic('Plus',17)+'新建 IP','outline',q.trim()))}</div>`;
 }
-function libraryResults() {
-  const p=page();
+function libraryResults(p=page()) {
   const sections=[['all','全部',S.db.series.length],['owned','有谷',M.sum(S.active).ips],['empty','未收集',S.db.series.length-M.sum(S.active).ips],['pending','待到货',M.sum(S.active.filter(M.pending)).ips]];
   return `<div class="lib-chips scroll-x">${sections.map(([key,name,n])=>btn('lib-mode',`${name}<small>${n}</small>`,'chip '+(p.mode===key?'on':''),key)).join('')}</div>
   <div class="sub-caption"><strong>${p.q?'搜索结果':'我的 IP'}</strong>${btn('ip-sort',h(ipSorts[p.sort])+ic('ArrowDownUp',14),'sort-btn')}</div>
   ${ipRows(p.q,p.mode,p.sort)}`;
 }
 const ipSorts={recent:'最近下单',cost:'花费最高',count:'记录最多',name:'名称排序'};
-function libraryView(){
-  return `${header('IP 库',S.demo?'':btn('new-ip',ic('Plus',18,2.3)+'新建 IP','add-ip',page().q),false)}
-  ${searchbar('library',page().q,'搜索 IP 名称或别名')}
-  <section id="libraryResults">${libraryResults()}</section>`;
+function libraryView(p){
+  return `${header('IP 库',S.demo?'':btn('new-ip',ic('Plus',18,2.3)+'新建 IP','add-ip',p.q),false)}
+  ${searchbar('library',p.q,'搜索 IP 名称或别名')}
+  <section id="libraryResults">${libraryResults(p)}</section>`;
 }
 function summaryChart(p,all) {
   const years=activeYears(), byYear=!p.period||p.period==='?';
@@ -176,8 +175,7 @@ function ranks(p,rows,t) {
     ${list.length>6?btn('more-ranks',(p.allRanks?'收起':'查看全部 '+list.length+' 项')+ic(p.allRanks?'ChevronUp':'ChevronDown',16),'expand'):''}
   </section>`;
 }
-function statsView(){
-  const p=page();
+function statsView(p){
   const source=p.ip?S.idx.byIP.get(p.ip)||[]:S.active;
   const rows=M.filter(source,M.range(p.period),S.idx);
   const t=M.sum(rows);
@@ -275,7 +273,7 @@ function meView(){
     ${rowLink('ReceiptText','用户协议','terms')}
     ${rowLink('ListChecks',ownList[0],'own-list','','','purple')}
     ${rowLink('Share2',shareList[0],'share-list','','','teal')}
-    ${rowLink('Info','关于谷屿','about','','','grey','v1.1')}
+    ${rowLink('Info','关于谷屿','about','','','grey','v1.1.1')}
   </section>
   <p class="signed">由 JCVICTOR 开发</p>`;
 }

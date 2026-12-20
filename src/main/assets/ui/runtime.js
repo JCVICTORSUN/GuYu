@@ -2,7 +2,8 @@
 const M=Model;
 const $=(sel,root=document)=>root.querySelector(sel);
 const $$=(sel,root=document)=>Array.from(root.querySelectorAll(sel));
-const main=$('#main'),dock=$('#dock'),overlay=$('#overlay'),viewer=$('#photo');
+let main=$('#main');
+const dock=$('#dock'),overlay=$('#overlay'),viewer=$('#photo');
 const h=v=>String(v??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const ic=(name,size=21,weight=1.9)=>`<svg aria-hidden="true" class="ic i-${name}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round">${Paths[name]||''}</svg>`;
 const btn=(act,body,cls='',key='',label='',extra='')=>`<button type="button" class="${cls}" data-act="${act}" data-key="${h(key)}" ${label?'aria-label="'+h(label)+'"':''} ${extra}>${body}</button>`;
@@ -115,16 +116,18 @@ function push(next) {
     S.stack.push(S.page);
   }
   S.page=next;S.select=null;S.sheets=[];
-  render(0);
+  render(0,next.type==='edit'?'compose':'forward');
 }
 function popPage(){
   S.page=S.stack.pop()||S.tabs[S.tab]||basePage('home');
   S.sheets=[];S.select=null;
-  render(S.page.scroll||0);
+  render(S.page.scroll||0,'back');
 }
-function toTab(key,reset=false) {
+function toTab(key,reset=false,options=null) {
+  if(!Pager.order().includes(key))return;
+  if(key!==S.tab && Pager.navigate(key,reset,options))return;
   if(!S.stack.length&&S.page) S.page.scroll=main.scrollTop;
-  if(!S.tabs[key]||reset) S.tabs[key]=basePage(key);
+  if(!S.tabs[key]||reset) S.tabs[key]=Object.assign(basePage(key),options);
   S.tab=key;S.page=S.tabs[key];S.stack=[];S.sheets=[];S.select=null;
   render(S.page.scroll||0);
 }
@@ -141,6 +144,7 @@ function openItem(id) {
   push({type:'item',id});
 }
 function show(s,replace=false) {
+  Pager.stop();
   if(!S.undo && $('#message').firstChild)clearToast();
   if(typeof s==='string')s={type:s};
   const prior=sheet();
@@ -185,18 +189,31 @@ function footNav(){
   const nav=(key,icon,name)=>btn('tab',ic(icon,23,2)+`<span>${name}</span>`,'nav-item '+(S.tab===key?'chosen':''),key,name,S.tab===key?'aria-current="page"':'');
   return `<nav class="glass-nav">${nav('home','Home','首页')}${nav('library','LibraryBig','IP 库')}${btn('add',ic('Plus',29,2.55),'add-main','','记一笔')}${nav('stats','ChartColumn','统计')}${nav('me','CircleUserRound','我的')}</nav>`;
 }
-function render(y=main.scrollTop) {
-  const p=page();
-  const funcs={welcome:welcomeView,guide:guideView,home:collectionView,results:collectionView,library:libraryView,stats:statsView,me:meView,item:itemView,edit:editView,trash:trashView};
-  S.limit=p.limit||28;
+function itemsFor(p){
+  return M.order(M.filter(S.active,p.f,S.idx),p.f.sort);
+}
+// A neighbouring tab is prepared without changing the selected tab, current
+// filters, visible list or pagination. Only a committed change adopts its data.
+function screenContent(p){
+  const limit=p.limit||28;
+  const list=p.type==='home'||p.type==='results'?itemsFor(p):[];
+  const views={welcome:welcomeView,guide:guideView,home:collectionView,results:collectionView,library:libraryView,stats:statsView,me:meView,item:itemView,edit:editView,trash:trashView};
+  return {html:views[p.type](p,list,limit),limit,list};
+}
+function render(y=main.scrollTop,entry='') {
+  Pager.reset();
+  const p=page(),content=screenContent(p);
+  S.limit=content.limit;S.list=content.list;
   paintSampleBar();
   main.className='screen '+p.type;
-  main.innerHTML=funcs[p.type]();
+  main.innerHTML=content.html;
   dock.innerHTML=footNav();
   main.classList.toggle('no-dock',!dock.innerHTML);
   paintSheet(false);
   main.scrollTop=y;
   syncJump();
+  Pager.sync();
+  Motion.reveal(main,entry);
 }
 function syncJump(){
   const el=$('#jump');
@@ -205,8 +222,7 @@ function syncJump(){
   else if(!needed&&el.firstChild)el.innerHTML='';
 }
 function recalcList() {
-  const f=page().f;
-  S.list=M.order(M.filter(S.active,f,S.idx),f.sort);
+  S.list=itemsFor(page());
   return M.sum(S.list);
 }
 function refreshCollection(){

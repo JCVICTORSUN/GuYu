@@ -220,7 +220,7 @@ function showPeriod(key='') {
   const y=(key&&key!=='?'?key:M.today()).slice(0,4);
   show({type:'period',year:y,key});
 }
-function setPeriod(key) {page().period=key;page().allRanks=false;render(0);}
+function setPeriod(key) {page().period=key;page().allRanks=false;render(0);Motion.bars();}
 function showDate(target='day'){
   const day=target==='day'?S.edit.item.day:sheet().f[target];
   const month=(day||M.today()).slice(0,7);
