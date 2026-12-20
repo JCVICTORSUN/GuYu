@@ -2,6 +2,16 @@
 
 按 Android 安装包中的版本号排列。每一版的源码、截图和安装包都固定在对应标签。
 
+## v1.2.0 · 复数均价、多平台挂单与分批出谷
+
+[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.0) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.0/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.0) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/Guyu-1.2.0-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/SHA256SUMS.txt)
+
+- **同款买多件。** 数量默认 1，支持加减和直接输入。填这批的总价，自动显示每件均价，购买统计只累计一次总价。
+- **分别记挂单。** 在谷子详情进入「出谷管理」，可为闲鱼、QQ 群等平台单独设置件数、单件标价、邮费方式和费用。挂单共用库存。
+- **分批记成交。** 可从挂单标记售出，也可以直接登记。按成交件数扣减库存，根据成交总价、另收邮费、寄件费和手填手续费计算实收。
+- **分开看买入和卖出。** 「我的 → 出谷管理」展示待卖、已售、可出谷。出谷实收按成交日期统计，购买花费按下单日期统计。出谷明细可另导出 CSV。
+- **换上实物示例。** 首次引导和示例收藏改用 3 个 IP 的 9 件实物图，保留对应的品名、谷价和下单日期。
+
 ## v1.1.1 · 左右滑动切页与轻量动效
 
 [发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.1.1) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.1.1/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.1.1) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/Guyu-1.1.1-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/SHA256SUMS.txt)

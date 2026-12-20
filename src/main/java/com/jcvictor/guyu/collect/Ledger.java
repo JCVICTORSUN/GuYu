@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.util.AtomicFile;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -260,9 +261,39 @@ final class Ledger {
         zip.write(data);
         zip.closeEntry();
     }
+    // An immediate backup after an upgrade can run before the next save.
+    // Correct a copy of legacy platform fields only, retaining the original
+    // on-disk revision and any pending photo/entry draft. Never edit notes.
+    private static final Pattern MARKET_NAME=Pattern.compile("[闲咸閑閒][鱼魚]");
+    private static final Pattern SHOP_NAME=Pattern.compile("乐[库酷]淘");
+    private static boolean fixPlatform(JSONObject row,String key) throws JSONException {
+        if(!(row.opt(key) instanceof String))return false;
+        String value=row.getString(key);
+        if(value.isEmpty())return false;
+        String fixed=SHOP_NAME.matcher(MARKET_NAME.matcher(value).replaceAll("闲鱼")).replaceAll("乐酷淘");
+        if(value.equals(fixed))return false;
+        row.put(key,fixed);
+        return true;
+    }
+    private static boolean fixPlatforms(JSONObject db) throws JSONException {
+        JSONArray items=db.getJSONArray("items");
+        boolean changed=false;
+        for(int i=0;i<items.length();i++){
+            JSONObject item=items.getJSONObject(i);
+            changed|=fixPlatform(item,"channel");
+            changed|=fixPlatform(item,"rawChannel");
+            for(String k:new String[]{"offers","sales"}){
+                JSONArray rows=item.optJSONArray(k);
+                if(rows!=null)for(int n=0;n<rows.length();n++)changed|=fixPlatform(rows.getJSONObject(n),"platform");
+            }
+        }
+        return changed;
+    }
     void exportZip(OutputStream stream) throws Exception {
         byte[] data=getData();
-        Set<String> keys=refs(object(data));
+        JSONObject ledger=object(data);
+        Set<String> keys=refs(ledger);
+        if(fixPlatforms(ledger))data=bytes(ledger.toString());
         try(ZipOutputStream z=new ZipOutputStream(new BufferedOutputStream(stream,65536))) {
             entry(z,"ledger.json",data);
             entry(z,"ledger.sha256",bytes(hash(data)));

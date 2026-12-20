@@ -1,0 +1,88 @@
+'use strict';
+const {open}=require('./browser.cjs');
+const {touch}=require('./touch.cjs');
+(async()=>{
+ const {browser,state,start,errors,click,p,fill,back,shot,fit,eq,val,assert}=await open(393,852);
+ const t=await touch(p);
+ Object.assign(state,{nickname:'谷屿体验',guided:true,accepted:true,data:{schema:1,series:[{id:'s',name:'小岛来信',alias:''}],items:[]}});
+ const date=async code=>{await click('res-date');await fill('exactDate',code);await click('date-written');};
+ const snap=async name=>{await val('document.activeElement.blur();main.scrollTop=0');await shot('res-'+name);await fit(name);};
+ const widths=async type=>{
+   for(const width of [320,360,430,720,393]){
+    await p.setViewportSize({width,height:width===720?390:width===320?632:852});await fit(type+' '+width);
+   }
+ };
+ let step;
+ const phase=v=>console.log('checking',step=v);
+ try{
+   await start();phase('new purchase, quantity and restored draft');
+   await click('add');await click('choose-series');await click('choose-ip','s');
+   await fill('name','星光徽章');await fill('price','300');await eq('S.edit.count','1');
+   await click('step-qty','qty+');await eq('S.edit.count','2');await click('step-qty','qty-');
+   await fill('qty','0');await click('save');await eq('page().type','edit');
+   await fill('qty','15');await eq('$("#buyAvg").textContent.includes("20.00")',true);
+   await click('date');await fill('exactDate','20260310');await click('date-written');
+   await click('choose-status');await click('field-option','已到货');await click('photo');
+   await p.evaluate(()=>window.flushDraft());await start();await click('resume');
+   await eq('S.edit.count','15');await snap('purchase');await widths('editor');
+   await click('save');await eq('[S.active.length,M.quantity(S.active[0]),M.sum(S.active).fen]',[1,15,30000]);
+   await snap('detail');await click('res-item');await snap('empty');await widths('empty');
+   phase('two listings sharing stock, manual channel and postal charges');
+   await click('res-offer');await fill('trade-price','25');await fill('trade-qty','15');
+   await date('20260620');await fill('trade-post','8');await fill('trade-fee','1.5');
+   await eq('$("#tradeNet").textContent','¥365.50');await snap('quote');await widths('offer');
+   await click('res-save');await eq('page().type','selling');
+   await click('res-offer');await click('res-platform','QQ群');await fill('trade-price','23');await fill('trade-qty','15');
+   await click('res-ship','extra');await fill('trade-buyer','8');await fill('trade-post','6');await date('20260622');
+   await fill('trade-note','群内可单出');await click('res-save');
+   await eq('[M.stock(S.active[0]).left,S.active[0].offers.map(a=>a.fen)]',[15,[2500,2300]]);
+   await snap('two');await widths('listed');
+   await back();await back();await click('tab','me');await click('res-hub');
+   await eq('[$$(".market-row").length,$(".res-amount b").textContent]',[1,'¥23.00 起']);
+   await fill('trades','闲鱼');
+   await eq('$(".res-amount b").textContent','¥25.00');await eq('$(".market-row").innerText.includes("QQ群")',false);
+   await fill('trades','小岛 QQ');await eq('$(".res-amount b").textContent','¥23.00');
+   await click('clear-query','trades');await back();await click('tab','home');await click('thing');await click('res-item');
+   const a=state.data.items[0].offers[0].id,b=state.data.items[0].offers[1].id;
+   await click('res-edit-offer',b);await fill('trade-price','22.50');await click('res-save');
+   await click('res-offer');await click('res-platform','其他');await fill('trade-platform','<测试平台>');await fill('trade-price','20');
+   await click('res-ship','local');await click('res-save');await eq('S.active[0].offers.length',3);
+   await click('res-edit-offer',state.data.items[0].offers[2].id);await click('res-remove');await click('confirm');
+   await eq('S.active[0].offers.length',2);
+   phase('partial fulfilment, adjustable sale total and two-way month filter');
+   await click('res-convert',a);await fill('trade-qty','4');await eq('page().price','100.00');
+   await fill('trade-price','96');await date('20260701');await eq('$("#tradeNet").textContent','¥86.50');
+   await t.slide(302,514,-196);await eq('page().type','quote');await snap('convert');
+   await click('res-save');await eq('M.stock(S.active[0])',{qty:15,moved:4,left:11,received:8650,ads:2,deals:1});
+   await eq('S.active[0].offers.map(a=>a.qty)',[11,11]);await snap('partial');
+   await click('res-convert',b);await fill('trade-qty','12');await click('res-save');await eq('page().type','quote');
+   await fill('trade-qty','11');await eq('page().price','247.50');await date('20260803');await click('res-save');
+   await eq('M.stock(S.active[0])',{qty:15,moved:15,left:0,received:33600,ads:0,deals:2});
+   await eq('M.tradeSummary(S.active).delta',3600);await snap('sold');await widths('sold');
+   await back();await click('edit');await fill('qty','14');await click('save');await eq('page().type','edit');
+   await back();await click('confirm');await back();await eq('page().type','home');
+   await click('tab','stats');await click('period','picker');await click('period-choose','2026-07');
+   await eq('M.sum(S.active).fen',30000);await eq('$(".res-stat").textContent.includes("86.50")',true);
+   await snap('stats');await click('res-sold');await eq('[page().period,$$(".market-row").length]',['2026-07',1]);
+   await click('res-period');await click('res-time','2026-08');await eq('$(".sale-summary strong").textContent','¥249.50');
+   await click('res-period');await click('res-time','');await snap('hub');await widths('hub');
+   await fill('trades','QQ群');await eq('$$(".market-row").length',1);await click('clear-query','trades');
+   await click('res-export');await click('confirm');assert(state.csv.includes('已售')&&state.csv.includes('闲鱼')&&state.csv.includes('QQ群'));
+   await back();await click('tab','me');await click('backup');await click('confirm');await click('export-csv');await click('confirm');
+   assert(state.csv.includes('购买数量')&&state.csv.includes('336'));
+   phase('restart, edit/delete a sale, restore ZIP and protect demo');
+   await start();await click('tab','me');await click('res-hub');await eq('page().mode','sold');
+   await click('res-item');const id=state.data.items[0].sales[1].id;
+   await click('res-edit-sale',id);await fill('trade-price','220');await click('res-save');await eq('M.stock(S.active[0]).received',30850);
+   await click('res-edit-sale',id);await click('res-remove');await click('confirm');
+   await eq('M.stock(S.active[0]).left',11);await click('res-deal');await fill('trade-price','0');await back();await eq('sheet().type','confirm');await click('confirm');
+   await back();await back();await click('restore');await click('confirm');
+   await eq('M.stock(S.active[0]).received',33600);
+   await click('sample');await eq('M.sum(S.active).fen',27541);await click('thing');await eq('!$("[data-act=res-item]")',true);
+   await val('action("res-hub","")');await eq('page().type','item');await click('exit-sample');
+   await eq('M.stock(S.active[0]).received',33600);await click('eye');await click('tab','me');await click('res-hub');
+   await eq('!main.innerText.includes("336.00") && main.innerText.includes("••••")',true);await click('res-item');await eq('!main.innerText.includes("249.50")',true);
+   assert.deepEqual(errors,[]);console.log('PASS quantities, cross-listing, partial and final sale, net, period, export, recovery, privacy, 5 widths');
+ }catch(e){console.error('FAIL',step,errors,await val('[page()?.type,sheet()?.type,$("#message").innerText]'));await shot('res-fail');throw e;}
+ finally{await browser.close();}
+})().catch(e=>{console.error(e.stack.slice(0,1200));process.exitCode=1;});

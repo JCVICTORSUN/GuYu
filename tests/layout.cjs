@@ -6,10 +6,11 @@ const {open}=require('./browser.cjs');
  let tag;
  const size=async(width,height)=>{await p.setViewportSize({width,height});await p.waitForTimeout(140);};
  const check=async id=>{tag=id;await fit(id);};
- const sizes=[[320,620],[360,700],[393,830],[412,855],[480,960],[640,800],[780,388]];
+ const sizes=[[320,620],[360,700],[393,830],[412,855],[480,960],[540,960],[610,825],[640,800],[780,388]];
  const sweep=async page=>{
    for(const [width,height] of sizes){
      await size(width,height);await check(page+' '+width+'x'+height);
+     if(page==='example')await eq('Math.abs($(".sample-nav").getBoundingClientRect().left+$(".sample-nav").offsetWidth/2-innerWidth/2)<1',true);
    }
    await size(360,700);
  };

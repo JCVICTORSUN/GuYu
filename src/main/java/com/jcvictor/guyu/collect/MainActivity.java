@@ -343,7 +343,7 @@ public final class MainActivity extends Activity {
             else {
                 intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType(code==EXPORT?"application/zip":"text/csv");
-                String name=(code==EXPORT?"谷屿备份-":"谷屿明细-")+LocalDate.now()+(code==EXPORT?".zip":".csv");
+                String name=(code==EXPORT?"谷屿备份-":args.optBoolean("resale")?"谷屿出谷明细-":"谷屿明细-")+LocalDate.now()+(code==EXPORT?".zip":".csv");
                 intent.putExtra(Intent.EXTRA_TITLE,name);
                 intent.putExtra(Intent.EXTRA_LOCAL_ONLY,true);
                 if(code==CSV)csv=args.optString("text","");

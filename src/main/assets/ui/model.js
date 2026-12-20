@@ -3,14 +3,23 @@
 const Model = (() => {
   const ARRIVED = '已到货';
   const STATUS = ['未发货', '未出货', '已出货', '已发货', '可出库', '未到货', ARRIVED, '暂不确定'];
-  const CHANNEL = ['QQ群', '乐库淘', '闲鱼', '线下', '微信群'];
+  const CHANNEL = ['QQ群', '乐酷淘', '闲鱼', '线下', '微信群'];
   const SORTS = {
     desc: '最新下单', asc: '最早下单', recent: '最近添加', high: '价格从高到低', low: '价格从低到高'
   };
   const defaultFilter = () => ({q:'', ip:'', state:'', status:'', channel:'', from:'', to:'', missingDay:false, missingPrice:false, hasNote:false, star:false, sort:'desc'});
   const copy = obj => JSON.parse(JSON.stringify(obj));
-  const norm = str => (str || '').normalize('NFKC').trim().toLowerCase()
-    .replace(/乐酷淘/g,'乐库淘').replace(/咸鱼/g,'闲鱼').replace(/[\s\-_·~!！?？。、&（）()]/g,'');
+  // Accept old spellings when searching. Never rewrite free text or names.
+  const platformName=s=>typeof s==='string'?s.replace(/[闲咸閑閒][鱼魚]/g,'闲鱼').replace(/乐[库酷]淘/g,'乐酷淘'):s;
+  function standardizePlatforms(item){
+    if(!item)return;
+    for(const k of ['channel','rawChannel'])if(typeof item[k]==='string')item[k]=platformName(item[k]);
+    for(const k of ['offers','sales'])if(Array.isArray(item[k]))for(const r of item[k]){
+      if(typeof r?.platform==='string')r.platform=platformName(r.platform);
+    }
+  }
+  const norm = str => platformName((str || '').normalize('NFKC').trim().toLowerCase())
+    .replace(/[\s\-_·~!！?？。、&（）()]/g,'');
   const active = db => db.items.filter(x=>!x.deleted);
   const pending = x => x.status!==ARRIVED;
   const two = n => String(n).padStart(2,'0');
@@ -52,7 +61,7 @@ const Model = (() => {
     const [a,b=''] = s.split('.');
     return Number(a)*100+Number(b.padEnd(2,'0'));
   }
-  const decimal = n => n==null?'':Math.floor(n/100)+'.'+two(n%100);
+  const decimal = n => n==null?'':(n<0?'-':'')+Math.floor(Math.abs(n)/100)+'.'+two(Math.abs(n)%100);
   const money = n => n==null?'待补':decimal(n).replace(/\B(?=(\d{3})+\.)/g,',');
   function index(db) {
     const ip = new Map(db.series.map(p=>[p.id,p]));
@@ -139,12 +148,138 @@ const Model = (() => {
         return compare(b.latest,a.latest)||b.count-a.count;
       });
   }
+
+  // Legacy ledgers contain one item per row. The price is always the entire
+  // purchase. Rounded unit values are for display only.
+  const MAX_PIECES=99999;
+  const MAX_PRICE=9999999999;
+  const quantity=x=>x.qty===undefined?1:x.qty;
+  const unitCost=x=>x.group||x.fen===null?null:Math.round(x.fen/quantity(x));
+  function parseCount(raw) {
+    const s=String(raw??'').normalize('NFKC').trim();
+    if(!/^[0-9]{1,5}$/.test(s)||+s<1||+s>MAX_PIECES)throw Error('数量请填 1 到 99999 的整数');
+    return +s;
+  }
+  const SHIPPING={included:'包邮',extra:'邮费另计',local:'自提'};
+  const offers=x=>x.offers||[];
+  const sold=x=>x.sales||[];
+  const gross=(r,isOffer=false)=>r.fen*(isOffer?r.qty:1);
+  const net=(r,isOffer=false)=>gross(r,isOffer)+r.buyerPost-r.fee-r.post;
+  function stock(x){
+    const qty=quantity(x),sales=sold(x),ads=offers(x);
+    const moved=sales.reduce((n,r)=>n+r.qty,0);
+    const received=sales.reduce((n,r)=>n+net(r),0);
+    return {qty,moved,left:qty-moved,received,ads:ads.length,deals:sales.length};
+  }
+  function verifyTrades(x) {
+    const qty=quantity(x);
+    if(!Number.isInteger(qty)||qty<1||qty>MAX_PIECES)throw Error('数量请填 1 到 99999 的整数');
+    if(x.offers===undefined&&x.sales===undefined)return;
+    const seen=new Set();
+    for(const key of ['sales','offers']){
+      if(x[key]===undefined)continue;
+      if(!Array.isArray(x[key]))throw Error('出谷记录格式不正确');
+      const offer=key==='offers';
+      for(const r of x[key]){
+        if(!r||typeof r.id!=='string'||!/^[a-z][a-z0-9_-]{0,63}$/.test(r.id)||seen.has(r.id))throw Error('出谷记录编号重复或无效');
+        seen.add(r.id);
+        if(typeof r.platform!=='string'||!r.platform.trim()||r.platform.length>80)throw Error('请填写出谷平台');
+        if(typeof r.note!=='string'||r.note.length>500)throw Error('出谷备注最多 500 字');
+        if(!validDay(r.day)||x.day&&r.day<x.day)throw Error((offer?'挂单':'成交')+'日期不能早于下单日期');
+        if(!Number.isInteger(r.qty)||r.qty<1||r.qty>MAX_PIECES)throw Error('出谷数量必须为正整数');
+        if(!Object.keys(SHIPPING).includes(r.ship)||r.ship!=='extra'&&r.buyerPost!==0||r.ship==='local'&&r.post!==0)
+          throw Error('请检查邮费设置');
+        if(!['fen','buyerPost','fee','post'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0&&r[k]<=MAX_PRICE)
+          ||gross(r,offer)>MAX_PRICE)throw Error('请检查出谷金额，总价最高 99999999.99 元');
+      }
+    }
+    const v=stock(x);
+    if(v.left<0)throw Error('已售 '+v.moved+' 件，购买数量不能更少');
+    if(offers(x).some(r=>r.qty>v.left))throw Error('挂单数量超过剩余 '+v.left+' 件，请先调整挂单');
+  }
+  // All platforms refer to the same physical stock. A listing does not
+  // decrement it. On sale, cap every advertised quantity at what remains.
+  function putTrade(item,kind,entry,from=''){
+    if(!item||item.deleted)throw Error('无法修改已删除的谷子');
+    if(!['offers','sales'].includes(kind))throw Error('未知的出谷操作');
+    const r=copy(entry),rows=(item[kind]||[]).slice();
+    r.platform=platformName(r.platform);
+    const at=rows.findIndex(a=>a.id===r.id);
+    const limit=stock(item).left+(kind==='sales'&&at>=0?rows[at].qty:0);
+    if(!Number.isInteger(r.qty)||r.qty<1||r.qty>limit)throw Error('这次最多可'+(kind==='sales'?'售出':'挂出')+' '+limit+' 件');
+    if(from){
+      const ad=offers(item).find(a=>a.id===from);
+      if(!ad||at>=0||kind!=='sales')throw Error('原挂单已变化，请重新选择');
+      if(r.qty>ad.qty)throw Error('该挂单仅有 '+ad.qty+' 件');
+      if(r.day<ad.day)throw Error('成交日期不能早于挂单日期');
+    }
+    if(at<0)rows.push(r);else rows[at]=r;
+    const next={...item,[kind]:rows};
+    if(kind==='sales'){
+      const left=stock(next).left;
+      next.offers=offers(item).map(a=>({...a,qty:Math.min(left,a.qty-(a.id===from?r.qty:0))})).filter(a=>a.qty>0);
+    }
+    verifyTrades(next);
+    Object.assign(item,next);
+  }
+  function removeTrade(x,kind,id){
+    if(!x||x.deleted||!['offers','sales'].includes(kind)||!x[kind]?.some(r=>r.id===id))throw Error('出谷记录不存在');
+    x[kind]=x[kind].filter(r=>r.id!==id);
+  }
+  // Cumulative rounding assigns the last cent exactly once, even across
+  // multiple dates. An unsplit shared price has no attributable item cost.
+  function saleRows(x){
+    let used=0;
+    const known=x.fen!==null&&!x.group;
+    const cost=n=>Math.round(x.fen*n/quantity(x));
+    return sold(x).slice().sort((a,b)=>compare(a.day,b.day)).map(r=>{
+      const paid=known?cost(used+r.qty)-cost(used):null;
+      used+=r.qty;
+      return {x,r,paid,net:net(r),delta:known?net(r)-paid:null};
+    });
+  }
+  function tradeSummary(list,period=''){
+    let qty=0,fen=0,received=0,charges=0,paid=0,unknown=0;
+    const rows=[];
+    for(const x of list){
+      if(x.deleted||!x.sales?.length)continue;
+      for(const line of saleRows(x)){
+        const {r}=line;
+        if(period&&!r.day.startsWith(period))continue;
+        qty+=r.qty;fen+=r.fen;received+=line.net;charges+=r.fee+r.post;
+        if(line.paid===null)unknown++;else paid+=line.paid;
+        rows.push(line);
+      }
+    }
+    if(![fen,received,charges].every(Number.isSafeInteger))throw Error('出谷合计超出范围');
+    rows.reverse().sort((a,b)=>compare(b.r.day,a.r.day));
+    return {qty,fen,received,charges,paid:unknown?null:paid,delta:unknown?null:received-paid,unknown,rows};
+  }
+  const csvQuote=value=>{
+    let s=String(value??'');
+    if(/^[\s\u0000-\u001f]*[=\-+@＝＋－＠]/.test(s)&&typeof value!=='number')s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  };
+  const csvBuild=rows=>'\ufeff'+rows.map(row=>row.map(csvQuote).join(',')).join('\r\n')+'\r\n';
+  function tradeCsv(db){
+    const idx=index(db);
+    const data=[['记录 ID','番剧 / IP','谷子名称','类型','日期','平台','数量','标价单价','商品总价','邮费方式','另收邮费','支付邮费','手续费','实收或预计实收','分摊谷价','差额','备注']];
+    for(const x of active(db)){
+      const line=(r,ad,cost=null,delta=null)=>data.push([x.id,idx.ip.get(x.ip).name,x.name,ad?'待卖':'已售',r.day,platformName(r.platform),r.qty,
+        ad?decimal(r.fen):'',decimal(gross(r,ad)),SHIPPING[r.ship],decimal(r.buyerPost),decimal(r.post),decimal(r.fee),
+        net(r,ad)/100,decimal(cost),delta===null?'':delta/100,r.note]);
+      offers(x).forEach(r=>line(r,true));
+      saleRows(x).forEach(t=>line(t.r,false,t.paid,t.delta));
+    }
+    return csvBuild(data);
+  }
   function newItem(id,ip='',day=today()) {
-    return {id,ip,name:'',role:'',fen:null,channel:'',detail:'',day,status:'未发货',note:'',pics:[],group:'',row:0,rawChannel:'',priceNote:'',deleted:0};
+    return {id,ip,name:'',role:'',fen:null,qty:1,channel:'',detail:'',day,status:'未发货',note:'',pics:[],group:'',row:0,rawChannel:'',priceNote:'',deleted:0};
   }
   const shared = ['ip','fen','day','channel','detail','rawChannel','priceNote'];
   function put(db,form) {
     const x=copy(form);
+    standardizePlatforms(x);
     for(const k of ['role','name','detail','channel','note','status']) x[k]=x[k].trim();
     if(!db.series.some(p=>p.id===x.ip)) throw Error('请先选择一个 IP');
     if(!x.name) throw Error('请填写谷子名称');
@@ -152,6 +287,13 @@ const Model = (() => {
     if(!validDay(x.day)) throw Error('请填写有效的下单日期');
     if(!x.status) throw Error('请选择到货状态');
     const i=db.items.findIndex(y=>y.id===x.id);
+    // A purchase draft may predate a sale. Only putTrade/removeTrade can
+    // change the transaction list, even when resuming an older draft.
+    for(const key of ['offers','sales']){
+      if(i>=0&&db.items[i][key]!==undefined)x[key]=db.items[i][key];
+      else delete x[key];
+    }
+    verifyTrades(x);
     if(i<0) db.items.push(x);
     else {
       const old=db.items[i];
@@ -200,6 +342,7 @@ const Model = (() => {
       check(Number.isSafeInteger(x.deleted)&&x.deleted>=0&&Number.isSafeInteger(x.row)&&x.row>=0);
       check(['name','role','detail','rawChannel','priceNote'].every(k=>str(x[k],500))&&str(x.note,10000)
         &&str(x.status,48)&&str(x.channel,80),'文字过长或部分记录格式错误');
+      verifyTrades(x);
       check(x.star===undefined || typeof x.star==='boolean');
       check(Array.isArray(x.pics)&&x.pics.length<=20&&x.pics.every(v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v)),'图片索引有误');
       check(x.group===''||id(x.group));
@@ -214,20 +357,17 @@ const Model = (() => {
   // One price per merged purchase in the CSV. Treat all user text as literal in Excel.
   function csv(db,rows=active(db)) {
     const idx=index(db),seen=new Set();
-    const quote=value=>{
-      let s=String(value??'');
-      if(/^[\s\u0000-\u001f]*[=\-+@＝＋－＠]/.test(s))s="'"+s;
-      return '"'+s.replace(/"/g,'""')+'"';
-    };
-    const result=[['记录 ID','番剧 / IP','谷子名称','角色','谷价（元，不含邮费和手续费）','合购编号','购买渠道','群名或补充说明','下单日期','到货状态','备注','图片数','原表行号','星标']];
+    const result=[['记录 ID','番剧 / IP','谷子名称','角色','谷价（元，不含邮费和手续费）','合购编号','购买渠道','群名或补充说明','下单日期','到货状态','备注','图片数','原表行号','星标','购买数量','均价（元）','剩余数量','挂单数','已售数量','出谷实收（元）']];
     for(const x of rows) {
       const billed=x.group&&seen.has(x.group);
       if(x.group)seen.add(x.group);
-      result.push([x.id,idx.ip.get(x.ip).name,x.name,x.role,billed?'':decimal(x.fen),x.group,x.channel,x.detail,x.day,x.status,x.note,x.pics.length,x.row||'',x.star?'是':'']);
+      result.push([x.id,idx.ip.get(x.ip).name,x.name,x.role,billed?'':decimal(x.fen),x.group,platformName(x.channel),x.detail,x.day,x.status,x.note,x.pics.length,x.row||'',x.star?'是':'',
+        quantity(x),decimal(unitCost(x)),stock(x).left,offers(x).length,stock(x).moved,stock(x).received/100]);
     }
-    return '\ufeff'+result.map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
+    return csvBuild(result);
   }
-  return {ARRIVED,STATUS,CHANNEL,SORTS,nickname,defaultFilter,copy,norm,active,pending,today,two,daysIn,validDay,range,periodLabel,rangeLabel,
+  return {ARRIVED,STATUS,CHANNEL,SORTS,platformName,standardizePlatforms,nickname,defaultFilter,copy,norm,active,pending,today,two,daysIn,validDay,range,periodLabel,rangeLabel,
+    MAX_PIECES,MAX_PRICE,SHIPPING,quantity,parseCount,unitCost,offers,sold,gross,net,stock,verifyTrades,putTrade,removeTrade,saleRows,tradeSummary,tradeCsv,
     parseFen,decimal,money,index,order,filter,sum,breakdown,ipList,newItem,put,putIP,removeIP,validate,csv};
 })();
 if(typeof module!=='undefined') module.exports=Model;

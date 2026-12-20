@@ -1,11 +1,11 @@
-# 构建谷屿 v1.1.1 / Build from source
+# 构建谷屿 v1.2.0 / Build from source
 
-[中文介绍](README.md) · [English](README.en.md) · [下载此版本的 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/Guyu-1.1.1-Android.apk)
+[中文介绍](README.md) · [English](README.en.md) · [下载此版本的 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/Guyu-1.2.0-Android.apk)
 
 | 项目 | 值 |
 | --- | --- |
 | 包名 | `com.jcvictor.guyu.collect` |
-| 版本 | 1.1.1 · 构建 3 |
+| 版本 | 1.2.0 · 构建 5 |
 | 最低系统 | Android 9，API 28 |
 | 编译与目标 SDK | Android 36 |
 | 入口 | [MainActivity.java](src/main/java/com/jcvictor/guyu/collect/MainActivity.java) |
@@ -20,7 +20,7 @@
 python build.py
 ```
 
-输出 `build/Guyu-1.1.1-local.apk`。本地开发密钥保存在 `ANDROID_USER_HOME` 指向的目录，未设置时放在 `~/.android/guyu-local.p12`。这是使用公开测试口令的本地开发密钥，只适合测试。请勿用于正式分发。开发包与发布包的签名不同，请用独立的模拟器或测试设备，避免影响已有收藏。
+输出 `build/Guyu-1.2.0-local.apk`。本地开发密钥保存在 `ANDROID_USER_HOME` 指向的目录，未设置时放在 `~/.android/guyu-local.p12`。这是使用公开测试口令的本地开发密钥，只适合测试。请勿用于正式分发。开发包与发布包的签名不同，请用独立的模拟器或测试设备，避免影响已有收藏。
 
 只生成对齐后的未签名包可运行 `python build.py --unsigned`。发布者的签名密钥不在仓库中。
 
@@ -33,25 +33,27 @@ node tests/flows.cjs
 node tests/layout.cjs
 node tests/model.cjs
 node tests/motion.cjs
+node tests/resale.cjs
 node tests/swipes.cjs
+node tests/trade-model.cjs
 ```
 
 ## 核对发布包
 
-[SHA256SUMS.txt](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/SHA256SUMS.txt) 的首列是对应文件的 SHA-256。在包含 APK 的目录打开 PowerShell，运行下面的命令核对结果。
+[SHA256SUMS.txt](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/SHA256SUMS.txt) 的首列是对应文件的 SHA-256。在包含 APK 的目录打开 PowerShell，运行下面的命令核对结果。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\Guyu-1.1.1-Android.apk'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Guyu-1.2.0-Android.apk'
 ```
 
 ```text
-26a1de67d783b7b81397a4f96be785bb92d638a6874ea26b00d9e899666aa653
+217df24332be23688deaa428d4fde369d92f8759c69e02202d051796521b5d13
 ```
 
 还可以用 Android SDK 工具验证 APK 签名。
 
 ```sh
-apksigner verify --verbose --print-certs Guyu-1.1.1-Android.apk
+apksigner verify --verbose --print-certs Guyu-1.2.0-Android.apk
 ```
 
 发布证书的 SHA-256 为 `cc72840a4994b19aab9b43d7141a6a8e0aaf0abb6a0a718b04667f95bed99030`。

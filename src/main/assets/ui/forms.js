@@ -22,9 +22,10 @@ function editView(){
     <section class="glass form-box">
      ${arrowRow('LibraryBig','番剧 / IP',x.ip?h(ipName(x.ip)):'','choose-series','搜索或新建 IP','required')}
      <label class="form-row required">${ic('Tag',19)}<span class="field-name">谷子名称</span>${field('name','谷子名称','如 夏日限定吧唧',x.name,'maxlength="500" required aria-required="true" enterkeyhint="next"')}</label>
-     <label class="form-row price-field required">${ic('Wallet',19)}<span class="field-name">${x.group?'合购谷价':'谷价'}</span>
+     <label class="form-row price-field required">${ic('Wallet',19)}<span class="field-name">${x.group?'合购谷价':'总谷价'}</span>
        <div class="flex middle min grow">¥ ${priceField}</div></label>
-     <div class="field-help">只填人民币谷价，不含邮费和手续费。赠品填 0。</div>
+     <div class="field-help">填整笔谷价，不含邮费和手续费。赠品填 0。</div>
+     ${Resale.quantityLine(e)}
      ${x.group?`<div class="bundle-info">${ic('Link2',16)}<span>同单合购，谷价、IP、下单日期和渠道会一起更新。</span>${btn('split','拆分','small-link')}</div>`:''}
     </section>
     <section class="glass form-box">
@@ -38,7 +39,7 @@ function editView(){
     </section>
     <section class="glass form-box">
       <label class="form-row">${ic('UserRound',19)}<span class="field-name">角色名称</span>${field('role','角色名称','选填',x.role,'maxlength="500"')}</label>
-      <label class="note-field"><span>${ic('NotebookPen',19)}备注</span><textarea data-field="note" aria-label="备注" maxlength="10000" rows="3" placeholder="选填，记录特典、数量或其他细节">${h(x.note)}</textarea></label>
+      <label class="note-field"><span>${ic('NotebookPen',19)}备注</span><textarea data-field="note" aria-label="备注" maxlength="10000" rows="3" placeholder="选填，记录特典或其他细节">${h(x.note)}</textarea></label>
     </section>
     ${x.row?`<p class="source-line">原表第 ${x.row} 行 · 编辑只影响本机数据</p>`:''}`;
 }
@@ -85,8 +86,8 @@ function dateSheet(s) {
       const d=k+'-'+pad(i+1);
       return btn('date-choose',i+1,'date-num '+(d===M.today()?'today ':'')+(d===s.day?'on':''),d,M.periodLabel(d));
     }).join('')}</div>
-    <div class="custom-line date-input">${field('exactDate','输入下单日期','如 20261219',s.day,'maxlength="10" inputmode="numeric" enterkeyhint="done"')}${btn('date-written','确定','button-soft')}</div>
-    <div class="dialog-actions">${s.target==='day'?btn('close','取消','outline'):btn('date-choose','不限日期','outline','')}${btn('date-choose','今天','primary',M.today())}</div>`;
+    <div class="custom-line date-input">${field('exactDate','输入'+(s.title||'日期'),'如 20261219',s.day,'maxlength="10" inputmode="numeric" enterkeyhint="done"')}${btn('date-written','确定','button-soft')}</div>
+    <div class="dialog-actions">${['day','trade'].includes(s.target)?btn('close','取消','outline'):btn('date-choose','不限日期','outline','')}${btn('date-choose','今天','primary',M.today())}</div>`;
 }
 function filterSheet(s) {
   const f=s.f;

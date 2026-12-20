@@ -28,16 +28,16 @@ function renameForm(){
       ${btn('save-nickname','保存用户名','primary wide onboard-primary')}`;
 }
 const lessons=[
-  ['记下第一件谷子','点底部「＋」，搜索或新建 IP，填上谷子名称和谷价。下单日期默认今天，图片可以以后再补。'],
-  ['到货了，点一下就好','首页点「待到货」就能找到还没收到的谷子。打开详情确认到货，也可以一次勾选多件。'],
-  ['看花费，别忘了备份','在「统计」看每月、每个 IP 的花费。换机前，到「我的」导出 ZIP 备份。']
+  ['记下第一件谷子','点底部「＋」，搜索或新建 IP，填名称和总谷价。买了复数，改数量就能看均价。'],
+  ['到货了，点一下就好','首页点「待到货」就能找到还没收到的谷子。收到后点详情确认到货。想出谷时，也能在详情里记挂单和成交。'],
+  ['看花费，别忘了备份','在「统计」看花费和出谷实收。换机前，到「我的」导出 ZIP 备份。']
 ];
 function guideArt(n){
   const plus=`<span class="guide-plus">${ic('Plus',30,2.6)}</span>`;
   if(n===0)return `<div class="walk-art gallery-art"><div class="guide-photo back-one"><img src="sample-4.webp" alt=""></div>
     <div class="guide-photo back-two"><img src="sample-2.webp" alt=""></div><div class="guide-photo front"><img src="sample-1.webp" alt="">${plus}</div></div>`;
   if(n===1)return `<div class="walk-art track-art"><div class="track-path"></div>
-    <div class="delivery-card"><img src="sample-7.webp" alt=""><div><b>可颂兔毛绒</b><span>${ic('Truck',14)} 待到货</span></div></div>
+    <div class="delivery-card"><img src="sample-7.webp" alt=""><div><b>白色犬耳迷你立牌</b><span>${ic('Truck',14)} 待到货</span></div></div>
     <div class="delivery-check">${ic('PackageCheck',23)} 已到货</div></div>`;
   return `<div class="walk-art save-art"><div class="guide-chart"><b>月度花费</b>${ic('TrendingUp',21)}
     <div>${[36,50,72,44,81,62,98].map(x=>`<i style="height:${x}%"></i>`).join('')}</div></div>
@@ -48,7 +48,7 @@ function guideView(){
   return `<section class="guide-shell">
     <header class="guide-top">${iconBtn('back','ArrowLeft','返回','plain')}<span>新手引导　${n+1} / 3</span>${btn('tour-end',page().review?'关闭':'跳过','link-btn')}</header>
     <div class="guide-body">
-      <div class="guide-stage">${guideArt(n)}<small>${n<2?'AI 示例配图':'示意图'}</small></div>
+      <div class="guide-stage">${guideArt(n)}<small>${n<2?'实物示例':'示意图'}</small></div>
       <div class="step-dots">${lessons.map((_,i)=>`<i class="${i===n?'active':''}"></i>`).join('')}</div>
       <h1>${title}</h1><p>${detail}</p>
     </div>

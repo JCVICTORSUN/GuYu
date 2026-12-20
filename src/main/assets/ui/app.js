@@ -12,6 +12,7 @@ window.guyuBack=()=>{
   else if(page()?.type==='welcome')return false;
   else if(page()?.type==='guide')guideBack();
   else if(S.select){S.select=null;render();}
+  else if(page()?.type==='quote')Resale.back();
   else if(S.edit)editorBack();
   else if(page()?.search)endSearch();
   else if(S.stack.length)popPage();
@@ -73,7 +74,7 @@ function meList(key) {
 }
 function exportData(csv){
   const title=csv?'导出表格明细':'备份到本地';
-  const msg=csv?'导出当前收藏的文字明细，合购金额只在首条填写。表格不含图片和回收站，不能用于恢复。':'备份包含 IP、记录、图片和回收站，不含未保存的草稿。ZIP 未加密，请保存到私密位置。';
+  const msg=csv?'导出当前收藏的文字明细、数量和出谷汇总，合购金额只在首条填写。表格不含图片和回收站，不能用于恢复。':'备份包含 IP、购买数量、挂单、成交、图片和回收站，不含未保存的草稿。ZIP 未加密，请保存到私密位置。';
   confirmBox(title,msg,'选择位置',()=>task('正在导出，请稍候',async()=>{
     const res=await native(csv?'csv':'export',csv?{text:M.csv(S.db)}:{});
     if(!res)return;
@@ -104,6 +105,7 @@ async function applyBackup(undo){
 async function action(act,k,el){
   const p=page(),s=sheet();
   if(S.demo&&!sampleCanRun(act,k))return;
+  if(act==='step-qty'||act.startsWith('res-'))return Resale.action(act,k);
   switch(act){
     case 'ask-agree':show('privacy-start');break;
     case 'agree':await allowLocal();break;
@@ -257,6 +259,7 @@ function inputChanged(el) {
   const key=el.dataset.field,v=el.value,s=sheet();
   if(!key)return;
   if(el.type==='search')el.parentElement.querySelector('.clear')?.classList.toggle('invisible',!v);
+  if(key.startsWith("trade-")||key==="trades"||key==="qty"){Resale.input(key,v);return;}
   switch(key) {
     case 'nickname':
       if(page().type==='welcome')page().value=v;
@@ -269,7 +272,7 @@ function inputChanged(el) {
     case 'ip-name':s.name=v;break;
     case 'ip-alias':s.alias=v;break;
     case 'custom':s.custom=v;break;
-    case 'price':S.edit.price=v;el.style.width=decimalWidth(v)+'ch';queueDraft();break;
+    case 'price':S.edit.price=v;el.style.width=decimalWidth(v)+'ch';Resale.input(key,v);queueDraft();break;
     case 'role':case 'name':case 'note':case 'detail':S.edit.item[key]=v;queueDraft();break;
   }
 }

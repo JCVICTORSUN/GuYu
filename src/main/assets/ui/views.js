@@ -45,7 +45,8 @@ function filterLabels(f,host=page()) {
   if(f.hasNote)labels.push(['hasNote','含备注或附图']);
   return labels;
 }
-function listTools(meta,p=page()){
+function listTools(meta,p=page(),list=S.list){
+  const pieces=Resale.allQty(list);
   const f=p.f, labels=filterLabels(f,p);
   const seg=(id,name)=>btn('state',name,'segment '+(f.state===id?'on':''),id,name,`aria-pressed="${f.state===id}"`);
   const activeFilter=f.q||f.state||labels.length;
@@ -56,7 +57,7 @@ function listTools(meta,p=page()){
   </div>
   ${labels.length?`<div class="filter-labels scroll-x">${labels.map(([key,label])=>btn('unset',h(label)+ic('X',13,2.4),'pill',key)).join('')}${btn('reset','清空','clear-text')}</div>`:''}
   <div class="list-caption">
-    <div class="caption-main">${activeFilter||p.type==='results'?`<span>${meta.count} 条</span><em>·</em><strong>${cash(meta.fen)}</strong>`:`<h2>我的谷子</h2><span class="record-count">${meta.count}</span>`}</div>
+    <div class="caption-main">${activeFilter||p.type==='results'?`<span>${meta.count} 条</span><em>·</em><strong>${cash(meta.fen)}</strong>`:`<h2>我的谷子</h2><span class="record-count">${meta.count}${pieces>meta.count?' 条 · '+pieces+' 件':''}</span>`}</div>
     <div class="list-buttons">${btn('sort',sortName+ic('ArrowDownUp',14),'sort-btn')}
       ${S.demo?'':btn('select',S.select?'取消':ic('ListChecks',19),'select-btn '+(S.select?'on':''),'',S.select?'取消多选':'批量确认到货')}</div>
   </div>`;
@@ -68,14 +69,17 @@ function collectionView(p,list,limit){
     :header(p.ip?'IP 详情':p.label,tools);
   const search=p.search?searchbar('query',p.f.q,'搜索谷子、番剧、角色、渠道或备注',true):'';
   return `${top}${p.search?search:home?homeHero():p.ip?ipSummary(p.ip):''}
-    <div id="listTools">${listTools(meta,p)}</div>
+    <div id="listTools">${listTools(meta,p,list)}</div>
     <section id="results">${cards(p,list,limit)}</section>`;
 }
 function card(x,i){
   const p=series(x.ip), pending=M.pending(x), checked=S.select?.has(x.id);
   const pic=x.pics[0], more=x.pics.length-1;
   const title=x.name||p.name;
+  const qty=M.quantity(x);
   const role=x.name ? [p.name,x.role].filter(Boolean).join(' · ') : x.role||x.channel||'';
+  const caption=S.demo&&S.layout==='grid'?
+    `<span>${h(p.name)}</span><span>${h(x.role)}</span>${pending?statusTag(x):''}`:h(role);
   const multi=S.select?`<span class="check-pic ${checked?'is-checked':''}">${ic(checked?'CircleCheck':'Circle',23,2.2)}</span>`:'';
   const badge=more>0?`<span class="more-photos">${ic('Images',12,2.1)}${x.pics.length}</span>`:'';
   const img=pic?pathImg(pic,title,'',false,i<6):`<div class="blank-art">${ic('Image',30,1.6)}</div>`;
@@ -83,8 +87,8 @@ function card(x,i){
   return btn('thing',`<div class="thumb">${img}${status}${badge}${multi}
      ${x.star?`<span class="star-badge">${ic('Star',14)}</span>`:''}</div>
     <div class="goods-content">
-     <div class="goods-name"><b class="ell">${h(title)}</b>${status}</div>
-     <div class="goods-role ell">${h(role)||'&nbsp;'}</div>
+     <div class="goods-name"><b class="ell">${h(title)}</b>${qty>1?`<span class="qty-mark">×${qty}</span>`:''}${status}</div>
+     <div class="goods-role ell">${caption||'&nbsp;'}</div>${Resale.badge(x)}
      <div class="goods-foot"><div>${topPrice(x)}</div><time>${shortDate(x.day)}</time></div>
     </div>`,`goods ${!pending?'completed':''} ${checked?'chosen':''} ${S.select&&!pending?'unselectable':''}`,
     x.id,`${title}，${role}，${cash(x.fen)}，${shortStatus(x)}`, S.select&&!pending?'disabled':'');
@@ -201,6 +205,7 @@ function statsView(p){
    </section>
    <div class="stats-hints">${ic('Info',14)}<span>仅计谷价，合购计一次${t.missing?'，':''}${t.missing?btn('stat-list',t.missing+' 条价格待补','tiny-link','missing'):''}</span>
    ${!p.period&&t.undated?btn('stat-list',t.undated+' 条日期待补'+ic('ChevronRight',12),'tiny-link push','undated'):''}</div>
+   ${Resale.statsLink(p,source)}
    ${S.active.length ? summaryChart(p,source)+ranks(p,rows,t) : empty('ChartColumn','还没有花费记录','记下第一笔后，就能按月份、IP 和渠道查看花费。',sampleButton())}
    ${p.ip?btn('stats-reset','返回全部 IP','outline wide'):''}`;
 }
@@ -223,6 +228,8 @@ function itemView() {
       <div class="item-money"><div>${topPrice(x)}</div>${x.deleted||S.demo?statusTag(x):btn('item-status',statusTag(x)+ic('ChevronDown',15),'change-status',x.id)}</div>
       <h2>${h(x.name||p.name)}</h2>
       ${x.role?`<p class="role-line">${h(x.role)}</p>`:''}
+      ${Resale.avgLine(x)}
+      ${Resale.detailAction(x)}
       <div class="detail-rows">
        ${fieldRow('LibraryBig','所属 IP',h(p.name),x.deleted?'':'ip',p.id)}
        ${fieldRow('ShoppingBag','购买渠道',h(x.rawChannel||[x.channel,x.detail].filter(Boolean).join(' · ')||'未填写'))}
@@ -234,7 +241,7 @@ function itemView() {
       ${images.length>1?`<div class="attached">${images.slice(1).map((k,i)=>btn('see',pathImg(k,'附图 '+(i+1)),'',i+1)).join('')}</div>`:''}</section>`:''}
     ${x.group?`<section class="glass note-card"><h3>${ic('Link2',18)}合购记录</h3><p>这笔合购共 ${cash(x.fen)}，统计时仅计一次。修改谷价、IP、日期和渠道会同步到同单记录。</p>
       ${group.map(a=>btn('thing',pathImg(a.pics[0],a.role)+`<span class="ell">${h(a.role||p.name)}</span>${statusTag(a)}${ic('ChevronRight',15)}`,'group-row',a.id)).join('')}</section>`:''}
-    <p class="source-line">${S.demo?'虚构示例 · AI 配图':x.row?'来源于 Excel 第 '+x.row+' 行':'本机添加'} · 谷价不含邮费和手续费</p>`;
+    <p class="source-line">${S.demo?'实物示例 · 原购买记录':x.row?'来源于 Excel 第 '+x.row+' 行':'本机添加'} · 谷价不含邮费和手续费</p>`;
 }
 function rowLink(icon,title,act,subtitle='',key='',tint='',trailing=''){
   return btn(act,`<span class="menu-icon ${tint}">${ic(icon,20)}</span><div class="grow min"><b>${h(title)}</b>${subtitle?`<small>${h(subtitle)}</small>`:''}</div>${trailing?`<span class="menu-end">${h(trailing)}</span>`:''}${ic('ChevronRight',16)}`,'menu-row',key);
@@ -253,6 +260,7 @@ function meView(){
     ${rowLink('Package','待到货','me-list','','pending','peach',String(total.waiting))}
     ${total.missing?rowLink('ReceiptText','价格待补','me-list','','missing','purple',String(total.missing)):''}
     ${total.undated?rowLink('CalendarDays','日期待补','me-list','','undated','teal',String(total.undated)):''}
+    ${Resale.myRow()}
     ${rowLink('Trash2','回收站','trash','','','grey',String(trash))}
   </section>
   <h3 class="group-title">数据管理</h3>
@@ -273,7 +281,7 @@ function meView(){
     ${rowLink('ReceiptText','用户协议','terms')}
     ${rowLink('ListChecks',ownList[0],'own-list','','','purple')}
     ${rowLink('Share2',shareList[0],'share-list','','','teal')}
-    ${rowLink('Info','关于谷屿','about','','','grey','v1.1.1')}
+    ${rowLink('Info','关于谷屿','about','','','grey','v1.2.0')}
   </section>
   <p class="signed">由 JCVICTOR 开发</p>`;
 }

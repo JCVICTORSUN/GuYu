@@ -1,4 +1,4 @@
-<h1 align="center">GuYu · 谷屿  v1.1.1</h1>
+<h1 align="center">GuYu · 谷屿  v1.2.0</h1>
 
 <p align="center">
   <a href="docs/assets/01-home.jpg"><img src="docs/assets/01-home.jpg" width="29%" alt="Collection"></a>
@@ -6,22 +6,21 @@
   <a href="docs/assets/05-month.jpg"><img src="docs/assets/05-month.jpg" width="29%" alt="Spending"></a>
 </p>
 
-<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/Guyu-1.1.1-Android.apk"><strong>Download APK</strong></a> &nbsp; · &nbsp; <a href="README.en.md#quick-start"><strong>Quick guide</strong></a> &nbsp; · &nbsp; <a href="README.md"><strong>简体中文</strong></a> &nbsp; · &nbsp; <a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.1.1"><strong>Release notes</strong></a> &nbsp; · &nbsp; <a href="GALLERY.md"><strong>Screenshots</strong></a></p>
+<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/Guyu-1.2.0-Android.apk"><strong>Download APK</strong></a> &nbsp; · &nbsp; <a href="README.en.md#quick-start"><strong>Quick guide</strong></a> &nbsp; · &nbsp; <a href="README.md"><strong>简体中文</strong></a> &nbsp; · &nbsp; <a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.0"><strong>Release notes</strong></a> &nbsp; · &nbsp; <a href="GALLERY.md"><strong>Screenshots</strong></a></p>
 
 **GuYu is an offline Android organizer for anime merchandise.** Save photos of badges, acrylic stands and other collectibles, track orders that are still on the way, and see how much you have spent on each series.
 
 The app interface is in Simplified Chinese. This guide pairs the controls with their English meanings. GuYu runs on Android 9 or later and does not require an account or internet access.
 
-> [!NOTE]
-> This historical edition retains the original fictional demo entries and AI-generated illustrations used for this version.
+> [!TIP]
+> Tap **看示例** on the home screen to explore a separate, read-only collection of nine real items from three series. Tap **退出示例** to return to your own collection.
 
-## v1.1.1 · Swipe between tabs and smoother transitions
+## v1.2.0 · Quantities, unit costs and partial resales
 
-- Swipe through Home, IP Library, Statistics and Profile. The bottom navigation buttons remain available.
-- Short drags can be canceled. Lists keep their position when you switch tabs.
-- Details, sheets and notices use eased transitions that respect reduced motion.
-
-[Watch the 12.9-second swipe demo (MP4)](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/Guyu-1.1.1-Motion.mp4)
+- Enter the total price and quantity to see the unit cost. Each purchase counts once.
+- Set separate listings and shipping terms per platform. A completed sale reduces the shared inventory.
+- Log partial sales, enter fees and shipping, and export a separate sales CSV. Revenue uses the sale date.
+- The read-only demo and onboarding now feature photographs of nine items from three series.
 
 ## Quick start
 
@@ -38,12 +37,24 @@ Swipe between 首页 (Home), IP 库 (Library), 统计 (Statistics) and 我的 (P
   <a href="docs/assets/05-month.jpg"><img src="docs/assets/05-month.jpg" width="31%" alt="Spending"></a>
 </p>
 
+## Quantities and resales
+
+Use 数量 for the number of identical pieces in a purchase. For 15 badges bought together for ¥300, enter 300 as the total. GuYu shows ¥20 per piece and records ¥300 in spending.
+
+Open an item and tap 出谷管理 to record your listings. Set different unit prices and shipping terms on different platforms. All listings for one purchase share its stock. GuYu keeps a local record. You still list and remove the items on the marketplaces yourself.
+
+Tap 记录售出 to enter a sale, or mark a listing sold. Enter the number sold and the total for that sale. Net proceeds equal the merchandise total plus separately collected shipping, less postage paid and fees. You can review sales in 我的 → 出谷管理 by sale date.
+
+<p align="center">
+  <a href="docs/assets/resale.png"><img src="docs/assets/resale.png" width="76%" alt="Quantities, unit costs and partial resales"></a>
+</p>
+
 ## Backups and updates
 
 Under 我的, choose 备份到本地 to export a ZIP that includes your images. Save it somewhere private before uninstalling, clearing storage or changing devices. ZIP backups are unencrypted. Use 从备份恢复 to restore a ZIP on the destination device. This replaces the current collection. A CSV export is for spreadsheets only.
 
 When upgrading from an earlier public release, make a backup and install the official APK over the existing app. Keep the existing installation in place.
 
-[Download Guyu-1.1.1-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/Guyu-1.1.1-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/SHA256SUMS.txt) · [Build guide](BUILD.md) · [Gallery](GALLERY.md) · [Notices](NOTICE.md)
+[Download Guyu-1.2.0-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/Guyu-1.2.0-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.0/SHA256SUMS.txt) · [Build guide](BUILD.md) · [Gallery](GALLERY.md) · [Notices](NOTICE.md)
 
 Developed by **JCVICTOR**. [Report an issue](https://github.com/JCVICTORSUN/GuYu/issues) or [contact the developer](mailto:jcvictorsun@protonmail.com). Please remove personal data before sharing screenshots.

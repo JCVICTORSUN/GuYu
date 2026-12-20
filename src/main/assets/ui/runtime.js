@@ -35,7 +35,14 @@ const cash=(v,force=false)=>S.hidden&&!force?'••••':v===null?'待补价'
 const amount=(v,force=false)=>`<span class="currency">¥</span>${S.hidden&&!force?'••••':M.money(v)}`;
 const topPrice=x=>`${x.group?'<small class="group-tag">合购</small>':''}<strong class="price ${x.fen===null?'unknown':''}">${x.fen===null?'待补价':amount(x.fen)}</strong>`;
 const statusTag=(x,cls='')=>`<span class="status ${M.pending(x)?'pending':'arrived'} ${cls}"><i></i>${h(shortStatus(x))}</span>`;
-const activeYears=()=>unique([M.today().slice(0,4),...S.active.map(x=>x.day.slice(0,4))]).sort().reverse();
+function activeYears(){
+  const years=new Set([M.today().slice(0,4)]);
+  for(const x of S.active){
+    if(x.day)years.add(x.day.slice(0,4));
+    for(const line of M.sold(x))years.add(line.day.slice(0,4));
+  }
+  return Array.from(years).sort().reverse();
+}
 const statuses=()=>unique([...M.STATUS,...S.active.map(x=>x.status)]);
 const channels=()=>unique([...M.CHANNEL,...S.active.map(x=>x.channel)]);
 const basePage=type=>({
@@ -48,13 +55,15 @@ function avatar(p,key='',size=44) {
   return `<span class="avatar shade-${n}" style="--av:${size}px">${key?pathImg(key,p.name):h(Array.from(p.name.trim())[0]?.toUpperCase()||'谷')}</span>`;
 }
 function setData(db) {
-  S.db=M.validate(db);S.idx=M.index(db);S.active=M.active(db);
+  S.db=M.validate(db);db.items.forEach(M.standardizePlatforms);
+  S.idx=M.index(db);S.active=M.active(db);
 }
 function acceptNative(obj) {
   S.nickname=obj.nickname||'';S.guided=!!obj.guided;S.missing=obj.missing||0;
   setData(obj.data);S.rev=obj.revision;S.prior=!!obj.prior;S.lastBackup=obj.lastBackup||'';
   S.hidden=!!obj.hidden;S.layout=obj.layout==='list'?'list':'grid';
   S.draft=obj.draft?.item?.pics && obj.draft.revision===S.rev ? obj.draft:null;
+  M.standardizePlatforms(S.draft?.item);
 }
 const promises=new Map();
 let seq=0;
@@ -116,7 +125,7 @@ function push(next) {
     S.stack.push(S.page);
   }
   S.page=next;S.select=null;S.sheets=[];
-  render(0,next.type==='edit'?'compose':'forward');
+  render(0,['edit','quote'].includes(next.type)?'compose':'forward');
 }
 function popPage(){
   S.page=S.stack.pop()||S.tabs[S.tab]||basePage('home');
@@ -174,6 +183,7 @@ function changeContent(selector,html) {const root=$(selector);if(root)root.inner
 function footNav(){
   if(['welcome','guide'].includes(page().type))return '';
   if(S.demo)return sampleNav();
+  if(['selling','quote'].includes(page().type))return Resale.footer(page());
   if(S.select){
     const n=S.list.filter(M.pending).length;
     return `<div class="action-bar">${btn('select-all',S.select.size===n?'取消全选':`全选 ${n} 条`,'outline')}${btn('arrive-selected',ic('PackageCheck',20)+'标为已到货'+(S.select.size?' · '+S.select.size:''),'primary grow','','',S.select.size?'':'disabled')}</div>`;
@@ -197,7 +207,7 @@ function itemsFor(p){
 function screenContent(p){
   const limit=p.limit||28;
   const list=p.type==='home'||p.type==='results'?itemsFor(p):[];
-  const views={welcome:welcomeView,guide:guideView,home:collectionView,results:collectionView,library:libraryView,stats:statsView,me:meView,item:itemView,edit:editView,trash:trashView};
+  const views={welcome:welcomeView,guide:guideView,home:collectionView,results:collectionView,library:libraryView,stats:statsView,me:meView,item:itemView,edit:editView,trash:trashView,deals:Resale.dealPage,selling:Resale.itemPage,quote:Resale.quotePage};
   return {html:views[p.type](p,list,limit),limit,list};
 }
 function render(y=main.scrollTop,entry='') {

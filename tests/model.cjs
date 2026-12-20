@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const m=require('../src/main/assets/ui/model.js');
 const db={schema:1,series:[],items:[]};
-assert.deepEqual(m.CHANNEL,['QQ群','乐库淘','闲鱼','线下','微信群']);
+assert.deepEqual(m.CHANNEL,['QQ群','乐酷淘','闲鱼','线下','微信群']);
 assert.deepEqual(m.STATUS,['未发货','未出货','已出货','已发货','可出库','未到货','已到货','暂不确定']);
 for(const name of m.STATUS.concat('自定义',''))assert.equal(m.pending({status:name}),name!=='已到货');
 for(const v of ['','  ','\u200B','\u200D','\t\r\n','x'.repeat(25),'\u202ea'])assert.throws(()=>m.nickname(v));
@@ -19,7 +19,7 @@ for(const [s,n] of [['  ',null],['￥０．００',0],['.83',83],['2。4',240],[
 for(const s of ['100000000','-0.5','0.888','1e3','10元','一元'])assert.throws(()=>m.parseFen(s));
 m.put(db,base);
 m.put(db,{...base,id:'badge',name:'徽章',status:'已发货',fen:1517,channel:'闲鱼',note:'暂未收到',day:'2025-12-31'});
-m.put(db,{...base,id:'book',name:'笔记本',status:'已到货',fen:2599,channel:'乐库淘',day:'2026-01-01'});
+m.put(db,{...base,id:'book',name:'笔记本',status:'已到货',fen:2599,channel:'乐酷淘',day:'2026-01-01'});
 m.put(db,{...base,id:'toy',name:'毛绒',status:'自定义',fen:12300,ip:'botany',day:'2026-12-31',channel:'QQ群',detail:'我自己填的'});
 m.put(db,{...base,id:'gift',name:'布贴',fen:10,day:'2026-12-01',deleted:1});
 const rows=m.active(m.validate(db)),idx=m.index(db);
@@ -36,7 +36,7 @@ assert.equal(period('2025').fen,1517);assert.equal(period('2025-12').count,2);
 assert.equal(period('2026').fen,14899);assert.equal(period('2026-12').fen,12300);
 assert.equal(period('2026-02').count,0);assert.equal(period('2026-12-31').count,1);
 assert.equal(m.range('2024-02').to,'2024-02-29');assert.equal(m.range('2100-02').to,'2100-02-28');
-assert.equal(only({q:'咸鱼 scd'}).length,1);assert.equal(only({q:'乐酷淘'}).length,1);
+assert.equal(only({q:'闲鱼 scd'}).length,1);assert.equal(only({q:'乐酷淘'}).length,1);
 assert.equal(only({q:'自己填'}).length,1);assert.equal(m.ipList(db,idx,'sCd')[0].name,'收藏岛');
 assert.ok(!m.csv(db).includes('布贴'));
 assert.throws(()=>m.removeIP(db,'botany'));

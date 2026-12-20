@@ -1,12 +1,14 @@
-# 谷屿 v1.1.1 · 界面与产品图
+# 谷屿 v1.2.0 · 界面与产品图
 
-[这一版的介绍](README.md) · [发布说明与下载](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.1.1) · [English](README.en.md)
+[这一版的介绍](README.md) · [发布说明与下载](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.0) · [English](README.en.md)
 
-这一版保留发布当时的虚构示例与 AI 配图。示例与个人收藏分开保存。
+实物示例只供浏览，退出后不会写入自己的收藏。操作演示中的交易使用测试数据。
 
-## 左右滑动与弹层
+## 复数与分批出谷
 
-[▶ 查看 12.9 秒滑动演示（MP4）](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.1.1/Guyu-1.1.1-Motion.mp4)
+<p align="center">
+  <a href="docs/assets/resale.png"><img src="docs/assets/resale.png" width="90%" alt="从复数均价到多平台挂单、分批售出"></a>
+</p>
 
 ## 初次使用
 
@@ -33,7 +35,13 @@
   <a href="docs/assets/05-month.jpg"><img src="docs/assets/05-month.jpg" width="44%" alt="花费统计"></a>
 </p>
 
-## v1.1.1 产品海报
+## 实物示例
+
+<p align="center">
+  <a href="docs/assets/samples.jpg"><img src="docs/assets/samples.jpg" width="90%" alt="3 个 IP 的 9 件实物示例"></a>
+</p>
+
+## v1.2.0 产品海报
 
 <p align="center">
   <a href="docs/assets/poster.png"><img src="docs/assets/poster.png" width="44%" alt="社区海报"></a>

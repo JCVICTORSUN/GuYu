@@ -1,7 +1,7 @@
 'use strict';
 let draftTimer=0;
 function editorState(item,existing=false) {
-  return {item:M.copy(item),existing,price:M.decimal(item.fen),dirty:false,qqValue:item.channel==='QQ群'?item.detail:''};
+  return {item:M.copy(item),existing,count:String(M.quantity(item)),price:M.decimal(item.fen),dirty:false,qqValue:item.channel==='QQ群'?item.detail:''};
 }
 function beginEdit(x,existing=false) {
   if(S.draft && !S.edit) {show({type:'draft',next:()=>beginEdit(x,existing)});return;}
@@ -30,6 +30,7 @@ window.flushDraft=()=>{
 };
 window.guyuRecovered=draft=>{
   if(S.demo||!S.accepted||!draft?.item||draft.revision!==S.rev)return;
+  M.standardizePlatforms(draft.item);
   if(S.edit?.item.id===draft.item.id) {
     S.edit.item.pics=unique([...S.edit.item.pics,...draft.item.pics]).slice(0,20);
     queueDraft();changeContent('#editPhotos',editPhotos());
@@ -62,6 +63,8 @@ async function saveEdit(next=false,confirmed=false) {
     if(x.fen===null)throw Error('请填写谷价，赠品可填 0');
   }
   catch(err) { focusField('price',true);throw err; }
+  try { x.qty=M.parseCount(e.count??M.quantity(x)); }
+  catch(err) { focusField('qty',true);throw err; }
   if(!M.validDay(x.day)){showDate();throw Error('请选择下单日期');}
   if(!x.status.trim()){show('status');throw Error('请选择到货状态');}
   if(x.group && !confirmed) {
@@ -170,6 +173,7 @@ async function chooseOption(value) {
   if(s.type==='status'&&!value.trim())throw Error('请选择到货状态');
   if(s.id) {closeSheet(true);await statusChange([s.id],value);return;}
   const e=S.edit,x=e.item;
+  if(s.type!=='status')value=M.platformName(value);
   if(s.type==='status')x.status=value;
   else if(x.channel!==value) {
     if(x.channel==='QQ群')e.qqValue=x.detail;
@@ -190,7 +194,7 @@ async function statusChange(ids,value) {
   });
 }
 function deleteItem(id) {
-  confirmBox('移到回收站？','这条记录会从收藏和统计中移除，可以在“我的”中恢复。','移到回收站',async()=>{
+  confirmBox('移到回收站？','这条记录和关联的出谷信息会从收藏和统计中移除，可以在“我的”中一起恢复。','移到回收站',async()=>{
     const editing=!!S.edit;
     clearTimeout(draftTimer);
     await commit(db=>{db.items.find(x=>x.id===id).deleted=Date.now();},{clearDraft:editing,clean:editing});
@@ -228,10 +232,12 @@ function showDate(target='day'){
 }
 function setDay(day) {
   const s=sheet();
-  if(!day&&s.target==='day')throw Error('请选择下单日期');
+  if(!day&&(s.target==='day'||s.target==='trade'))throw Error('请选择日期');
   if(day&&!M.validDay(day))throw Error('请输入有效日期，如 20261219');
   closeSheet();
-  if(s.target==='day') {
+  if(s.target==='trade'){
+    page().day=day;page().dirty=true;render();
+  } else if(s.target==='day') {
     S.edit.item.day=day;queueDraft();render();
   } else {
     const f=sheet().f;f[s.target]=day;f.missingDay=false;
