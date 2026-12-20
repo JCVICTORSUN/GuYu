@@ -115,7 +115,8 @@ function moreCards(){
 }
 function ipRows(q,mode,sort,picker=false,selected=''){
   const rows=M.ipList(S.db,S.idx,q,mode,sort);
-  const action=picker?'choose-ip':'ip';
+  const managing=!picker&&IPManager.active();
+  const action=picker?'choose-ip':managing?'ip-pick':'ip';
   if(!S.db.series.length&&!q){
     return picker ? empty('LibraryBig','IP 库还是空的','先点上面的“新建 IP”，给喜欢的作品起个名字。') :
     empty('LibraryBig','还没有 IP','添加番剧或作品，以后记谷子时就能直接选。',btn('new-ip',ic('Plus',18)+'新建 IP','primary'));
@@ -123,9 +124,10 @@ function ipRows(q,mode,sort,picker=false,selected=''){
   return `<div class="ip-rows ${picker?'as-picker':''}">${rows.map(p=>btn(action,
     `${avatar(p,p.pic,picker?43:52)}<div class="ip-data"><b class="ell">${h(p.name)}</b>
       <span class="ell">${p.count?`${p.count} 条${p.waiting?`<em>·</em>${p.waiting} 条待到货`:''}`:'还没吃谷'}${p.alias?`<em>·</em>${h(p.alias)}`:''}</span></div>
-     ${picker?(selected===p.id?ic('Check',21,2.5):''):`<div class="ip-end">${p.count?`<strong>${cash(p.fen)}</strong>`:''}${ic('ChevronRight',16)}</div>`}`,
-    'ip-row '+(selected===p.id?'chosen':''),p.id)).join('')||
-    empty('SearchX',q?'没找到这个 IP':'没有符合条件的 IP','',picker||S.demo?'':btn('new-ip',ic('Plus',17)+'新建 IP','outline',q.trim()))}</div>`;
+     ${managing?IPManager.marker(p):picker?(selected===p.id?ic('Check',21,2.5):''):`<div class="ip-end">${p.count?`<strong>${cash(p.fen)}</strong>`:''}${ic('ChevronRight',16)}</div>`}`,
+    'ip-row '+(selected===p.id?'chosen':''),p.id,'',
+    managing?`role="checkbox" aria-checked="${S.select.has(p.id)}"`:'')).join('')||
+    empty('SearchX',q?'没找到这个 IP':'没有符合条件的 IP','',picker||S.demo||managing?'':btn('new-ip',ic('Plus',17)+'新建 IP','outline',q.trim()))}</div>`;
 }
 function libraryResults(p=page()) {
   const sections=[['all','全部',S.db.series.length],['owned','有谷',M.sum(S.active).ips],['empty','未收集',S.db.series.length-M.sum(S.active).ips],['pending','待到货',M.sum(S.active.filter(M.pending)).ips]];
@@ -135,7 +137,9 @@ function libraryResults(p=page()) {
 }
 const ipSorts={recent:'最近下单',cost:'花费最高',count:'记录最多',name:'名称排序'};
 function libraryView(p){
-  return `${header('IP 库',S.demo?'':btn('new-ip',ic('Plus',18,2.3)+'新建 IP','add-ip',p.q),false)}
+  const controls=S.demo?'':(S.db.series.length?btn('ip-manage','管理','link-btn ip-manage','','管理 IP'):'')+
+    btn('new-ip',ic('Plus',18,2.3)+'新建 IP','add-ip',p.q);
+  return `${IPManager.active()?IPManager.toolbar():header('IP 库',controls,false)}
   ${searchbar('library',p.q,'搜索 IP 名称或别名')}
   <section id="libraryResults">${libraryResults(p)}</section>`;
 }
@@ -281,7 +285,7 @@ function meView(){
     ${rowLink('ReceiptText','用户协议','terms')}
     ${rowLink('ListChecks',ownList[0],'own-list','','','purple')}
     ${rowLink('Share2',shareList[0],'share-list','','','teal')}
-    ${rowLink('Info','关于谷屿','about','','','grey','v1.2.1')}
+    ${rowLink('Info','关于谷屿','about','','','grey','v1.2.2')}
   </section>
   <p class="signed">由 JCVICTOR 开发</p>`;
 }

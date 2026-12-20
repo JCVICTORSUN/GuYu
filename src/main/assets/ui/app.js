@@ -11,6 +11,7 @@ window.guyuBack=()=>{
   else if(sheet())closeTop();
   else if(page()?.type==='welcome')return false;
   else if(page()?.type==='guide')guideBack();
+  else if(IPManager.active())IPManager.end();
   else if(S.select){S.select=null;render();}
   else if(page()?.type==='quote')Resale.back();
   else if(S.edit)editorBack();
@@ -130,8 +131,10 @@ async function action(act,k,el){
     case 'eye':await pref('hidden',!S.hidden);break;
     case 'metric':applyMetric(k);break;
     case 'thing':selectItem(k);break;
-    case 'ip':libraryDetail(k);break;
-    case 'lib-mode':p.mode=k;changeContent('#libraryResults',libraryResults());Motion.refresh($('.ip-rows',main));break;
+    case 'ip-manage':case 'ip-cancel':case 'ip-pick':case 'ip-all':case 'ip-clear':case 'ip-rename':case 'ip-delete':
+      IPManager.action(act,k,el);break;
+    case 'ip':if(!IPManager.active())libraryDetail(k);break;
+    case 'lib-mode':p.mode=k;changeContent('#libraryResults',libraryResults());if(IPManager.active())IPManager.sync();Motion.refresh($('.ip-rows',main));break;
     case 'ip-sort':show('ip-sort');break;
     case 'apply-ip-sort':p.sort=k;closeSheet();render(0);break;
     case 'ip-stats':toTab('stats',true,{ip:k,rank:'channel'});break;
@@ -267,7 +270,7 @@ function inputChanged(el) {
       if($('#nameHelp')?.classList.contains('warn')){$('#nameHelp').classList.remove('warn');$('#nameHelp').textContent='最多 24 个字，仅保存在这台设备。';}
       break;
     case 'query':page().f.q=v;S.select=null;refreshCollection();main.scrollTop=0;break;
-    case 'library':page().q=v;changeContent('#libraryResults',libraryResults());break;
+    case 'library':page().q=v;changeContent('#libraryResults',libraryResults());if(IPManager.active())IPManager.sync();break;
     case 'ip-search':s.q=v;changeContent('#pickerList',pickerResults(s));$('#sheetBody').scrollTop=0;break;
     case 'ip-name':s.name=v;break;
     case 'ip-alias':s.alias=v;break;

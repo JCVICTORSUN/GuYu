@@ -1,12 +1,14 @@
-<h1 align="center">GuYu · 谷屿  v1.2.1</h1>
+<h1 align="center">GuYu · 谷屿</h1>
+
+<p align="center"><a href="https://jcvictorsun.github.io/GuYu/"><img width="100%" src="docs/assets/cover-en.jpg" alt="GuYu for Android, collection and spending screens"></a></p>
+
+<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/Guyu-1.2.2-Android.apk"><strong>Download APK</strong></a> &nbsp; · &nbsp; <a href="README.en.md#quick-start"><strong>Quick guide</strong></a> &nbsp; · &nbsp; <a href="README.md"><strong>简体中文</strong></a> &nbsp; · &nbsp; <a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2"><strong>Release notes</strong></a> &nbsp; · &nbsp; <a href="https://jcvictorsun.github.io/GuYu/"><strong>Product page</strong></a></p>
 
 <p align="center">
-  <a href="docs/assets/01-home.jpg"><img src="docs/assets/01-home.jpg" width="29%" alt="Collection"></a>
-  <a href="docs/assets/02-edit.jpg"><img src="docs/assets/02-edit.jpg" width="29%" alt="New entry"></a>
-  <a href="docs/assets/05-month.jpg"><img src="docs/assets/05-month.jpg" width="29%" alt="Spending"></a>
+  <img src="docs/assets/android.svg" height="24" alt="Android 9+">
+  <img src="docs/assets/version.svg" height="24" alt="APK 979 KB">
+  <img src="docs/assets/en-local.svg" height="24" alt="Offline · No login">
 </p>
-
-<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/Guyu-1.2.1-Android.apk"><strong>Download APK</strong></a> &nbsp; · &nbsp; <a href="README.en.md#quick-start"><strong>Quick guide</strong></a> &nbsp; · &nbsp; <a href="README.md"><strong>简体中文</strong></a> &nbsp; · &nbsp; <a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.1"><strong>Release notes</strong></a> &nbsp; · &nbsp; <a href="GALLERY.md"><strong>Screenshots</strong></a></p>
 
 **GuYu is an offline Android organizer for anime merchandise.** Save photos of badges, acrylic stands and other collectibles, track orders that are still on the way, and see how much you have spent on each series.
 
@@ -15,11 +17,11 @@ The app interface is in Simplified Chinese. This guide pairs the controls with t
 > [!TIP]
 > Tap **看示例** on the home screen to explore a separate, read-only collection of nine real items from three series. Tap **退出示例** to return to your own collection.
 
-## v1.2.1 · Editable Xianyu fee estimates
+## v1.2.2 · Long-press to manage titles in the IP library
 
-- For Xianyu sales, the app estimates 0.6% of the merchandise total, excluding separately charged shipping.
-- Type the exact fee or restore automatic calculation. Previously recorded fees are preserved.
-- The percentages in the interface are reference values. Check the actual platform statement.
+- Long-press a series in the IP library, or tap 管理. With one selected, edit the name or alias.
+- Select several titles or all visible matches. The app keeps selections across filters.
+- Review the list before deleting. Titles with items, including items in the recycle bin, stay in the library. Tap 撤销 immediately to undo.
 
 ## Quick start
 
@@ -46,8 +48,20 @@ Tap 记录售出 to enter a sale, or mark a listing sold. Enter the number sold 
 
 For Xianyu sales the app suggests a fee of 0.6% of the merchandise total. Enter the fee from your actual statement when it differs. Tap 恢复自动 to use the estimate again.
 
+In this example, selling four of the fifteen badges for ¥100 leaves eleven. Postage of ¥8 and a fee of ¥0.60 bring the first payout to ¥91.40. The example uses test transactions.
+
 <p align="center">
-  <a href="docs/assets/fee.png"><img src="docs/assets/fee.png" width="76%" alt="Editable Xianyu fee estimates"></a>
+  <a href="docs/assets/quantity.jpg"><img src="docs/assets/quantity.jpg" width="31%" alt="15 badges at 20 CNY each"></a>
+  <a href="docs/assets/checkout.jpg"><img src="docs/assets/checkout.jpg" width="31%" alt="Recording the sale of four badges"></a>
+  <a href="docs/assets/partial.jpg"><img src="docs/assets/partial.jpg" width="31%" alt="Eleven badges remaining"></a>
+</p>
+
+## Organize your library
+
+Long-press a row in IP 库 or tap 管理. Select one title to rename it. Select several to clear unused entries. If a title has items in your collection or recycle bin, it stays in the library. Review the list before confirming.
+
+<p align="center">
+  <a href="docs/assets/ip.png"><img src="docs/assets/ip.png" width="76%" alt="Long-press to manage titles in the IP library"></a>
 </p>
 
 ## Backups and updates
@@ -56,6 +70,6 @@ Under 我的, choose 备份到本地 to export a ZIP that includes your images. 
 
 When upgrading from an earlier public release, make a backup and install the official APK over the existing app. Keep the existing installation in place.
 
-[Download Guyu-1.2.1-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/Guyu-1.2.1-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/SHA256SUMS.txt) · [Build guide](BUILD.md) · [Gallery](GALLERY.md) · [Notices](NOTICE.md)
+[Download Guyu-1.2.2-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/Guyu-1.2.2-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/SHA256SUMS.txt) · [Build guide](BUILD.md) · [Gallery](GALLERY.md) · [Notices](NOTICE.md)
 
 Developed by **JCVICTOR**. [Report an issue](https://github.com/JCVICTORSUN/GuYu/issues) or [contact the developer](mailto:jcvictorsun@protonmail.com). Please remove personal data before sharing screenshots.

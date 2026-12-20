@@ -184,6 +184,7 @@ function footNav(){
   if(['welcome','guide'].includes(page().type))return '';
   if(S.demo)return sampleNav();
   if(['selling','quote'].includes(page().type))return Resale.footer(page());
+  if(IPManager.active())return IPManager.bar();
   if(S.select){
     const n=S.list.filter(M.pending).length;
     return `<div class="action-bar">${btn('select-all',S.select.size===n?'取消全选':`全选 ${n} 条`,'outline')}${btn('arrive-selected',ic('PackageCheck',20)+'标为已到货'+(S.select.size?' · '+S.select.size:''),'primary grow','','',S.select.size?'':'disabled')}</div>`;
@@ -217,6 +218,7 @@ function render(y=main.scrollTop,entry='') {
   paintSampleBar();
   main.className='screen '+p.type;
   main.innerHTML=content.html;
+  if(IPManager.active())IPManager.sync();
   dock.innerHTML=footNav();
   main.classList.toggle('no-dock',!dock.innerHTML);
   paintSheet(false);

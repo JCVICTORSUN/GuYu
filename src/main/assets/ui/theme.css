@@ -254,3 +254,34 @@ time{font:400 11px/1.28 var(--digits);letter-spacing:.09px;white-space:nowrap;co
 .ip-totals span{font-size:12px;color:var(--soft)}
 .ip-totals b{display:flex;align-items:center;gap:1px;font:700 18px/1.2 var(--digits)}
 .ip-totals button b{color:var(--blue)}
+
+/* Manage IPs in place, keeping the list and its scroll position. */
+.library .ip-manage{min-width:44px}
+.library .ip-row{-webkit-touch-callout:none}
+.library .ip-row .avatar img{pointer-events:none}
+.ip-toolbar{
+  position:sticky;top:0;z-index:5;margin:0 calc(-1 * var(--gutter));padding:2px var(--gutter) 0;
+  background:linear-gradient(105deg,#d9f6fff2,#e8f0ffed);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+}
+.ip-toolbar .link-btn{width:70px;justify-content:flex-start;min-height:46px;font-size:15px}
+.ip-toolbar .link-btn:last-child{justify-content:flex-end}
+#ipSelection{text-align:center;line-height:1.35}
+#ipSelection strong{display:block;font-size:18px}
+#ipSelection small{display:block;color:var(--soft);font-size:11px;margin-top:1px}
+.library .ip-row[role=checkbox]{gap:10px;padding-left:2px;padding-right:2px}
+.ip-row[aria-checked=true]{background:#e6f7ff;box-shadow:-18px 0 #e6f7ff,18px 0 #e6f7ff}
+.ip-row[aria-checked=true] .ip-data b{color:#006caa}
+.ip-kept{color:var(--soft);font-size:11px;font-weight:500;flex:none}
+.ip-tick{width:23px;height:23px;border-radius:50%;flex:none;display:grid;place-items:center;color:transparent;border:1.6px solid #bfd1df}
+.ip-row[aria-checked=true] .ip-tick{border-color:transparent;color:white;background:linear-gradient(135deg,#25c6fc,#238cf4);box-shadow:0 2px 6px #008be22b}
+.ip-actions button{flex:1 1 0;min-height:48px}
+.ip-actions .outline{color:#087bb1;background:#e9f8ff;border-color:#c6edff}
+.ip-actions .danger{background:#fff0f2;border:1px solid #ffdde2;color:#c5334c;text-shadow:none}
+.sheet-ip-removal .dialog-copy{margin-bottom:12px}
+.ip-review{list-style:none;border-radius:15px;max-height:min(38vh,310px);overflow:auto;background:#edf5fb;padding:0 13px;overscroll-behavior:contain}
+.ip-review li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;line-height:1.55;font-size:14px;font-weight:550}
+.ip-review li+li{border-top:1px solid var(--line)}
+.ip-review li span{overflow-wrap:anywhere}
+.ip-review li small{flex:none;color:var(--soft);font-size:12px}
+.ip-review+.wide{margin-top:14px}

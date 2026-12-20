@@ -151,21 +151,26 @@ async function saveIP(){
   const name=s.name.trim(),alias=s.alias.trim();
   if(!name){focusField('ip-name');throw Error('请填写 IP 名称');}
   const id=s.id||idFor('p');
+  if(s.rename&&(!IPManager.active()||S.select.size!==1||!S.select.has(id)||!series(id)))throw Error('请重新选择 IP');
   await commit(db=>M.putIP(db,{id,name,alias}));
   closeSheet();
-  if(sheet()?.type==='ip-picker')chooseIP(id);
+  if(s.rename)IPManager.end();
+  else if(sheet()?.type==='ip-picker')chooseIP(id);
   else if(!s.id&&page().type==='library'){
     page().q='';page().mode='all';render(0);libraryDetail(id);
   } else render();
-  toast(s.id?'IP 已更新':'IP 已创建');
+  toast(s.rename?'IP 名称已保存':s.id?'IP 已更新':'IP 已创建');
+}
+function clearIPFilters(ids){
+  for(const tab of Object.values(S.tabs)){
+    if(ids.has(tab.ip))tab.ip='';
+    if(ids.has(tab.f?.ip))tab.f.ip='';
+  }
 }
 async function removeIP(id) {
   await commit(db=>M.removeIP(db,id));
   S.sheets=[];
-  for(const tab of Object.values(S.tabs)) {
-    if(tab.ip===id)tab.ip='';
-    if(tab.f?.ip===id)tab.f.ip='';
-  }
+  clearIPFilters(new Set([id]));
   popPage();toast('已删除 IP');
 }
 async function chooseOption(value) {

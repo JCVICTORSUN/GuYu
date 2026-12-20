@@ -2,6 +2,15 @@
 
 按 Android 安装包中的版本号排列。每一版的源码、截图和安装包都固定在对应标签。
 
+## v1.2.2 · 长按整理 IP，单选改名、多选删除
+
+[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.2/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.2) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/Guyu-1.2.2-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/SHA256SUMS.txt)
+
+- **直接长按。** 在 IP 库长按任意一行，或点右上角「管理」。单选可以重命名、修改别名，轻点一行仍会打开作品详情。
+- **多选清理。** 点选多行，或全选当前筛选结果。切换筛选条件时保留勾选，并提示还有多少选中项未显示。
+- **保护有关联的 IP。** 删除前列出将移除和会保留的 IP。只删除空 IP，有收藏或回收站记录的作品会保留。
+- **误删可以撤销。** 确认后，在出现的提示中立即点「撤销」即可恢复刚删掉的空 IP。
+
 ## v1.2.1 · 闲鱼成交手续费自动估算
 
 [发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.1) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.1/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.1) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/Guyu-1.2.1-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/SHA256SUMS.txt)

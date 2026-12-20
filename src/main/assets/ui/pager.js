@@ -91,8 +91,14 @@ const Pager=(()=>{
     track.classList.remove('dragging');markMoving(false);
     warm();
   }
+  function releasePointer(){
+    const d=drag;
+    if(d?.hold)clearTimeout(d.hold);
+    drag=null;
+    return d;
+  }
   function stop(){
-    drag=null;rest();
+    releasePointer();rest();
   }
   function reset(){
     stop();cancelWarmup();pool.clear();
@@ -180,7 +186,7 @@ const Pager=(()=>{
     });
   }
   function cancelDrag(){
-    const d=drag;drag=null;
+    const d=releasePointer();
     if(!d?.locked)return false;
     blockClick=true;
     settle(d.x,d.width,false);return true;
@@ -212,6 +218,17 @@ const Pager=(()=>{
     if(e.clientX-bounds.left<20||bounds.right-e.clientX<20||bounds.width<1)return;
     drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,width:bounds.width,x:0,dir:0,
           origin:0,locked:false,history:[{x:e.clientX,t:e.timeStamp}]};
+    // A hold and a page swipe share one pointer. Once movement wins, a
+    // return to the original position cannot revive the hold timer.
+    if(S.tab==='library'&&!S.demo){
+      const row=e.target.closest('button.ip-row[data-act="ip"]');
+      if(!row||!main.contains(row))return;
+      const d=drag,scroll=main.scrollTop;
+      d.hold=setTimeout(()=>{
+        if(drag!==d||d.locked||!possible()||document.hidden||!main.contains(row)||Math.abs(main.scrollTop-scroll)>3)return;
+        blockClick=true;releasePointer();IPManager.begin(row.dataset.key);
+      },440);
+    }
   }
   function record(d,e){
     const h=d.history;
@@ -225,7 +242,8 @@ const Pager=(()=>{
     if(!d.locked){
       if(Math.max(Math.abs(dx),Math.abs(dy))<9)return;
       // Vertical scrolling remains completely native, including inertial scroll.
-      if(Math.abs(dx)<Math.abs(dy)*1.25||!possible()){drag=null;return;}
+      if(d.hold){clearTimeout(d.hold);d.hold=0;}
+      if(Math.abs(dx)<Math.abs(dy)*1.25||!possible()){releasePointer();return;}
       d.origin=takeOver();d.locked=true;
       cancelWarmup();blockClick=true;
       try {track.setPointerCapture(e.pointerId);}catch(_){}
@@ -236,11 +254,11 @@ const Pager=(()=>{
   function up(e){
     const d=drag;
     if(!d||e.pointerId!==d.id)return;
-    if(!d.locked){drag=null;return;}
+    if(!d.locked){releasePointer();return;}
     if(!possible()){cancelDrag();return;}
     const dx=e.clientX-d.x0;
     record(d,e);position(d,dx);
-    drag=null;
+    releasePointer();
     const speed=releaseVelocity(d.history);
     const forward=-speed*d.dir,stretch=-dx*d.dir;
     const distance=Math.abs(d.x);
@@ -249,6 +267,9 @@ const Pager=(()=>{
     if(peer&&stretch>=12&&forward>-.38&&(enough||flick))adopt(d.x,d.width,speed);
     else settle(d.x,d.width,false);
   }
+  document.addEventListener('contextmenu',e=>{
+    if(!S.demo&&main.contains(e.target)&&e.target.closest('.library .ip-row'))e.preventDefault();
+  });
   document.addEventListener('pointerdown',down,{capture:true,passive:true});
   document.addEventListener('pointermove',move,{capture:true,passive:true});
   document.addEventListener('pointerup',up,{capture:true,passive:true});

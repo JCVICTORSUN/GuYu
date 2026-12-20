@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="24" role="img" aria-label="离线使用 · 无需登录">
+<title>离线使用 · 无需登录</title>
+<clipPath id="pill"><rect width="148" height="24" rx="7"/></clipPath>
+<g clip-path="url(#pill)"><rect width="74" height="24" fill="#25455e"/><rect x="74" width="74" height="24" fill="#625db7"/></g>
+<g text-anchor="middle" fill="white" font-family="Verdana,DejaVu Sans,PingFang SC,Microsoft YaHei,sans-serif" font-size="12" font-weight="500">
+<text x="37.0" y="16.5">离线使用</text><text x="111.0" y="16.5">无需登录</text></g>
+</svg>

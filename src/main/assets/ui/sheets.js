@@ -21,9 +21,10 @@ function sheetContent(s) {
     case 'ip-sort':return ['IP 排序',Object.entries(ipSorts).map(([v,label])=>option('apply-ip-sort',v,label,page().sort===v)).join('')];
     case 'filter':return ['筛选谷子',filterSheet(s)];
     case 'ip-picker':return ['选择 IP',ipPicker(s)];
-    case 'ip-form':return [s.id?'编辑 IP':'新建 IP',`<div class="stacked-form"><label>IP 名称${field('ip-name','IP 名称','请输入番剧或作品名',s.name,'maxlength="160"')}</label>
+    case 'ip-removal':return IPManager.confirmation(s);
+    case 'ip-form':return [s.rename?'重命名 IP':s.id?'编辑 IP':'新建 IP',`<div class="stacked-form"><label>IP 名称${field('ip-name','IP 名称','请输入番剧或作品名',s.name,'maxlength="160"')}</label>
     <label>别名 <small>选填</small>${field('ip-alias','别名','简称、英文名或拼音首字母',s.alias,'maxlength="240" enterkeyhint="done"')}</label></div>
-    ${s.id&&!(S.idx.byIP.get(s.id)||[]).length?btn('remove-ip','删除这个 IP','link-btn red wide',s.id):''}
+    ${s.id&&!s.rename&&!(S.idx.byIP.get(s.id)||[]).length?btn('remove-ip','删除这个 IP','link-btn red wide',s.id):''}
     ${btn('save-ip',s.id?'保存修改':'创建 IP','primary wide')}`];
     case 'status':case 'channel':return [s.type==='status'?'到货状态':'购买渠道',editOptions(s)];
     case 'date':return [s.title||'下单日期',dateSheet(s)];
@@ -56,7 +57,7 @@ function sheetContent(s) {
        <h3>怎样看花费？</h3><p>统计只计人民币谷价，不含邮费和手续费。赠品可填 0 元。选择年份或月份后点“看明细”，也可以按 IP 或渠道看排行。旧备份的合购记录每组只计一次。</p>
        <h3>换手机怎么办？</h3><p>先点“我的 → 备份到本地”，再在新设备安装谷屿，选择“从备份恢复”。恢复会替换当前收藏。导出的 CSV 不含图片，不能用于恢复。ZIP 没有加密，请妥善保管。</p>
      </div>`];
-    case 'about':return ['关于谷屿',`<div class="about"><img src="logo.svg" alt=""><h2>谷屿</h2><p>1.2.1 · Android · 构建 6</p><b>开发者　JCVICTOR</b></div>
+    case 'about':return ['关于谷屿',`<div class="about"><img src="logo.svg" alt=""><h2>谷屿</h2><p>1.2.2 · Android · 构建 7</p><b>开发者　JCVICTOR</b></div>
       <div class="help-copy"><p>离线的谷子收藏手账。无需注册或登录。新用户从空白收藏开始，只读示例展示 3 部作品的 9 条实物收藏。界面图标使用 Lucide。</p>
       <p>联系开发者<br><span class="contact">${CONTACT}</span></p></div>
       ${btn('terms','用户协议','link-btn wide')}${btn('privacy','隐私政策','link-btn wide')}${btn('license','查看开源许可','link-btn wide')}`];
@@ -81,7 +82,7 @@ function paintSheet(opening=false) {
     <div class="sheet-body" id="sheetBody">${content}</div></section>`;
   $('#sheetBody').scrollTop=scroll;
   $('#sampleBar').setAttribute('inert','');
-  if(opening && s.type==='ip-form') focusField('ip-name',false);
+  if(opening && s.type==='ip-form') focusField('ip-name',!!s.rename);
   if(opening && s.type==='rename') focusField('nickname',true);
   if(s.type==='privacy-start')$('.sheet .close-btn',overlay)?.remove();
   if(prior!==s)Motion.openDialog(overlay,prior,opening);

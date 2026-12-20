@@ -1,12 +1,12 @@
-# 谷屿 v1.2.1 使用指南
+# 谷屿 v1.2.2 使用指南
 
-[返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/Guyu-1.2.1-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
+[返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/Guyu-1.2.2-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
 
 谷屿是一款离线的 Android 谷子收藏手账。用它记下买了什么、花了多少钱，还有哪些周边没到货。
 
 ## 开始使用
 
-在 Android 9 或更高版本的手机上下载 `Guyu-1.2.1-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.1)和[文件校验值](BUILD.md)，按系统提示安装。
+在 Android 9 或更高版本的手机上下载 `Guyu-1.2.2-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2)和[文件校验值](BUILD.md)，按系统提示安装。
 
 首次启动时阅读隐私政策和用户协议，填写一个仅保存在这台设备上的用户名。跟着三步引导操作，或从「我的 → 新手引导」重新查看。无需手机号和验证码。首次安装时，自己的首页和 IP 库都是空的。
 
@@ -60,8 +60,36 @@
 
 **闲鱼成交的估算。** 填入成交总价后，谷屿会按 0.6% 预填手续费。包邮、另收邮费和自提都按商品成交总价算。按实际账单改费后，点「恢复自动」可以重新估算。界面显示的费率仅供参考。
 
+### 跟着算一遍
+
+下面是使用实物照片和测试交易演示的流程。两张挂单分别标价 ¥25 和 ¥23，库存都是同一批 15 枚。
+
 <p align="center">
-  <a href="docs/assets/fee.png"><img src="docs/assets/fee.png" width="90%" alt="自动估算、手动改费与恢复自动"></a>
+  <a href="docs/assets/quantity.jpg"><img src="docs/assets/quantity.jpg" width="31%" alt="录入 15 件"></a>
+  <a href="docs/assets/listings.jpg"><img src="docs/assets/listings.jpg" width="31%" alt="两张挂单"></a>
+  <a href="docs/assets/checkout.jpg"><img src="docs/assets/checkout.jpg" width="31%" alt="记录成交"></a>
+</p>
+
+先在闲鱼卖 4 枚，成交 ¥100，寄件 ¥8，手续费 ¥0.60，实收 **¥91.40**。两个平台都剩 11 枚可卖。
+
+余下 11 枚在 QQ 群成交 ¥253，另收 ¥8 邮费，寄件 ¥6，实收 **¥255**。这两笔合计 **¥346.40**，库存变为 0。
+
+<p align="center">
+  <a href="docs/assets/partial.jpg"><img src="docs/assets/partial.jpg" width="44%" alt="余下 11 件"></a>
+  <a href="docs/assets/sold.jpg"><img src="docs/assets/sold.jpg" width="44%" alt="全部售出"></a>
+</p>
+
+[查看按步骤切换的交易演示](https://jcvictorsun.github.io/GuYu/#walkthrough) · [查看手续费操作图](docs/assets/fee.png)
+
+## 想改作品名，或清理空 IP？
+
+- **直接长按。** 在 IP 库长按任意一行，或点右上角「管理」。单选可以重命名、修改别名，轻点一行仍会打开作品详情。
+- **多选清理。** 点选多行，或全选当前筛选结果。切换筛选条件时保留勾选，并提示还有多少选中项未显示。
+- **保护有关联的 IP。** 删除前列出将移除和会保留的 IP。只删除空 IP，有收藏或回收站记录的作品会保留。
+- **误删可以撤销。** 确认后，在出现的提示中立即点「撤销」即可恢复刚删掉的空 IP。
+
+<p align="center">
+  <a href="docs/assets/ip.png"><img src="docs/assets/ip.png" width="90%" alt="长按、改名、多选和删除前确认"></a>
 </p>
 
 ## 备份、换机和恢复

@@ -7,7 +7,17 @@
 <meta name="description" content="谷屿是给谷子收藏者的离线手账。按 IP 整理吧唧、立牌、挂件和毛绒，随手记录谷价和到货状态。无需注册，无广告。">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#effaff">
-<title>谷屿 1.2.1 · 谷子收藏手账 | Android 版下载</title>
+<link rel="canonical" href="https://jcvictorsun.github.io/GuYu/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="谷屿 GuYu">
+<meta property="og:title" content="谷屿 · Android 谷子收藏手账">
+<meta property="og:description" content="从入手第一枚徽章到分批出谷，记下每一笔花费与实收。无需注册，数据保存在本机。">
+<meta property="og:url" content="https://jcvictorsun.github.io/GuYu/">
+<meta property="og:image" content="https://jcvictorsun.github.io/GuYu/assets/cover.jpg">
+<meta property="og:image:alt" content="谷屿的收藏首页和月度花费统计">
+<meta name="twitter:card" content="summary_large_image">
+<title>谷屿 · 谷子收藏手账 | Android 版下载</title>
 <link rel="icon" type="image/png" href="assets/icon.png">
 <style>
 :root{--ink:#0b2b49;--ink2:#425f78;--blue:#0788dc;--sky:#33c3ff;--light:#f3faff}
@@ -133,6 +143,7 @@ dialog img{max-height:82vh;max-width:min(96vw,450px);border-radius:18px;object-f
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="guide.css">
 </head>
 <body>
 <svg style="display:none" aria-hidden="true"><defs>
@@ -143,7 +154,7 @@ dialog img{max-height:82vh;max-width:min(96vw,450px);border-radius:18px;object-f
 <div class="sky">
  <header class="wrap">
   <a href="index.html" class="wordmark"><img src="assets/icon.png" alt="">谷屿</a>
-  <nav aria-label="页面导航"><a href="#preview">功能预览</a><a href="privacy.html">隐私政策</a><a href="terms.html">用户协议</a></nav>
+  <nav aria-label="页面导航"><a href="#preview">功能预览</a><a class="wide-only" href="#walkthrough">出谷演示</a><a class="wide-only" href="https://github.com/JCVICTORSUN/GuYu/blob/v1.2.2/README.zh-CN.md">新手指南</a><a lang="en" href="https://github.com/JCVICTORSUN/GuYu/blob/v1.2.2/README.en.md">English</a><a class="repo-link" href="https://github.com/JCVICTORSUN/GuYu">GitHub ↗</a></nav>
  </header>
  <main class="wrap hero">
   <div class="copy">
@@ -156,8 +167,8 @@ dialog img{max-height:82vh;max-width:min(96vw,450px);border-radius:18px;object-f
     <li><svg aria-hidden="true"><use href="#check"/></svg>没有广告</li>
    </ul>
    <div class="download-set">
-    <a class="download" id="download" href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.1/Guyu-1.2.1-Android.apk" download="Guyu-1.2.1-Android.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 16v3q0 2 2 2h14q2 0 2-2v-3"/></svg>下载 Android 版</a>
-    <p class="meta"><b>v1.2.1 · 975 KB</b><br>Android 9 及以上</p>
+    <a class="download" id="download" href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.2/Guyu-1.2.2-Android.apk" download="Guyu-1.2.2-Android.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 16v3q0 2 2 2h14q2 0 2-2v-3"/></svg>下载 Android 版</a>
+    <p class="meta"><b><a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2">v1.2.2</a> · 979 KB</b><br>Android 9 及以上</p>
    </div>
   </div>
   <div class="stage">
@@ -172,8 +183,8 @@ dialog img{max-height:82vh;max-width:min(96vw,450px);border-radius:18px;object-f
  </main>
 </div>
 <section class="wrap showcase" id="preview">
- <h2 class="section-title">记得下，也找得到</h2>
- <p class="lead">第一次打开就能点「看示例」，先逛一逛，再开始自己的收藏。</p>
+ <h2 class="section-title">从记一笔到查明细</h2>
+ <p class="lead">在首页点「看示例」，就能翻看这份收藏。示例与自己的账本各自独立。</p>
  <div class="grid"><a href="assets/02-edit.jpg" class="card preview-image" data-title="随手记一笔">
  <div class="cardtitle"><h3>随手记一笔</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M8 6h10v10"/></svg></div>
  <p>买了复数，填总谷价和件数就能看到均价。相册选图可跳过。</p><img src="assets/02-edit.jpg" loading="lazy" width="1080" style="height:auto;aspect-ratio:9/16" alt="查看随手记一笔截图"></a>
@@ -188,14 +199,55 @@ dialog img{max-height:82vh;max-width:min(96vw,450px);border-radius:18px;object-f
  <p>按年、月、IP 和购买渠道查花费，再点进明细看每一笔。</p><img src="assets/05-month.jpg" loading="lazy" width="1080" style="height:auto;aspect-ratio:9/16" alt="查看每月花了多少截图"></a></div>
  <p class="mininote">以上为 Android 版界面截图。九条示例选自开发者的收藏，谷价和下单日期来自当时的购买记录。</p>
 </section>
+<section id="walkthrough" class="wrap walk" aria-labelledby="how">
+ <div>
+  <div class="kicker">出谷管理 · 操作演示</div>
+  <h2 id="how">同款吃了 15 枚，<br>分两次出掉怎么记？</h2>
+  <div class="steps" role="group" aria-label="点击步骤切换右侧截图">
+    <button type="button" class="step" data-key="quantity" data-title="谷屿记一笔，15 枚徽章的均价为 20 元" data-desc="买了 15 枚徽章，一共 ¥300。填总价和件数，谷屿算出每枚 ¥20。" aria-pressed="true" aria-label="买入，买了 15 枚徽章，一共 ¥300">
+     <b>01</b><span><strong><span class="desktop">买了 15 枚徽章，一共 ¥300</span><span class="compact">买入</span></strong><small>填总价和件数，谷屿算出每枚 ¥20。</small></span>
+    </button>
+    <button type="button" class="step" data-key="listings" data-title="闲鱼和 QQ 群的两张挂单，共用 15 枚库存" data-desc="同一批徽章，挂两个平台。闲鱼每枚 ¥25，QQ群每枚 ¥23。还没成交，库存仍是 15 枚。" aria-pressed="false" aria-label="挂单，同一批徽章，挂两个平台">
+     <b>02</b><span><strong><span class="desktop">同一批徽章，挂两个平台</span><span class="compact">挂单</span></strong><small>闲鱼每枚 ¥25，QQ群每枚 ¥23。还没成交，库存仍是 15 枚。</small></span>
+    </button>
+    <button type="button" class="step" data-key="checkout" data-title="成交总价 100 元，自动预填手续费 0.60 元" data-desc="在闲鱼卖出 4 枚，成交 ¥100。扣掉 ¥8 寄件费和 ¥0.60 手续费，这笔实收 ¥91.40。" aria-pressed="false" aria-label="成交，在闲鱼卖出 4 枚，成交 ¥100">
+     <b>03</b><span><strong><span class="desktop">在闲鱼卖出 4 枚，成交 ¥100</span><span class="compact">成交</span></strong><small>扣掉 ¥8 寄件费和 ¥0.60 手续费，这笔实收 ¥91.40。</small></span>
+    </button>
+    <button type="button" class="step" data-key="partial" data-title="卖出 4 枚后库存剩余 11 枚" data-desc="两个平台都还剩 11 枚可卖。两张挂单共用剩余库存，卖出 4 枚就只扣 4 枚。" aria-pressed="false" aria-label="库存，两个平台都还剩 11 枚可卖">
+     <b>04</b><span><strong><span class="desktop">两个平台都还剩 11 枚可卖</span><span class="compact">库存</span></strong><small>两张挂单共用剩余库存，卖出 4 枚就只扣 4 枚。</small></span>
+    </button>
+    <button type="button" class="step" data-key="sold" data-title="两笔成交合计实收 346.40 元，库存为零" data-desc="最后 11 枚在 QQ 群售出。第二笔实收 ¥255，两笔合计 ¥346.40。本机挂单已结束。" aria-pressed="false" aria-label="实收，最后 11 枚在 QQ 群售出">
+     <b>05</b><span><strong><span class="desktop">最后 11 枚在 QQ 群售出</span><span class="compact">实收</span></strong><small>第二笔实收 ¥255，两笔合计 ¥346.40。本机挂单已结束。</small></span>
+    </button>
+  </div>
+  <p class="mobile-desc" aria-live="polite">买了 15 枚徽章，一共 ¥300。填总价和件数，谷屿算出每枚 ¥20。</p>
+  <p class="demo-note">以上为演示交易。谷屿只在本机记账，上架和下架都要在交易平台操作。</p>
+  <noscript><p><a href="https://github.com/JCVICTORSUN/GuYu/blob/v1.2.2/README.zh-CN.md">阅读完整图文步骤 ↗</a></p></noscript>
+ </div>
+ <a class="tour-photo preview-image" data-title="谷屿记一笔，15 枚徽章的均价为 20 元" href="assets/quantity.jpg">
+  <img src="assets/quantity.jpg" alt="谷屿记一笔，15 枚徽章的均价为 20 元" width="786" height="1712" loading="lazy">
+ </a>
+</section>
+<section class="wrap recent" id="library">
+ <a class="preview-image" data-title="在 IP 库长按，改名或多选" href="assets/ip.png"><img src="assets/ip.png" loading="lazy" alt="从长按一行到批量删除空 IP 的四步图解"></a>
+ <div class="text">
+  <div class="kicker">v1.2.2 · IP 库</div>
+  <h2>长按作品，直接整理 IP</h2>
+  <p>改个简称，或清掉建重复的空 IP。在 IP 库长按一行，单选可以重命名，多选可以一起删除。</p>
+  <p>收藏和回收站里还有谷子时，对应的 IP 会保留。确认前能看清哪些会被删除，删错了也可以立即撤销。</p>
+  <div class="more"><a href="https://github.com/JCVICTORSUN/GuYu/blob/v1.2.2/README.zh-CN.md">图文指南 ↗</a><a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2">版本说明 ↗</a><a href="https://github.com/JCVICTORSUN/GuYu/tree/v1.2.2">查看源码 ↗</a></div>
+ </div>
+</section>
+<nav class="wrap release-row" aria-label="各版本发布页"><strong>历代版本</strong><a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2" aria-label="查看谷屿 1.2.2 的版本说明和下载">v1.2.2</a><a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.1" aria-label="查看谷屿 1.2.1 的版本说明和下载">v1.2.1</a><a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.0" aria-label="查看谷屿 1.2.0 的版本说明和下载">v1.2.0</a><a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.1.1" aria-label="查看谷屿 1.1.1 的版本说明和下载">v1.1.1</a><a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.1" aria-label="查看谷屿 1.1 的版本说明和下载">v1.1</a><a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.0.0" aria-label="查看谷屿 1.0.0 的版本说明和下载">v1.0.0 归档</a></nav>
 <section class="info" id="help">
  <h2>开始使用前</h2>
- <details><summary>如何安装和开始记录？</summary><p>在安卓手机浏览器下载 APK，打开文件并按系统提示安装。首次使用请阅读<a href="privacy.html">隐私政策</a>和<a href="terms.html">用户协议</a>，取一个仅保存在本机的用户名。点底部「＋」新建 IP，填写谷子名称、谷价、下单日期和到货状态就能保存。首次打开没有个人记录，查看示例也不会写入自己的账本。</p></details>
- <details><summary>怎样从旧版升级和切换页面？</summary><p>已安装公开版 1.1、1.1.1 或 1.2.0 的用户可直接覆盖安装。旧成交金额保持不变。建议先导出一份本地备份，请勿卸载应用。进入首页，向左滑动依次打开 IP 库、统计和我的，向右滑动即可返回。也可以直接点底部图标。编辑谷子时不会切页。</p></details>
+ <details><summary>如何安装和开始记录？</summary><p>在安卓手机浏览器下载 APK，打开文件并按系统提示安装。首次使用请阅读<a href="privacy.html">隐私政策</a>和<a href="terms.html">用户协议</a>，取一个仅保存在本机的用户名。点底部「＋」，搜索或新建 IP，填写谷子名称、谷价、下单日期和到货状态就能保存。首次打开没有个人记录，查看示例也不会写入自己的账本。</p></details>
+ <details><summary>怎样从旧版升级和切换页面？</summary><p>已安装公开版 1.1、1.1.1、1.2.0 或 1.2.1 的用户可直接覆盖安装。旧成交金额保持不变。建议先导出一份本地备份，请勿卸载应用。进入首页，向左滑动依次打开 IP 库、统计和我的，向右滑动即可返回。也可以直接点底部图标。编辑谷子时不会切页。</p></details>
  <details><summary>同款买了好几件，怎么记？</summary><p>在「记一笔」中填写这批的总谷价，用加减按钮调整数量，也可以点数字直接输入。均价会实时显示，花费统计只算一次总价。</p></details>
  <details><summary>怎样记录挂单和出谷实收？</summary><p>打开谷子详情 → 出谷管理，可以为不同平台分别添加挂单，也可以直接记录售出。填入成交总价和件数。闲鱼成交按总价的 0.6% 预填手续费，可以按账单修改，点「恢复自动」可重新估算。另收邮费计入实收，再扣除实际寄件费和手续费。「我的 → 出谷管理」可统一查看待卖、已售和剩余库存。谷屿仅在本机记账，请自行在对应平台发布或下架。</p></details>
+ <details><summary>怎样重命名或批量删除 IP？</summary><p>在 IP 库长按一行，或点右上角「管理」。只选一个 IP 时可改名，多选后可一起删除空 IP。切换筛选时会保留之前的勾选，「全选」仅选当前结果。有关联谷子或回收站记录的 IP 会保留。请先核对确认列表，删错了可以马上点「撤销」。</p></details>
  <details><summary>换手机时，收藏会跟着转移吗？</summary><p>谷屿没有云端账号。请先在旧手机的「我的」里选择「备份到本地」，把 ZIP 复制到新手机，再点「从备份恢复」。恢复会替换现有收藏，请先备份。ZIP 含记录和图片且未加密，请妥善保管。导出的 CSV 仅供查看，不能用来恢复图片。</p></details>
- <details><summary>怎样核对安装包？</summary><p>请使用可信来源的原始 APK。遇到安全警告，请先停止安装并核对来源和文件。当前版本的包名是 com.jcvictor.guyu.collect，文件为 998647 字节。以下是这份文件的 SHA-256 校验值。</p><code>485F44DB079A263066F8CC7494171E37EAAB7A7AF3322EB1E3FD71E6481443D6</code></details>
+ <details><summary>怎样核对安装包？</summary><p>请使用可信来源的原始 APK。遇到安全警告，请先停止安装并核对来源和文件。当前版本的包名是 com.jcvictor.guyu.collect，文件为 1002809 字节。以下是这份文件的 SHA-256 校验值。</p><code>BD182F64E4131341CE452CB5589C7025A883FC6CE56C9DCEE86BEF990E2715CD</code></details>
 </section>
 <footer class="wrap foot">
  <span>谷屿 · 由 JCVICTOR 开发</span>
@@ -214,5 +266,6 @@ dialog img{max-height:82vh;max-width:min(96vw,450px);border-radius:18px;object-f
    box.addEventListener('click',e=>{if(e.target===box)box.close();});
  }
 </script>
+<script src="guide.js"></script>
 </body>
 </html>

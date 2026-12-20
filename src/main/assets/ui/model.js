@@ -67,17 +67,17 @@ const Model = (() => {
     const ip = new Map(db.series.map(p=>[p.id,p]));
     const things = new Map(db.items.map(x=>[x.id,x]));
     const byIP = new Map(db.series.map(p=>[p.id,[]]));
-    const keywords = new Map(), groups = new Map();
+    const keywords = new Map(), groups = new Map(), recycledIPs=new Set();
     for(const x of db.items) {
       const p=ip.get(x.ip);
-      if(!x.deleted) byIP.get(x.ip).push(x);
+      if(!x.deleted) byIP.get(x.ip).push(x);else recycledIPs.add(x.ip);
       if(x.group && !x.deleted) {
         if(!groups.has(x.group)) groups.set(x.group,[]);
         groups.get(x.group).push(x);
       }
       keywords.set(x.id,norm([p.name,p.alias,x.name,x.role,x.channel,x.detail,x.rawChannel,x.note,x.day,x.status,decimal(x.fen)].join('|')));
     }
-    return {ip,things,byIP,keywords,groups};
+    return {ip,things,byIP,keywords,groups,recycledIPs};
   }
   function compare(a,b) {
     return a===b ? 0 : a<b ? -1 : 1;
@@ -322,10 +322,16 @@ const Model = (() => {
     if(i===-1) db.series.push({id:p.id,name,alias});
     else db.series[i]={id:p.id,name,alias};
   }
-  function removeIP(db,id) {
-    if(db.items.some(x=>x.ip===id)) throw Error('这个 IP 还有谷子，请先移走记录或检查回收站');
-    db.series=db.series.filter(p=>p.id!==id);
+  function removeIPs(db,ids) {
+    const selected=new Set(ids);
+    if(!selected.size)throw Error('请先选择 IP');
+    // Validate the complete set before changing it. Trash still needs its IP to restore.
+    if(db.items.some(x=>selected.has(x.ip)))throw Error('这个 IP 还有谷子，请先移走记录或检查回收站');
+    const left=db.series.filter(p=>!selected.has(p.id));
+    if(left.length+selected.size!==db.series.length)throw Error('IP 已变化，请重新选择');
+    db.series=left;
   }
+  function removeIP(db,id) {removeIPs(db,[id]);}
   function validate(db) {
     const check=(v,msg='数据格式不正确')=>{if(!v) throw Error(msg);};
     const id=v=>typeof v==='string' && /^[a-z][a-z0-9_-]{0,63}$/.test(v);
@@ -371,6 +377,6 @@ const Model = (() => {
   }
   return {ARRIVED,STATUS,CHANNEL,SORTS,platformName,standardizePlatforms,nickname,defaultFilter,copy,norm,active,pending,today,two,daysIn,validDay,range,periodLabel,rangeLabel,
     MAX_PIECES,MAX_PRICE,SHIPPING,quantity,parseCount,unitCost,offers,sold,gross,net,xianyuFee,stock,verifyTrades,putTrade,removeTrade,saleRows,tradeSummary,tradeCsv,
-    parseFen,decimal,money,index,order,filter,sum,breakdown,ipList,newItem,put,putIP,removeIP,validate,csv};
+    parseFen,decimal,money,index,order,filter,sum,breakdown,ipList,newItem,put,putIP,removeIP,removeIPs,validate,csv};
 })();
 if(typeof module!=='undefined') module.exports=Model;

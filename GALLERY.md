@@ -1,13 +1,32 @@
-# 谷屿 v1.2.1 · 界面与产品图
+# 谷屿 v1.2.2 · 界面与产品图
 
-[这一版的介绍](README.md) · [发布说明与下载](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.1) · [English](README.en.md)
+[这一版的介绍](README.md) · [发布说明与下载](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2) · [English](README.en.md)
 
 实物示例只供浏览，退出后不会写入自己的收藏。操作演示中的交易使用测试数据。
 
-## 闲鱼手续费估算
+## IP 库管理
 
 <p align="center">
-  <a href="docs/assets/fee.png"><img src="docs/assets/fee.png" width="90%" alt="自动估算、手动改费与恢复自动"></a>
+  <a href="docs/assets/ip.png"><img src="docs/assets/ip.png" width="90%" alt="长按、改名、多选和删除前确认"></a>
+</p>
+
+## 买入、挂单与两次成交
+
+以下是 1.2.2 的界面演示，使用模拟交易。点击图片可以看原图。
+
+<p align="center">
+  <a href="docs/assets/quantity.jpg"><img src="docs/assets/quantity.jpg" width="31%" alt="录入 15 件"></a>
+  <a href="docs/assets/listings.jpg"><img src="docs/assets/listings.jpg" width="31%" alt="两张挂单"></a>
+  <a href="docs/assets/checkout.jpg"><img src="docs/assets/checkout.jpg" width="31%" alt="记录成交"></a>
+</p>
+
+<p align="center">
+  <a href="docs/assets/partial.jpg"><img src="docs/assets/partial.jpg" width="44%" alt="余下 11 件"></a>
+  <a href="docs/assets/sold.jpg"><img src="docs/assets/sold.jpg" width="44%" alt="全部售出"></a>
+</p>
+
+<p align="center">
+  <a href="docs/assets/fee.png"><img src="docs/assets/fee.png" width="90%" alt="手续费自动估算与手动修改"></a>
 </p>
 
 ## 初次使用
@@ -41,7 +60,7 @@
   <a href="docs/assets/samples.jpg"><img src="docs/assets/samples.jpg" width="90%" alt="3 个 IP 的 9 件实物示例"></a>
 </p>
 
-## v1.2.1 产品海报
+## v1.2.2 产品海报
 
 <p align="center">
   <a href="docs/assets/poster.png"><img src="docs/assets/poster.png" width="44%" alt="社区海报"></a>
