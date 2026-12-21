@@ -1,34 +1,41 @@
 <h1 align="center">GuYu · 谷屿</h1>
 
-<p align="center"><a href="https://jcvictorsun.github.io/GuYu/"><img width="100%" src="docs/assets/cover-en.jpg" alt="GuYu for Android, collection and spending screens"></a></p>
+<p align="center"><a href="https://jcvictorsun.github.io/GuYu/"><img width="398" src="docs/assets/release-posters/谷屿-1.3.0-更新日志.png" alt="GuYu 1.3.0 release poster"></a></p>
 
 <p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/Guyu-1.3.0-Android.apk"><strong>Download APK</strong></a> &nbsp; · &nbsp; <a href="README.en.md#quick-start"><strong>Quick guide</strong></a> &nbsp; · &nbsp; <a href="README.md"><strong>简体中文</strong></a> &nbsp; · &nbsp; <a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.3.0"><strong>Release notes</strong></a> &nbsp; · &nbsp; <a href="https://jcvictorsun.github.io/GuYu/"><strong>Product page</strong></a></p>
 
 <p align="center">
   <img src="docs/assets/android.svg" height="24" alt="Android 9+">
-  <img src="docs/assets/version.svg" height="24" alt="APK 979 KB">
+  <img src="docs/assets/version.svg" height="24" alt="APK 1004 KB">
   <img src="docs/assets/en-local.svg" height="24" alt="Offline · No login">
 </p>
 
-**GuYu is an offline Android organizer for anime merchandise.** Save photos of badges, acrylic stands and other collectibles, track orders that are still on the way, and see how much you have spent on each series.
+**GuYu is a local-first organizer for anime merchandise.** Save photos of badges, acrylic stands and other collectibles, track orders that are still on the way, and see how much you have spent on each series.
 
-The app interface is in Simplified Chinese. This guide pairs the controls with their English meanings. GuYu runs on Android 9 or later and does not require an account or internet access.
+The app interface is in Simplified Chinese. This guide pairs the controls with their English meanings. GuYu runs on Android 9+ and as an [installable web app](https://guyu.jcvictor.com/). On iPhone, open the site in Safari and choose Share → Add to Home Screen. Open it from that icon while online once. Your collection works offline, with no account required.
 
 > [!TIP]
 > Tap **看示例** on the home screen to explore a separate, read-only collection of nine real items from three series. Tap **退出示例** to return to your own collection.
 
-## v1.3.0 · Easier swipes, fewer accidental page changes
+## v1.3.0 · Characters, preorders and updates
 
-A horizontal swipe now takes slightly less travel. When you scroll diagonally or turn a sideways drag into a vertical motion, GuYu is less likely to switch tabs. Animation timing is unchanged.
+- Filter a series by character. Select multiple items to fill gaps, append names, replace names or move items to another series.
+- Record deposits and balances separately. Each payment counts toward its own month. Track shipping after paying the balance.
+- Open 我的 → 软件更新 to check for updates. Automatic checks run at most once every 48 hours and can be turned off.
 
-<p align="center"><a href="docs/assets/swipe.jpg"><img src="docs/assets/swipe.jpg" width="94%" alt="Shorter horizontal swipes and better diagonal scroll detection"></a></p>
+<p align="center">
+  <a href="docs/assets/v1.3.0/role-filter.png"><img src="docs/assets/v1.3.0/role-filter.png" width="23%" alt="Filter by character"></a>
+  <a href="docs/assets/v1.3.0/batch-edit.png"><img src="docs/assets/v1.3.0/batch-edit.png" width="23%" alt="Batch editing"></a>
+  <a href="docs/assets/v1.3.0/preorder.png"><img src="docs/assets/v1.3.0/preorder.png" width="23%" alt="Split payments"></a>
+  <a href="docs/assets/v1.3.0/update.png"><img src="docs/assets/v1.3.0/update.png" width="23%" alt="Software updates"></a>
+</p>
 
 ## Quick start
 
 1. **Set your local name.** Review the privacy notice and terms, then enter a name and follow the three-step tour. The collection and IP library start empty.
 2. **Tap ＋ to record a purchase.** Search or create the series under 番剧 / IP. “IP” means a show, franchise or other collection category. Add the item name, purchase price in CNY, order date and arrival status. Photos, the character, purchase channel and notes are optional.
-3. **Check outstanding orders.** Tap 待到货 to see everything that has yet to arrive. Mark items 已到货 individually or in a batch.
-4. **Review spending.** In 统计, pick a year, month or series, then tap 看明细 for the underlying entries. Spending uses the order date and excludes shipping and fees.
+3. **Check outstanding orders.** Tap 待到货 to see fully paid orders that are still on the way. Mark items 已到货 individually or in a batch.
+4. **Review spending.** In 统计, pick a year, month or series, then tap 看明细 for the underlying entries. Spending uses each payment date and excludes shipping and fees.
 
 Swipe between 首页 (Home), IP 库 (Library), 统计 (Statistics) and 我的 (Profile), or use the bottom navigation.
 

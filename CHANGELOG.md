@@ -11,8 +11,6 @@
 - 「我的 → 软件更新」可手动检查，Android 版从官网下载安装包，PWA 版使用同源缓存更新。
 - 更新日志海报、界面截图和双端使用说明已随本版整理。
 
-按 Android 安装包中的版本号排列。每一版的源码、截图和安装包都固定在对应标签。
-
 ## v1.2.3 · 横向切页更轻松，减少斜滑误触
 
 [发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.3) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.3/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.3) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/Guyu-1.2.3-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/SHA256SUMS.txt)

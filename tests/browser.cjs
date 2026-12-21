@@ -20,7 +20,7 @@ async function open(width=412,height=875){
    const u=new URL(route.request().url());
    if(u.origin!==url){errors.push('external request');return route.abort();}
    let f=u.pathname.slice(1);
-   if(/^[pt]\/[0-9a-f]{64}\.webp$/.test(f))f='ui/sample-3.webp';
+   if(/^[pt]\/[0-9a-f]{64}\.webp$/.test(f))f='ui/sample-'+(f[2]==='1'?'6':f[2]==='2'?'7':'3')+'.webp';
    if(!/^ui\/[a-z0-9_-]+\.(html|js|txt|css|svg|webp)$/.test(f))return route.abort();
    return route.fulfill({path:path.join(src,f),headers:{'Cache-Control':'no-store'}});
  });
@@ -31,6 +31,8 @@ async function open(width=412,height=875){
    if(op==='consent'){state.accepted=a.allow;return {accepted:state.accepted};}
    if(!state.accepted)throw Error('ledger access before consent');
    switch(op){
+    case 'updateState':case 'updateCheck':return {phase:'current',auto:true,checked:Date.now(),defer:0};
+    case 'updatePrefs':return a;
     case 'load':return structuredClone(state);
     case 'ready':break;
     case 'nickname':state.nickname=a.value;break;

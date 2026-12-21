@@ -75,7 +75,10 @@ def main():
             directory.mkdir()
         resources, base, aligned, archive = (tmp / i for i in
                                              ("res.zip", "base.apk", "aligned.apk", "classes.jar"))
-        run(aapt, "compile", "--dir", SRC / "res", "-o", resources)
+        # Keep input paths ASCII for Windows aapt2 even in a Unicode checkout.
+        shutil.copytree(SRC / "res", tmp / "res")
+        manifest = shutil.copyfile(manifest, tmp / "AndroidManifest.xml")
+        run(aapt, "compile", "--dir", tmp / "res", "-o", resources)
         run(aapt, "link", "-o", base, "-I", platform, "--manifest", manifest,
             "--java", generated, "--auto-add-overlay", "-R", resources)
         sources = sorted((SRC / "java").rglob("*.java")) + sorted(generated.rglob("*.java"))

@@ -1,6 +1,6 @@
 # 构建谷屿 v1.3.0 / Build from source
 
-[中文介绍](README.md) · [English](README.en.md) · [下载此版本的 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/Guyu-1.2.3-Android.apk)
+[中文介绍](README.md) · [English](README.en.md) · [下载此版本的 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/Guyu-1.3.0-Android.apk)
 
 | 项目 | 值 |
 | --- | --- |
@@ -29,6 +29,8 @@ python build.py
 本版的业务测试可用 Node.js 运行。界面测试另外需要 Playwright 和 Chromium，可以用 `CHROME` 指定本机 Chrome 的完整路径。测试所用的 Android 接口由内存里的测试账本模拟，运行时不会打开手机中的收藏。可选的 `GUYU_SHOTS` 指向已有的截图目录。
 
 ```sh
+node tests/payments.cjs
+node tests/collection.cjs
 node tests/directions.cjs
 node tests/fee.cjs
 node tests/flows.cjs
@@ -46,7 +48,7 @@ node tests/trade-model.cjs
 [SHA256SUMS.txt](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/SHA256SUMS.txt) 的首列是对应文件的 SHA-256。在包含 APK 的目录打开 PowerShell，运行下面的命令核对结果。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\Guyu-1.2.3-Android.apk'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Guyu-1.3.0-Android.apk'
 ```
 
 ```text
@@ -56,7 +58,7 @@ F1AC7B0FC1371574CB81041FECF2845AE62AE0D19793204FF392CB2E457C0186
 还可以用 Android SDK 工具验证 APK 签名。
 
 ```sh
-apksigner verify --verbose --print-certs Guyu-1.2.3-Android.apk
+apksigner verify --verbose --print-certs Guyu-1.3.0-Android.apk
 ```
 
 发布证书的 SHA-256 为 `cc72840a4994b19aab9b43d7141a6a8e0aaf0abb6a0a718b04667f95bed99030`。
