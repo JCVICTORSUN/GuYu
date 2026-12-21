@@ -55,7 +55,7 @@ function sampleNav(){
   const nav=(key,icon,name)=>btn('tab',ic(icon,22)+`<span>${name}</span>`,'nav-item '+(S.tab===key?'chosen':''),key,name,S.tab===key?'aria-current="page"':'');
   return `<nav class="glass-nav sample-nav">${nav('home','Home','首页')}${nav('library','LibraryBig','IP 库')}${nav('stats','ChartColumn','统计')}</nav>`;
 }
-const sampleActions=new Set(('back jump-top close tab layout eye metric thing ip lib-mode ip-sort apply-ip-sort ip-stats search end-search clear-query sort apply-sort state filter filter-period filter-channel filter-status toggle-filter set-period date-from date-to filter-reset filter-ok unset reset more see go-image hide-photo photo-step zoom filter-ip stats-ip choose-ip date-choose date-written date-step period year-step year-pick period-choose stat-list rank more-ranks rank-detail stats-reset exit-sample').split(' '));
+const sampleActions=new Set(('back jump-top close tab layout eye metric thing ip lib-mode ip-sort apply-ip-sort ip-stats search end-search clear-query sort apply-sort state filter filter-period filter-channel filter-status toggle-filter set-period date-from date-to filter-reset filter-ok unset reset more see go-image hide-photo photo-step zoom filter-ip stats-ip choose-ip date-choose date-written date-step period year-step year-pick period-choose stat-list rank more-ranks rank-detail stats-reset exit-sample col-roles col-role-more col-role-choose col-role-missing col-role-direct col-role-none col-filter-pay col-basis col-deposit col-owing').split(' '));
 function sampleCanRun(act,k){
   return sampleActions.has(act)&&(act!=='tab'||['home','library','stats'].includes(k));
 }

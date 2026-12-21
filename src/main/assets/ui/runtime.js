@@ -14,7 +14,7 @@ const pad=n=>M.two(n);
 const idFor=prefix=>prefix+Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint32Array(2)),v=>v.toString(36)).join('');
 const unique=arr=>Array.from(new Set(arr.filter(Boolean)));
 const shortDate=(day,full=false)=>day?(full?day.replaceAll('-','.'):day.slice(2).replaceAll('-','.')):'日期待补';
-const shortStatus=x=>x.status||'待确认';
+const shortStatus=x=>M.owing(x)?'待补尾款':x.status||'待确认';
 const statusText=(s)=>s==='?'?'待确认':s;
 const channelText=(s)=>s==='?'?'未填渠道':s;
 const fileImg=(v,full=false)=>S.demo ? samplePath(v) : `/${full?'p':'t'}/${v}.webp`;
@@ -34,11 +34,12 @@ const ipName=id=>series(id)?.name||'未选择 IP';
 const cash=(v,force=false)=>S.hidden&&!force?'••••':v===null?'待补价':'¥'+M.money(v);
 const amount=(v,force=false)=>`<span class="currency">¥</span>${S.hidden&&!force?'••••':M.money(v)}`;
 const topPrice=x=>`${x.group?'<small class="group-tag">合购</small>':''}<strong class="price ${x.fen===null?'unknown':''}">${x.fen===null?'待补价':amount(x.fen)}</strong>`;
-const statusTag=(x,cls='')=>`<span class="status ${M.pending(x)?'pending':'arrived'} ${cls}"><i></i>${h(shortStatus(x))}</span>`;
+const statusTag=(x,cls='')=>`<span class="status ${M.owing(x)?'awaiting':M.pending(x)?'pending':'arrived'} ${cls}"><i></i>${h(shortStatus(x))}</span>`;
 function activeYears(){
   const years=new Set([M.today().slice(0,4)]);
   for(const x of S.active){
     if(x.day)years.add(x.day.slice(0,4));
+    if(x.pre){years.add(x.pre.day.slice(0,4));if(x.pre.paid)years.add(x.pre.paid.slice(0,4));}
     for(const line of M.sold(x))years.add(line.day.slice(0,4));
   }
   return Array.from(years).sort().reverse();
@@ -185,15 +186,12 @@ function footNav(){
   if(S.demo)return sampleNav();
   if(['selling','quote'].includes(page().type))return Resale.footer(page());
   if(IPManager.active())return IPManager.bar();
-  if(S.select){
-    const n=S.list.filter(M.pending).length;
-    return `<div class="action-bar">${btn('select-all',S.select.size===n?'取消全选':`全选 ${n} 条`,'outline')}${btn('arrive-selected',ic('PackageCheck',20)+'标为已到货'+(S.select.size?' · '+S.select.size:''),'primary grow','','',S.select.size?'':'disabled')}</div>`;
-  }
+  if(S.select)return Collection.batchBar();
   if(page().type==='edit') return `<div class="action-bar">${!S.edit.existing?btn('save-next','保存并继续','outline'):''}${btn('save',ic('Check',21,2.4)+(S.edit.existing?'保存修改':'保存谷子'),'primary grow')}</div>`;
   if(page().type==='item') {
     const x=thing(page().id);
     if(x.deleted) return `<div class="action-bar">${btn('purge',ic('Trash2',18)+'彻底删除','outline red',x.id)}${btn('recover',ic('RotateCcw',18)+'恢复记录','primary grow',x.id)}</div>`;
-    return `<div class="action-bar">${btn('edit',ic('PencilLine',18)+'编辑','outline',x.id)}${M.pending(x)?btn('arrive',ic('PackageCheck',20)+'确认到货','primary grow',x.id):btn('repeat',ic('Plus',20)+'再记一条','primary grow',x.id)}</div>`;
+    return `<div class="action-bar">${btn('edit',ic('PencilLine',18)+'编辑','outline',x.id)}${M.owing(x)?btn('col-settle',ic('Wallet',19)+'补尾款','primary grow',x.id):M.pending(x)?btn('arrive',ic('PackageCheck',20)+'确认到货','primary grow',x.id):btn('repeat',ic('Plus',20)+'再记一条','primary grow',x.id)}</div>`;
   }
   if(page().type==='results') return `<div class="action-bar">${btn('add',ic('Plus',22,2.4)+(page().f.ip?'给这个 IP 记一笔':'记一笔'),'primary grow',page().f.ip)}</div>`;
   if(S.stack.length)return '';

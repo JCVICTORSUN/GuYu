@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://jcvictorsun.github.io/GuYu/"><img width="100%" src="docs/assets/cover-en.jpg" alt="GuYu for Android, collection and spending screens"></a></p>
 
-<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/Guyu-1.2.3-Android.apk"><strong>Download APK</strong></a> &nbsp; · &nbsp; <a href="README.en.md#quick-start"><strong>Quick guide</strong></a> &nbsp; · &nbsp; <a href="README.md"><strong>简体中文</strong></a> &nbsp; · &nbsp; <a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.3"><strong>Release notes</strong></a> &nbsp; · &nbsp; <a href="https://jcvictorsun.github.io/GuYu/"><strong>Product page</strong></a></p>
+<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/Guyu-1.3.0-Android.apk"><strong>Download APK</strong></a> &nbsp; · &nbsp; <a href="README.en.md#quick-start"><strong>Quick guide</strong></a> &nbsp; · &nbsp; <a href="README.md"><strong>简体中文</strong></a> &nbsp; · &nbsp; <a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.3.0"><strong>Release notes</strong></a> &nbsp; · &nbsp; <a href="https://jcvictorsun.github.io/GuYu/"><strong>Product page</strong></a></p>
 
 <p align="center">
   <img src="docs/assets/android.svg" height="24" alt="Android 9+">
@@ -17,7 +17,7 @@ The app interface is in Simplified Chinese. This guide pairs the controls with t
 > [!TIP]
 > Tap **看示例** on the home screen to explore a separate, read-only collection of nine real items from three series. Tap **退出示例** to return to your own collection.
 
-## v1.2.3 · Easier swipes, fewer accidental page changes
+## v1.3.0 · Easier swipes, fewer accidental page changes
 
 A horizontal swipe now takes slightly less travel. When you scroll diagonally or turn a sideways drag into a vertical motion, GuYu is less likely to switch tabs. Animation timing is unchanged.
 
@@ -70,6 +70,6 @@ Under 我的, choose 备份到本地 to export a ZIP that includes your images. 
 
 When upgrading from an earlier public release, make a backup and install the official APK over the existing app. Keep the existing installation in place.
 
-[Download Guyu-1.2.3-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/Guyu-1.2.3-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/SHA256SUMS.txt) · [Build guide](BUILD.md) · [Gallery](GALLERY.md) · [Notices](NOTICE.md)
+[Download Guyu-1.3.0-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/Guyu-1.3.0-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/SHA256SUMS.txt) · [Build guide](BUILD.md) · [Gallery](GALLERY.md) · [Notices](NOTICE.md)
 
 Developed by **JCVICTOR**. [Report an issue](https://github.com/JCVICTORSUN/GuYu/issues) or [contact the developer](mailto:jcvictorsun@protonmail.com). Please remove personal data before sharing screenshots.

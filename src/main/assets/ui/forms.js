@@ -16,15 +16,17 @@ function editPhotos(){
 function editView(){
   const e=S.edit,x=e.item;
   const hasQQ=x.channel==='QQ群';
-  const priceField=field('price','谷价','0.00',e.price,`required aria-required="true" inputmode="decimal" maxlength="11" enterkeyhint="done" style="width:${decimalWidth(e.price)}ch"`);
+  const plan=Collection.start(e),pre=plan.mode==='presale';
+  const priceField=field('price',pre?'定金金额':'谷价','0.00',e.price,`required aria-required="true" inputmode="decimal" maxlength="11" enterkeyhint="done" style="width:${decimalWidth(e.price)}ch"`);
   return `${header(e.existing?'编辑谷子':'记一笔',e.existing?iconBtn('delete','Trash2','删除这条记录','plain danger-icon',x.id):'')}
     <section class="glass photo-form" id="editPhotos">${editPhotos()}</section>
     <section class="glass form-box">
      ${arrowRow('LibraryBig','番剧 / IP',x.ip?h(ipName(x.ip)):'','choose-series','搜索或新建 IP','required')}
      <label class="form-row required">${ic('Tag',19)}<span class="field-name">谷子名称</span>${field('name','谷子名称','如 夏日限定吧唧',x.name,'maxlength="500" required aria-required="true" enterkeyhint="next"')}</label>
-     <label class="form-row price-field required">${ic('Wallet',19)}<span class="field-name">${x.group?'合购谷价':'总谷价'}</span>
+     ${Collection.paymentHead(e)}
+     <label class="form-row price-field required">${ic('Wallet',19)}<span class="field-name">${pre?'定金金额':x.group?'合购谷价':'总谷价'}</span>
        <div class="flex middle min grow">¥ ${priceField}</div></label>
-     <div class="field-help">填整笔谷价，不含邮费和手续费。赠品填 0。</div>
+     ${Collection.planBody(e)}
      ${Resale.quantityLine(e)}
      ${x.group?`<div class="bundle-info">${ic('Link2',16)}<span>同单合购，谷价、IP、下单日期和渠道会一起更新。</span>${btn('split','拆分','small-link')}</div>`:''}
     </section>
@@ -35,10 +37,10 @@ function editView(){
        </label>
      </div>`:''}
      ${arrowRow('CalendarDays','下单日期',x.day?M.periodLabel(x.day):'','date','选择下单日期','required')}
-     ${arrowRow('Package','到货状态',x.status?statusTag(x):'','choose-status','请选择','required')}
+     ${pre&&!plan.settled?'':arrowRow('Package','到货状态',x.status?statusTag({...x,pre:undefined}):'','choose-status','请选择','required')}
     </section>
     <section class="glass form-box">
-      <label class="form-row">${ic('UserRound',19)}<span class="field-name">角色名称</span>${field('role','角色名称','选填',x.role,'maxlength="500"')}</label>
+      ${Collection.roleField(e)}
       <label class="note-field"><span>${ic('NotebookPen',19)}备注</span><textarea data-field="note" aria-label="备注" maxlength="10000" rows="3" placeholder="选填，记录特典或其他细节">${h(x.note)}</textarea></label>
     </section>
     ${x.row?`<p class="source-line">原表第 ${x.row} 行 · 编辑只影响本机数据</p>`:''}`;
@@ -70,7 +72,7 @@ function periodSheet(s) {
     <div class="scroll-x quick-years">${btn('period-choose','全部时间','chip','')}${years.map(k=>btn('year-pick',k+' 年','chip '+(k===y?'on':''),k)).join('')}${rows.some(x=>!x.day)?btn('period-choose','日期待补','chip','?'):''}</div>
     <div class="month-grid">${Array.from({length:12},(_,i)=>{
       const key=y+'-'+pad(i+1);
-      const t=M.sum(rows.filter(x=>x.day.startsWith(key)));
+      const t=M.sum((page().type==='stats'||S.sheets.some(x=>x.type==='filter'&&x.f.basis==='paid'))?M.cashRows(rows,key):rows.filter(x=>x.day.startsWith(key)));
       return btn('period-choose',`<b>${i+1} 月</b><small>${t.count?cash(t.fen):'—'}</small>`,'month-tile '+(s.key===key?'on':''),key);
     }).join('')}</div>
     ${btn('period-choose','查看 '+y+' 全年','primary wide',y)}`;
@@ -87,20 +89,22 @@ function dateSheet(s) {
       return btn('date-choose',i+1,'date-num '+(d===M.today()?'today ':'')+(d===s.day?'on':''),d,M.periodLabel(d));
     }).join('')}</div>
     <div class="custom-line date-input">${field('exactDate','输入'+(s.title||'日期'),'如 20261219',s.day,'maxlength="10" inputmode="numeric" enterkeyhint="done"')}${btn('date-written','确定','button-soft')}</div>
-    <div class="dialog-actions">${['day','trade'].includes(s.target)?btn('close','取消','outline'):btn('date-choose','不限日期','outline','')}${btn('date-choose','今天','primary',M.today())}</div>`;
+    <div class="dialog-actions">${['day','trade','paid','batchPaid'].includes(s.target)?btn('close','取消','outline'):btn('date-choose',Collection.dateTitle[s.target]?'清除日期':'不限日期','outline','')}${btn('date-choose','今天','primary',M.today())}</div>`;
 }
 function filterSheet(s) {
   const f=s.f;
   const range=(key,text)=>btn('set-period',h(text),'chip '+((!key&&!f.from&&!f.to&&!f.missingDay)||(key==='?'&&f.missingDay)||(key&&key!=='?'&&f.from===M.range(key).from&&f.to===M.range(key).to)?'on':''),key);
-  const filters=(type,list,current)=>`<div class="chips">${[['','全部'],...list.map(v=>[v,v]),...(type==='filter-status'?(S.active.some(x=>!x.status)?[['?','待确认']]:[]):[['?','未填渠道']])].map(([v,label])=>
+  const filters=(type,list,current)=>`<div class="chips">${[['','全部'],...list.map(v=>[v,v]),...(type==='filter-status'?(S.active.some(x=>!x.status&&!M.owing(x))?[['?','待确认']]:[]):[['?','未填渠道']])].map(([v,label])=>
     btn(type,h(label),'chip '+(current===v?'on':''),v)).join('')}</div>`;
   const toggle=(key,label)=>btn('toggle-filter',(f[key]?ic('Check',14,2.5):'')+label,'chip '+(f[key]?'on':''),key);
   const n=M.filter(S.active,f,S.idx).length;
   return `${!page().ip?arrowRow('LibraryBig','番剧 / IP',f.ip?h(ipName(f.ip)):'全部 IP','filter-ip'):''}
-    <div class="sheet-headline">${sectionTitle('下单时间')}${btn('filter-period',ic('CalendarDays',16)+'按月选择','small-link')}</div>
+    ${Collection.filters(f)}
+    <div class="sheet-headline">${sectionTitle(f.basis==='paid'?'付款时间':'下单时间')}${btn('filter-period',ic('CalendarDays',16)+'按月选择','small-link')}</div>
+    ${S.active.some(x=>x.pre)?Collection.choice('col-basis',[['order','按下单日'],['paid','按付款日']],f.basis):''}
     <div class="chips">${range('','全部')}${range(M.today().slice(0,7),'本月')}${activeYears().slice(0,4).map(y=>range(y,y+' 年')).join('')}${S.active.some(x=>!x.day)?range('?','日期待补'):''}</div>
     <div class="range-inputs">${btn('date-from',h(f.from||'开始日期'),'date-select')}<span>至</span>${btn('date-to',h(f.to||'结束日期'),'date-select')}</div>
-    ${sectionTitle('到货状态')}${filters('filter-status',statuses(),f.status)}
+    ${f.payment==='owing'?'':sectionTitle('到货状态')+filters('filter-status',statuses(),f.status)}
     ${sectionTitle('购买渠道')}${filters('filter-channel',channels(),f.channel)}
     ${sectionTitle('更多条件')}<div class="chips">${toggle('star','已星标')}${S.active.some(x=>x.fen===null)?toggle('missingPrice','价格待补'):''}${toggle('hasNote','含备注或附图')}</div>
     <div class="filter-submit">${btn('filter-reset','重置','outline')}${btn('filter-ok',`查看 ${n} 条谷子`,'primary grow')}</div>`;

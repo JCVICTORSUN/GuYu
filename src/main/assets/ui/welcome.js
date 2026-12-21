@@ -84,6 +84,7 @@ function startCollection(){
   newSession(shortcut);
   if(S.missing)toast(S.missing+' 张图片缺失，请从备份恢复');
   if(S.draft)show('draft');
+  Updates.schedule();
 }
 async function finishGuide(){
   if(page()?.type!=='guide')return;
@@ -112,7 +113,7 @@ async function withdrawConsent(){
   confirmBox('撤回隐私同意？','谷屿会返回欢迎页，暂停打开收藏。现有资料仍保留在本机，重新同意后可查看。','撤回同意',async()=>{
     await task('正在更新',async()=>{
       await native('consent',{allow:false});
-      clearToast();S=blankSession();showWelcome();
+      Updates.reset();clearToast();S=blankSession();showWelcome();
     });
   },true);
 }

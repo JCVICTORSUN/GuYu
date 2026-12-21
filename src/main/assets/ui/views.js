@@ -37,9 +37,11 @@ function ipSummary(id) {
 function filterLabels(f,host=page()) {
   const labels=[];
   if(f.ip&&!host.ip) labels.push(['ip',ipName(f.ip)]);
+  if(f.role||f.roleMissing)labels.push([f.roleMissing?'roleMissing':'role',Collection.roleLabel(f)]);
+  if(f.payment)labels.push(['payment',M.paymentNames[f.payment]]);
   if(f.channel)labels.push(['channel',channelText(f.channel)]);
   if(f.status)labels.push(['status',statusText(f.status)]);
-  if(f.missingDay||f.from||f.to)labels.push(['date',M.rangeLabel(f)]);
+  if(f.missingDay||f.from||f.to)labels.push(['date',(f.basis==='paid'?'付款 · ':'')+M.rangeLabel(f)]);
   if(f.missingPrice)labels.push(['missingPrice','价格待补']);
   if(f.star)labels.push(['star','已星标']);
   if(f.hasNote)labels.push(['hasNote','含备注或附图']);
@@ -51,7 +53,7 @@ function listTools(meta,p=page(),list=S.list){
   const seg=(id,name)=>btn('state',name,'segment '+(f.state===id?'on':''),id,name,`aria-pressed="${f.state===id}"`);
   const activeFilter=f.q||f.state||labels.length;
   const sortName={asc:'最早下单',desc:'最新下单',recent:'最近添加',high:'价格降序',low:'价格升序'}[f.sort];
-  return `<div class="switch-row">
+  return `${Collection.shortcuts(p)}<div class="switch-row">
     <div class="segments">${seg('','全部')}${seg('pending','待到货')}${seg('arrived','已到货')}</div>
     ${btn('filter',ic('SlidersHorizontal',17)+'筛选'+(labels.length?`<i>${labels.length}</i>`:''),'filter-btn '+(labels.length?'on':''))}
   </div>
@@ -59,7 +61,7 @@ function listTools(meta,p=page(),list=S.list){
   <div class="list-caption">
     <div class="caption-main">${activeFilter||p.type==='results'?`<span>${meta.count} 条</span><em>·</em><strong>${cash(meta.fen)}</strong>`:`<h2>我的谷子</h2><span class="record-count">${meta.count}${pieces>meta.count?' 条 · '+pieces+' 件':''}</span>`}</div>
     <div class="list-buttons">${btn('sort',sortName+ic('ArrowDownUp',14),'sort-btn')}
-      ${S.demo?'':btn('select',S.select?'取消':ic('ListChecks',19),'select-btn '+(S.select?'on':''),'',S.select?'取消多选':'批量确认到货')}</div>
+      ${S.demo?'':btn('select',S.select?'取消':'管理','select-btn '+(S.select?'on':''),'',S.select?'取消多选':'批量管理谷子')}</div>
   </div>`;
 }
 function collectionView(p,list,limit){
@@ -73,7 +75,7 @@ function collectionView(p,list,limit){
     <section id="results">${cards(p,list,limit)}</section>`;
 }
 function card(x,i){
-  const p=series(x.ip), pending=M.pending(x), checked=S.select?.has(x.id);
+  const p=series(x.ip), pending=M.pending(x)||M.owing(x), checked=S.select?.has(x.id);
   const pic=x.pics[0], more=x.pics.length-1;
   const title=x.name||p.name;
   const qty=M.quantity(x);
@@ -89,9 +91,10 @@ function card(x,i){
     <div class="goods-content">
      <div class="goods-name"><b class="ell">${h(title)}</b>${qty>1?`<span class="qty-mark">×${qty}</span>`:''}${status}</div>
      <div class="goods-role ell">${caption||'&nbsp;'}</div>${Resale.badge(x)}
-     <div class="goods-foot"><div>${topPrice(x)}</div><time>${shortDate(x.day)}</time></div>
-    </div>`,`goods ${!pending?'completed':''} ${checked?'chosen':''} ${S.select&&!pending?'unselectable':''}`,
-    x.id,`${title}，${role}，${cash(x.fen)}，${shortStatus(x)}`, S.select&&!pending?'disabled':'');
+     ${x.part?'<div class="row-part">本期 · '+h(x.part)+'</div>':''}
+     <div class="goods-foot"><div>${topPrice(x)}</div><time>${shortDate(x.partDay||x.day)}</time></div>
+    </div>`,`goods ${!pending?'completed':''} ${checked?'chosen':''} ${M.owing(x)?'pre-order':''}`,
+    x.id,`${title}，${role}，${cash(x.fen)}，${shortStatus(x)}`, S.select?'aria-pressed="'+!!checked+'"':'');
 }
 function cards(p=page(),list=S.list,limit=S.limit){
   if(!list.length) {
@@ -148,16 +151,16 @@ function summaryChart(p,all) {
   const key=p.period.slice(0,4);
   let buckets;
   if(byYear){
-    buckets=years.slice().reverse().map(year=>({key:year,name:year,...M.sum(all.filter(x=>x.day.startsWith(year)))}));
+    buckets=years.slice().reverse().map(year=>({key:year,name:year,...M.sum(M.cashRows(all,year))}));
   } else {
     buckets=Array.from({length:12},(_,i)=>{
       const k=key+'-'+pad(i+1);
-      return {key:k,name:(i+1)+'月',...M.sum(all.filter(x=>x.day.startsWith(k)))};
+      return {key:k,name:(i+1)+'月',...M.sum(M.cashRows(all,k))};
     });
   }
   const max=Math.max(1,...buckets.map(b=>b.fen));
   const peak=buckets.find(b=>b.fen===max);
-  if(byYear) return `<section class="glass chart-card"><div class="section-head"><h2>年度花费</h2><span>按下单日期</span></div>
+  if(byYear) return `<section class="glass chart-card"><div class="section-head"><h2>年度花费</h2><span>按实付日期</span></div>
     <div class="year-bars">${buckets.slice().reverse().map(b=>btn('period',
       `<div><b>${b.name} 年</b><span>${cash(b.fen)}${ic('ChevronRight',14)}</span></div><div class="track"><div style="width:${b.fen/max*100}%"></div></div>`,'year-row',b.key)).join('')}</div>
   </section>`;
@@ -179,13 +182,13 @@ function ranks(p,rows,t) {
       return btn('rank-detail',`<span class="rank-no">${pad(i+1)}</span>
         ${avatar({name},ip?pic:'',38)}<div class="rank-body min"><div><b class="ell">${h(name)}</b><strong>${cash(r.fen)}</strong></div>
         <div class="rank-proportion"><div class="track"><div style="width:${percent}%"></div></div><small>${r.count} 条 · ${percent.toFixed(1)}%</small></div></div>`,'rank-row',r.key);
-    }).join('')||empty('ChartColumn','这段时间没有下单记录')}
+    }).join('')||empty('ChartColumn','这段时间没有付款记录')}
     ${list.length>6?btn('more-ranks',(p.allRanks?'收起':'查看全部 '+list.length+' 项')+ic(p.allRanks?'ChevronUp':'ChevronDown',16),'expand'):''}
   </section>`;
 }
 function statsView(p){
   const source=p.ip?S.idx.byIP.get(p.ip)||[]:S.active;
-  const rows=M.filter(source,M.range(p.period),S.idx);
+  const rows=M.cashRows(source,p.period);
   const t=M.sum(rows);
   const yearOptions=activeYears().slice(0,3);
   const year=p.period.slice(0,4);
@@ -207,7 +210,7 @@ function statsView(p){
        ${btn('stat-list',`<b>${t.waiting}</b><span>待到货${ic('ChevronRight',12)}</span>`,'metric waiting','pending')}
      </div>
    </section>
-   <div class="stats-hints">${ic('Info',14)}<span>仅计谷价，合购计一次${t.missing?'，':''}${t.missing?btn('stat-list',t.missing+' 条价格待补','tiny-link','missing'):''}</span>
+   <div class="stats-hints">${ic('Info',14)}<span>按实付日期统计，合购计一次${t.missing?'，':''}${t.missing?btn('stat-list',t.missing+' 条价格待补','tiny-link','missing'):''}</span>
    ${!p.period&&t.undated?btn('stat-list',t.undated+' 条日期待补'+ic('ChevronRight',12),'tiny-link push','undated'):''}</div>
    ${Resale.statsLink(p,source)}
    ${S.active.length ? summaryChart(p,source)+ranks(p,rows,t) : empty('ChartColumn','还没有花费记录','记下第一笔后，就能按月份、IP 和渠道查看花费。',sampleButton())}
@@ -229,10 +232,11 @@ function itemView() {
     </section>
     ${images.length>1?`<div class="photo-strip scroll-x">${images.map((k,i)=>btn('go-image',pathImg(k,'图片 '+(i+1)),i===0?'on':'',i)).join('')}</div>`:''}
     <section class="glass item-info">
-      <div class="item-money"><div>${topPrice(x)}</div>${x.deleted||S.demo?statusTag(x):btn('item-status',statusTag(x)+ic('ChevronDown',15),'change-status',x.id)}</div>
+      <div class="item-money"><div>${topPrice(x)}</div>${x.deleted||S.demo||M.owing(x)?statusTag(x):btn('item-status',statusTag(x)+ic('ChevronDown',15),'change-status',x.id)}</div>
       <h2>${h(x.name||p.name)}</h2>
       ${x.role?`<p class="role-line">${h(x.role)}</p>`:''}
       ${Resale.avgLine(x)}
+      ${Collection.breakdown(x)}
       ${Resale.detailAction(x)}
       <div class="detail-rows">
        ${fieldRow('LibraryBig','所属 IP',h(p.name),x.deleted?'':'ip',p.id)}
@@ -251,7 +255,7 @@ function rowLink(icon,title,act,subtitle='',key='',tint='',trailing=''){
   return btn(act,`<span class="menu-icon ${tint}">${ic(icon,20)}</span><div class="grow min"><b>${h(title)}</b>${subtitle?`<small>${h(subtitle)}</small>`:''}</div>${trailing?`<span class="menu-end">${h(trailing)}</span>`:''}${ic('ChevronRight',16)}`,'menu-row',key);
 }
 function meView(){
-  const total=M.sum(S.active), trash=S.db.items.length-S.active.length;
+  const total=M.sum(S.active), trash=S.db.items.length-S.active.length,owe=S.active.filter(M.owing).length;
   return `${header('我的','',false)}
   <section class="glass profile profile-person">
     <div class="app-logo"><img src="logo.svg" alt=""></div>
@@ -262,6 +266,7 @@ function meView(){
   <section class="glass menu-list">
     ${rowLink('Star','星标谷子','me-list','','stars','sun',String(S.active.filter(x=>x.star).length))}
     ${rowLink('Package','待到货','me-list','','pending','peach',String(total.waiting))}
+    ${owe?rowLink('Wallet','待补尾款','me-list','','owing','purple',String(owe)):''}
     ${total.missing?rowLink('ReceiptText','价格待补','me-list','','missing','purple',String(total.missing)):''}
     ${total.undated?rowLink('CalendarDays','日期待补','me-list','','undated','teal',String(total.undated)):''}
     ${Resale.myRow()}
@@ -281,11 +286,12 @@ function meView(){
     ${rowLink('CircleHelp','记录与统计说明','help')}
   </section>
   <section class="glass menu-list policy-links">
+    ${Updates.row()}
     ${rowLink('ShieldCheck','隐私政策','privacy','','','teal')}
     ${rowLink('ReceiptText','用户协议','terms')}
     ${rowLink('ListChecks',ownList[0],'own-list','','','purple')}
     ${rowLink('Share2',shareList[0],'share-list','','','teal')}
-    ${rowLink('Info','关于谷屿','about','','','grey','v1.2.3')}
+    ${rowLink('Info','关于谷屿','about','','','grey','v1.3.0')}
   </section>
   <p class="signed">由 JCVICTOR 开发</p>`;
 }

@@ -1,0 +1,90 @@
+/* Shared mobile controls. Use the current skin and inset rules. */
+.select-btn{font-size:13px;color:var(--blue);width:auto;min-width:40px;padding:0 4px;margin-right:-4px;font-weight:600}
+.pick-tabs{display:flex;flex:0 1 auto;padding:3px;border-radius:14px;background:#e7f2fa;gap:2px}
+.pick-tab{font-size:13px;border-radius:11px;min-height:35px;color:var(--soft);padding:5px 11px;flex:1;white-space:nowrap}
+.pick-tab.on{color:var(--blue);background:white;font-weight:650;box-shadow:0 2px 7px #2c79ab19}
+.sheet .pick-tabs{margin:10px 0}
+.payment-head,.pre-summary,.pay-top,.pay-part,.pay-value>div,.role-lineup,.role-expand,.pay-top b,.update-mark,.update-top,.update-switch,.update-toggle{display:flex;align-items:center}
+.payment-head,.pre-summary,.pay-top,.update-switch{justify-content:space-between;gap:6px}
+.payment-head{min-height:56px;border-top:1px solid var(--line);font-size:14px;color:#345068;font-weight:600}
+.payment-head>span{padding-left:1px}
+.pre-box{padding:1px 12px 12px;margin:7px -4px 6px;background:linear-gradient(120deg,#eefaff,#edf4ff99);border-radius:17px}
+.pre-box .payment-head{padding:5px 0}
+.pre-box .form-row{min-height:50px;padding:6px 0}
+.pre-box .form-row+.form-row{border-top:1px solid var(--line)}
+.pre-box .form-row,.batch-money .form-row{font-size:14px;gap:7px}
+.pay-value>div{color:var(--muted);flex:1;gap:2px;justify-content:flex-end}
+.pay-value>div>input{flex:0 1 150px;width:100%;font-weight:600;font-size:16px;font-family:var(--digits)}
+.pay-value>div>input::placeholder{font-size:13px;letter-spacing:0}
+.pay-value>div>span{font-family:var(--digits)}
+.pre-summary{flex-wrap:wrap;color:var(--blue);font-size:13px;line-height:1.6;margin:5px 0;padding-top:8px;border-top:1px solid #d4ebf7}
+.pre-summary b,.pay-part strong{color:var(--deep);font-family:var(--digits)}
+.pay-hint,.sheet .pay-hint{color:var(--soft);font-size:12px;line-height:1.7}
+.payment-details{margin:15px 0 12px;background:linear-gradient(115deg,#e8f8ff,#edf4ff);border:1px solid #d9edfb;border-radius:17px;padding:12px 14px}
+.pay-top{font-size:12px;color:var(--blue);margin-bottom:6px}
+.pay-top b{gap:6px;font-size:14px}
+.pay-part{position:relative;gap:8px;padding-top:10px;font-size:13px}
+.pay-part b,.pay-part i{flex:none}
+.pay-part i{height:8px;width:8px;border-radius:50%;border:2px solid #99aec5}
+.pay-part.done i{background:#20b9f6;border-color:#20b9f6;box-shadow:0 0 0 3px #d2f1ff}
+.pay-part small{color:var(--soft);font-size:12px;line-height:1.5;flex:1}
+.pay-part strong{overflow-wrap:anywhere;max-width:48%;font-size:14px}
+.payment-details>p{margin-top:10px;color:#aa5422;font-size:12px}
+.role-lineup{gap:4px;margin:13px -2px 5px}
+.role-lineup>.scroll-x{flex:1;gap:7px;padding:2px}
+.role-lineup .chip,.role-hints .chip{max-width:min(56vw,230px);font-size:13px;min-height:34px;gap:5px}
+.role-lineup .chip small{flex:none}
+.role-expand{height:36px;min-width:34px;border-radius:14px;background:#ffffffbd;color:var(--blue)}
+.role-hints{padding:0 0 12px;gap:6px}
+.role-hints .chip{background:#ecf7fe;color:#2479a7;min-height:32px}
+.role-hints+.note-field{border-top:1px solid var(--line)}
+#rolePicker .option>span,.sheet-col-role .stacked-form,.pay-headline,.sheet .chip{overflow-wrap:anywhere}
+#rolePicker .option small{flex:none;color:var(--soft)}
+.role-hints .chip.on{color:#0071a4;background:#dcf5ff;box-shadow:inset 0 0 0 1px #82ddff;font-weight:650}
+.due-shortcut{margin:14px 0 2px;display:flex;align-items:center;gap:9px}
+.due-shortcut button{display:flex;width:100%;border:1px solid #fff9;border-radius:15px;min-height:43px;background:linear-gradient(110deg,#fff8eeed,#fffdf9ed);padding:8px 12px;color:#9b5819;font-size:13px}
+.due-shortcut button:first-child{color:#465995;background:linear-gradient(110deg,#eeefffee,#fffefeee)}
+.due-shortcut svg{flex:none}
+.due-shortcut b,.due-shortcut strong{color:inherit;font-weight:600}
+.due-shortcut strong{margin-left:auto}
+.due-shortcut+.switch-row,.role-lineup+.switch-row{margin-top:12px}
+.status.awaiting,.thumb>.status.awaiting{background:#f0ecfffa;color:#6753a6}
+.status.awaiting i{background:#9176db}
+.row-part{color:var(--deep);font-size:12px;margin-top:3px}
+.action-bar.batch-dock{gap:8px}
+.batch-dock .primary,.batch-dock .outline{padding:0 12px;font-size:14px;min-height:46px;white-space:nowrap}
+.batch-list .menu-row{padding-left:2px;padding-right:2px}
+.pay-headline{padding:12px 14px;font-size:14px;font-weight:600;line-height:1.6;border-radius:14px;background:var(--wash)}
+.pay-headline small{display:block;color:var(--deep);font-weight:500;margin-top:2px}
+.batch-money .form-row+.form-row{border-top:1px solid var(--line)}
+.batch-money .pay-hint{margin:4px 0 15px}
+.sheet-col-role .sheet-tip{margin:12px 0 18px}
+.update-top{gap:13px;margin:2px 0 14px}
+.update-mark{width:52px;height:52px;flex:none;justify-content:center;border-radius:17px;box-shadow:0 5px 14px #3f9aca1f;background:#edfaff}
+.update-mark img{width:42px;height:42px}
+.update-top h3{font-size:17px}
+.update-top p,.update-switch small,.update-caption{display:block;font-size:12px;line-height:1.65;color:var(--soft);margin-top:3px}
+.update-info{margin:14px 0;padding:13px 15px;background:linear-gradient(125deg,#e8f9ff,#edf3ff);border:1px solid #ddeef9;color:#334e6a;border-radius:16px;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.update-info b{font-size:14px}
+.update-info ul{padding-left:18px;margin-top:4px}
+.update-caption{padding:2px 1px 12px}
+.update-toggle{justify-content:flex-start;background:#b8cad9;flex:none;width:43px;height:25px;border-radius:18px;padding:3px}
+.update-toggle.on{background:linear-gradient(100deg,#12b7f5,#269eef);justify-content:flex-end}
+.update-toggle i{background:#fff;border-radius:50%;width:19px;height:19px;box-shadow:0 1px 3px #014a8422}
+.update-switch{width:100%;text-align:left;padding:10px 0 16px;font-size:14px}
+.update-meter{border-radius:10px;height:6px;background:#cbe2ee;overflow:hidden;margin:9px 0 2px}
+.update-meter i{height:100%;background:linear-gradient(90deg,var(--sky),#249eec);display:block;transition:width .3s ease-out}
+@media(max-width:370px){
+ .due-shortcut{gap:6px}
+ .due-shortcut button{font-size:12px;padding:6px 8px;gap:4px}
+ .payment-head .pick-tab{padding:5px 8px}
+ .batch-dock .primary,.batch-dock .outline{padding:0 8px;font-size:13px}
+ .batch-dock svg{display:none}
+ .pre-box{padding:2px 9px 11px}
+ .pay-part{gap:5px}
+ .pay-value input::placeholder{font-size:12px}
+ .payment-head{font-size:13px}
+ .pay-value>div>input::placeholder{font-size:12px}
+ .sheet-col-role .pick-tab{font-size:12px;padding:4px}
+}
+

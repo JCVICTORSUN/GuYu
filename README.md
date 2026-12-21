@@ -1,8 +1,10 @@
 <h1 align="center">谷屿 · GuYu</h1>
 
-<p align="center"><a href="https://jcvictorsun.github.io/GuYu/"><img width="100%" src="docs/assets/cover.jpg" alt="谷屿 Android 版，实物示例收藏首页与花费统计"></a></p>
+<p align="center"><a href="docs/assets/release-v1.3.0.png"><img width="100%" src="docs/assets/release-v1.3.0.png" alt="谷屿 v1.3.0 更新日志海报"></a></p>
 
-<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/Guyu-1.2.3-Android.apk"><strong>下载 Android 版</strong></a> &nbsp; · &nbsp; <a href="README.zh-CN.md"><strong>中文图文指南</strong></a> &nbsp; · &nbsp; <a href="README.en.md"><strong>English</strong></a> &nbsp; · &nbsp; <a href="CHANGELOG.md"><strong>版本记录</strong></a> &nbsp; · &nbsp; <a href="https://jcvictorsun.github.io/GuYu/"><strong>产品页</strong></a></p>
+<p align="center"><a href="docs/assets/promo.png"><img width="78%" src="docs/assets/promo.png" alt="谷屿功能与下载方式综合宣传长图"></a></p>
+
+<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/Guyu-1.3.0-Android.apk"><strong>下载 Android 版</strong></a> &nbsp; · &nbsp; <a href="README.zh-CN.md"><strong>中文图文指南</strong></a> &nbsp; · &nbsp; <a href="README.en.md"><strong>English</strong></a> &nbsp; · &nbsp; <a href="CHANGELOG.md"><strong>版本记录</strong></a> &nbsp; · &nbsp; <a href="https://jcvictorsun.github.io/GuYu/"><strong>产品页</strong></a></p>
 
 <p align="center">
   <img src="docs/assets/android.svg" height="24" alt="Android 9 及以上">
@@ -45,7 +47,7 @@
 
 [逐步看这笔交易](https://jcvictorsun.github.io/GuYu/#walkthrough) · [查看全部操作图](GALLERY.md)
 
-## v1.2.3 · 左右切页更轻松
+## v1.3.0 · 角色、预售与应用内更新
 
 从首页向左滑，依次打开 IP 库、统计和我的。横滑距离稍短也能翻页，斜着上下浏览时更不容易误切。动画节奏保持不变。
 
@@ -70,7 +72,7 @@
 
 ## 安装和升级
 
-[下载 Guyu-1.2.3-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/Guyu-1.2.3-Android.apk) · [核对 SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.2.3/SHA256SUMS.txt) · [发布说明](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.3)
+[下载 Guyu-1.3.0-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/Guyu-1.3.0-Android.apk) · [核对 SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/SHA256SUMS.txt) · [发布说明](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.3.0)
 
 适用于 Android 9 及以上系统。已安装公开版 1.1 至 1.2.2 的用户，请先备份，再直接覆盖安装。无需卸载。首次安装从空白收藏开始，填写的用户名只保存在本机。
 
@@ -81,7 +83,7 @@
 
 | 版本 | 这次更新了什么 | 这一版的资料 |
 | --- | --- | --- |
-| [v1.2.3](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.3) | 横向切页更轻松，减少斜滑误触 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.3/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.3) |
+| [v1.2.3](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.3.0) | 横向切页更轻松，减少斜滑误触 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.3/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.3) |
 | [v1.2.2](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2) | 长按整理 IP，单选改名、多选删除 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.2/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.2) |
 | [v1.2.1](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.1) | 闲鱼成交手续费自动估算 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.1/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.1) |
 | [v1.2.0](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.0) | 复数均价、多平台挂单与分批出谷 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.0/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.0) |
@@ -89,7 +91,7 @@
 | [v1.1](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.1) | 首次公开发布 · 从空白收藏开始 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.1/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.1) |
 | [v1.0.0](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.0.0) | 个人收藏手账 · 空账本归档版 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.0.0/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.0.0) |
 
-[完整更新日志](CHANGELOG.md) · [所有发行版](https://github.com/JCVICTORSUN/GuYu/releases) · [构建与校验](BUILD.md) · [素材与第三方许可](NOTICE.md)
+[完整更新日志](CHANGELOG.md) · [版本海报合集](docs/assets/release-posters/) · [宣传长图](docs/assets/promo.png) · [所有发行版](https://github.com/JCVICTORSUN/GuYu/releases) · [构建与校验](BUILD.md) · [素材与第三方许可](NOTICE.md)
 
 ---
 

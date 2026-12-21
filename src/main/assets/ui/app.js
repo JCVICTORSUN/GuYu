@@ -32,7 +32,7 @@ function resetList(){
   p.f={...M.defaultFilter(),ip:p.ip||''};p.search=false;
   S.select=null;render(0);
 }
-function statFilter(p) { return {...M.range(p.period),ip:p.ip}; }
+function statFilter(p) { return {...M.range(p.period),ip:p.ip,basis:'paid'}; }
 function statDetail(key){
   const p=page(),f=statFilter(p);
   if(key==='pending')f.state='pending';
@@ -43,21 +43,21 @@ function statDetail(key){
 function filterClear(k){
   if(k==='date')Object.assign(page().f,M.range(''));
   else page().f[k]=M.defaultFilter()[k];
+  if(k==='ip')Collection.setRole(page().f,'');
   S.select=null;render(0);
 }
 function updateFilter(k,v){
   const s=sheet();
   s.scroll=$('#sheetBody').scrollTop;
   s.f[k]=v;
-  if(k==='status') s.f.state='';
+  if(k==='status'){s.f.state='';if(v&&s.f.payment==='owing')s.f.payment='';}
   paintSheet();
 }
 function selectItem(id) {
   if(!S.select)return openItem(id);
-  if(!M.pending(thing(id)))return;
   if(S.select.has(id))S.select.delete(id);else S.select.add(id);
   const el=$(`button.goods[data-key="${id}"]`);
-  if(el)el.outerHTML=card(thing(id),0);
+  if(el)el.outerHTML=card(S.list.find(x=>x.id===id)||thing(id),0);
   dock.innerHTML=footNav();
 }
 function applyMetric(key){
@@ -68,7 +68,8 @@ function applyMetric(key){
   page().search=false;page().f=f;S.select=null;render(0);
 }
 function meList(key) {
-  if(key==='stars')browse({star:true},'星标谷子');
+  if(key==='owing')browse({payment:'owing'},'待补尾款');
+  else if(key==='stars')browse({star:true},'星标谷子');
   else if(key==='missing')browse({missingPrice:true},'价格待补');
   else if(key==='undated')browse({missingDay:true},'日期待补');
   else browse({state:'pending'},'待到货');
@@ -106,6 +107,8 @@ async function applyBackup(undo){
 async function action(act,k,el){
   const p=page(),s=sheet();
   if(S.demo&&!sampleCanRun(act,k))return;
+  if(act.startsWith('col-'))return Collection.act(act,k);
+  if(act.startsWith('update-'))return Updates.act(act);
   if(act==='step-qty'||act.startsWith('res-'))return Resale.action(act,k);
   switch(act){
     case 'ask-agree':show('privacy-start');break;
@@ -149,6 +152,7 @@ async function action(act,k,el){
     case 'apply-sort':p.f.sort=k;closeSheet();render(0);break;
     case 'state':{
       const old=p.f.state;
+      if(k&&p.f.payment==='owing')p.f.payment='';
       p.f.state=k;p.f.status='';S.select=null;p.limit=28;render(0);
       if(old!==k)Motion.segment(old,k);
       break;
@@ -169,14 +173,16 @@ async function action(act,k,el){
     case 'reset':resetList();break;
     case 'more':moreCards();break;
     case 'select':
-      if(!S.select&&!S.list.some(M.pending))throw Error('当前没有待到货的谷子');
+      if(!S.select&&S.draft){show({type:'draft',next:()=>action('select','').catch(fail)});return;}
+      if(!S.select&&!S.list.length)throw Error('当前没有可选择的谷子');
       S.select=S.select?null:new Set();render();break;
     case 'select-all':{
-      const ids=S.list.filter(M.pending).map(x=>x.id);
+      const ids=S.list.map(x=>x.id);
       S.select=new Set(S.select.size===ids.length?[]:ids);render();break;
     }
     case 'arrive-selected':{
       const ids=[...S.select];
+      if(ids.some(id=>!M.pending(thing(id))))throw Error('请只选择待到货的谷子');
       if(ids.length)confirmBox('确认到货',`将选中的 ${ids.length} 条谷子一起标为“已到货”？`,'确认到货',()=>statusChange(ids,M.ARRIVED));
       break;
     }
@@ -262,6 +268,7 @@ function inputChanged(el) {
   const key=el.dataset.field,v=el.value,s=sheet();
   if(!key)return;
   if(el.type==='search')el.parentElement.querySelector('.clear')?.classList.toggle('invisible',!v);
+  if(Collection.input(key,v))return;
   if(key.startsWith("trade-")||key==="trades"||key==="qty"){Resale.input(key,v);return;}
   switch(key) {
     case 'nickname':

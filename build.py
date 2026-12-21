@@ -45,8 +45,9 @@ def main():
             cli.error(f"Missing dependency {f}")
     manifest = SRC / "AndroidManifest.xml"
     doc = ET.parse(manifest).getroot()
-    if any(child.tag.startswith("uses-permission") for child in doc):
-        cli.error("Unexpected Android permission. Review the manifest before packaging.")
+    permissions={child.attrib.get(ANDROID+"name") for child in doc if child.tag.endswith("uses-permission")}
+    if permissions != {"android.permission.INTERNET", "android.permission.REQUEST_INSTALL_PACKAGES"}:
+        cli.error("Unexpected Android permissions. Expected INTERNET and REQUEST_INSTALL_PACKAGES.")
     version = doc.attrib[ANDROID + "versionName"]
     minimum = doc.find("uses-sdk").attrib[ANDROID + "minSdkVersion"]
     assets = SRC / "assets"

@@ -1,7 +1,7 @@
 'use strict';
 let draftTimer=0;
 function editorState(item,existing=false) {
-  return {item:M.copy(item),existing,count:String(M.quantity(item)),price:M.decimal(item.fen),dirty:false,qqValue:item.channel==='QQ群'?item.detail:''};
+  return {item:M.copy(item),existing,count:String(M.quantity(item)),price:M.decimal(item.pre?.deposit??item.fen),dirty:false,qqValue:item.channel==='QQ群'?item.detail:''};
 }
 function beginEdit(x,existing=false) {
   if(S.draft && !S.edit) {show({type:'draft',next:()=>beginEdit(x,existing)});return;}
@@ -14,6 +14,7 @@ function beginNew(ip='',from=null) {
     x.channel=from.channel;
     x.day=from.day||M.today();x.status=from.status||'暂不确定';
   }
+  if(!from&&ip&&page().f?.ip===ip&&page().f?.role)x.role=page().f.role;
   beginEdit(x,false);
 }
 function queueDraft() {
@@ -66,7 +67,14 @@ async function saveEdit(next=false,confirmed=false) {
   try { x.qty=M.parseCount(e.count??M.quantity(x)); }
   catch(err) { focusField('qty',true);throw err; }
   if(!M.validDay(x.day)){showDate();throw Error('请选择下单日期');}
-  if(!x.status.trim()){show('status');throw Error('请选择到货状态');}
+  Collection.apply(e,x);
+  if(e.existing&&e.item.pre&&!x.pre&&!confirmed){
+    confirmBox('改为一次付清？','这会移除定金和尾款明细，把 '+cash(x.fen,true)+' 计入下单日。','确认修改',()=>saveEdit(next,true));return;
+  }
+  if(e.existing&&e.item.pre?.paid&&M.owing(x)&&!confirmed){
+    confirmBox('撤回已付尾款？','本笔将仅保留定金实付，清除原补款日期和到货状态。','确认撤回',()=>saveEdit(next,true));return;
+  }
+  if(!M.owing(x)&&!x.status.trim()){show('status');throw Error('请选择到货状态');}
   if(x.group && !confirmed) {
     const old=thing(x.id);
     if(['ip','fen','day','channel','detail'].some(k=>x[k]!==old[k])) {
@@ -82,7 +90,7 @@ async function saveEdit(next=false,confirmed=false) {
   S.edit=null;
   if(next) {
     const n=M.newItem(idFor('r'),x.ip,x.day);
-    n.channel=x.channel;n.status=x.status;
+    n.channel=x.channel;n.status=x.status||'未发货';
     S.edit=editorState(n);
     render(0);toast('已保存，继续记下一条');
   } else {
@@ -140,7 +148,10 @@ function chooseIP(id) {
   if(s.for==='edit'){
     S.edit.item.ip=id;queueDraft();render();
   } else if(s.for==='filter') {
+    if(sheet().f.ip!==id)Collection.setRole(sheet().f,'');
     sheet().f.ip=id;paintSheet();
+  } else if(s.for==='batch'){
+    Collection.review([...S.select],{kind:'ip',ip:id});
   } else if(s.for==='stats'){
     page().ip=id;page().allRanks=false;
     page().rank=id?'channel':'ip';render(0);
@@ -164,7 +175,7 @@ async function saveIP(){
 function clearIPFilters(ids){
   for(const tab of Object.values(S.tabs)){
     if(ids.has(tab.ip))tab.ip='';
-    if(ids.has(tab.f?.ip))tab.f.ip='';
+    if(ids.has(tab.f?.ip)){tab.f.ip='';Collection.setRole(tab.f,'');}
   }
 }
 async function removeIP(id) {
@@ -189,6 +200,7 @@ async function chooseOption(value) {
 }
 async function statusChange(ids,value) {
   if(!value.trim())throw Error('请选择到货状态');
+  if(ids.some(id=>M.owing(thing(id))))throw Error('请补完尾款后再更改到货状态');
   const prev=new Map(ids.map(id=>[id,thing(id).status]));
   await commit(db=>{for(const x of db.items)if(prev.has(x.id))x.status=value;});
   S.select=null;
@@ -240,6 +252,7 @@ function setDay(day) {
   if(!day&&(s.target==='day'||s.target==='trade'))throw Error('请选择日期');
   if(day&&!M.validDay(day))throw Error('请输入有效日期，如 20261219');
   closeSheet();
+  if(Object.hasOwn(Collection.dateTitle,s.target)){Collection.setDate(s.target,day);return;}
   if(s.target==='trade'){
     page().day=day;page().dirty=true;render();
   } else if(s.target==='day') {

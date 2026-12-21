@@ -17,10 +17,14 @@ const Resale=(()=>{
       ${step('+','Plus','增加')}</span>`;
   };
   function average(e){
-    const n=validQty(e.count??M.quantity(e.item)),price=validPrice(e.price);
+    let n=validQty(e.count??M.quantity(e.item)),price=validPrice(e.price);
     if(!n)return '<span class="warning">数量请填 1 到 99999 的整数</span>';
     if(n===1)return '';
     if(e.item.group)return '合购金额未拆分，暂不计算均价';
+    if(e.plan?.mode==='presale'){
+      if(!e.plan.settled||price===null||validPrice(e.plan.balance)===null)return '补齐尾款后，按实际总价计算均价';
+      price+=validPrice(e.plan.balance);
+    }
     if(price===null)return '填入这批谷子的总价，自动计算均价';
     return `<span>复数 · ${n} 件</span><strong>均价 ${price%n?'≈ ':''}¥${M.money(Math.round(price/n))} / 件</strong>`;
   }
@@ -33,7 +37,7 @@ const Resale=(()=>{
     const q=M.quantity(x);
     if(q===1)return '';
     return `<div class="item-pieces">${ic('Boxes',15)}<b>复数 ${q} 件</b>
-      <span>${x.group?'合购未拆价':x.fen===null?'均价待补':'均价 '+(x.fen%q&&!S.hidden?'≈ ':'')+money(M.unitCost(x))+' / 件'}</span></div>`;
+      <span>${M.owing(x)?'补款后计算均价':x.group?'合购未拆价':x.fen===null?'均价待补':'均价 '+(x.fen%q&&!S.hidden?'≈ ':'')+money(M.unitCost(x))+' / 件'}</span></div>`;
   };
   function summary(x){
     const st=M.stock(x);

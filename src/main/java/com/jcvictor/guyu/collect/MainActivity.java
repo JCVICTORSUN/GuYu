@@ -35,7 +35,9 @@ public final class MainActivity extends Activity {
     private static final int PICK=10, EXPORT=11, RESTORE=12, CSV=13;
     private static final ExecutorService IO=Executors.newSingleThreadExecutor();
     private volatile Ledger ledger;
-    private static final int PRIVACY_VERSION=1;
+    private static final int PRIVACY_VERSION=2;
+    private static final ExecutorService UPDATE_IO=ReleaseUpdate.IO;
+    private ReleaseUpdate updater;
     private WebView web;
     private int requestId=-1;
     private boolean uiReady;
@@ -74,6 +76,7 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
         settings=getSharedPreferences("guyu",MODE_PRIVATE);
+        updater=new ReleaseUpdate(this);
         if(saved==null)shortcut=launchAction(getIntent());
         SafeFrame frame=new SafeFrame();
         try { web=new WebView(this); }
@@ -161,6 +164,11 @@ public final class MainActivity extends Activity {
         web.evaluateJavascript("typeof window.guyuBack==='function' && window.guyuBack()",value->{
             if(!"true".equals(value) && !closed) moveTaskToBack(true);
         });
+    }
+    @Override protected void onResume(){
+        super.onResume();
+        if(web!=null&&uiReady&&!closed)web.evaluateJavascript(
+            "window.guyuForeground && window.guyuForeground()",null);
     }
     @Override protected void onPause() {
         if(web!=null)web.evaluateJavascript("window.flushDraft && window.flushDraft()",null);
@@ -263,11 +271,24 @@ public final class MainActivity extends Activity {
                     if("consent".equals(op)) {
                         boolean allow=args.getBoolean("allow");
                         Ledger.require(settings.edit().putInt("privacy",allow?PRIVACY_VERSION:0).commit(),"未能保存隐私选择，请重试");
-                        if(!allow){ledger=null;shortcut="";recoveredDraft=null;uiReady=false;}
+                        if(!allow){
+                            ledger=null;shortcut="";recoveredDraft=null;uiReady=false;
+                            UPDATE_IO.execute(()->{try{updater.withdraw();}catch(Exception ignored){}});
+                        }
                         reply(id,result.put("accepted",allow),null);
                         return;
                     }
                     Ledger.require(accepted(),"请先查看隐私政策");
+                    if(op.startsWith("update")){
+                        UPDATE_IO.execute(()->{
+                            try{
+                                if(closed)return;
+                                Ledger.require(accepted(),"请先查看隐私政策");
+                                JSONObject info=updater.handle(op,args);
+                                if(accepted())reply(id,info,null);else reply(id,null,"已暂停检查版本");
+                            }catch(Exception e){error(id,e,"请检查网络、系统下载管理器或安装设置后重试");}
+                        });return;
+                    }
                     if(ledger==null)ledger=new Ledger(MainActivity.this);
                     switch(op) {
                         case "load":

@@ -1,5 +1,16 @@
 # 谷屿更新日志
 
+按 Android 安装包中的版本号排列。每一版的源码、截图和安装包固定在对应标签。
+
+## v1.3.0 · 角色、预售与应用内更新
+
+[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.3.0) · [本版图片](https://github.com/JCVICTORSUN/GuYu/blob/v1.3.0/GALLERY.md) · [本版源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.3.0) · [APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/Guyu-1.3.0-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/SHA256SUMS.txt)
+
+- 按 IP 内的角色筛选，角色支持批量补填、追加和替换。
+- 预售支持定金、预计尾款和实际尾款，按实付月份统计。
+- 「我的 → 软件更新」可手动检查，Android 版从官网下载安装包，PWA 版使用同源缓存更新。
+- 更新日志海报、界面截图和双端使用说明已随本版整理。
+
 按 Android 安装包中的版本号排列。每一版的源码、截图和安装包都固定在对应标签。
 
 ## v1.2.3 · 横向切页更轻松，减少斜滑误触

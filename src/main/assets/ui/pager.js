@@ -220,13 +220,20 @@ const Pager=(()=>{
           origin:0,locked:false,history:[{x:e.clientX,t:e.timeStamp}]};
     // A hold and a page swipe share one pointer. Once movement wins, a
     // return to the original position cannot revive the hold timer.
-    if(S.tab==='library'&&!S.demo){
+    const queueLag=performance.now()-e.timeStamp;
+    if(S.tab==='library'&&!S.demo&&!(queueLag>280&&queueLag<60000)){
       const row=e.target.closest('button.ip-row[data-act="ip"]');
       if(!row||!main.contains(row))return;
       const d=drag,scroll=main.scrollTop;
+      const heldAt=performance.now();
       d.hold=setTimeout(()=>{
-        if(drag!==d||d.locked||!possible()||document.hidden||!main.contains(row)||Math.abs(main.scrollTop-scroll)>3)return;
-        blockClick=true;releasePointer();IPManager.begin(row.dataset.key);
+        // Honor queued cancellation/scroll events before committing a long press,
+        // and discard timers delivered far too late after a WebKit suspension.
+        if(performance.now()-heldAt>820)return;
+        requestAnimationFrame(()=>{
+          if(drag!==d||d.locked||!possible()||document.hidden||!main.contains(row)||Math.abs(main.scrollTop-scroll)>3)return;
+          blockClick=true;releasePointer();IPManager.begin(row.dataset.key);
+        });
       },440);
     }
   }
