@@ -19,4 +19,4 @@ node server.js
 
 在 1Panel 中用反向代理把 `https://guyu.jcvictor.com/api/` 指向此服务的 `/api/`，把 `/admin/` 指向同一服务。不要把令牌写进公开仓库或网页。建议只允许你自己的管理入口访问 `/admin/`，并使用 HTTPS。
 
-管理端地址为 `/admin/`。统计和反馈保存在 `data/telemetry.jsonl`、`data/feedback.jsonl`，部署前请做好服务器备份。
+公开接口是 `/api/guyu/v1/first-open`、`/api/guyu/v1/download`、`/api/guyu/v1/feedback`、`/api/guyu/v1/status` 和 `/api/guyu/v1/erase`。管理端地址为 `/admin/`，需要 `Authorization: Bearer <GUYU_ADMIN_TOKEN>`。统计和反馈保存在 `data/events.jsonl`、`data/feedback.jsonl`、`data/deletions.jsonl`，部署前请做好服务器备份。

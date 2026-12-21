@@ -53,7 +53,7 @@ const server=http.createServer(async(req,res)=>{
   }
   if(u.pathname==='/admin/'||u.pathname==='/admin/index.html'){if(!admin(req,res))return;res.writeHead(200,{'content-type':'text/html; charset=utf-8',...common});return res.end(fs.readFileSync(path.join(root,'admin/index.html')))}
   if(u.pathname==='/admin/api/summary'){if(!admin(req,res))return;const e=read(files.events),f=read(files.feedback);const out={downloads:e.filter(x=>x.kind==='download').length,firstOpens:new Set(e.filter(x=>x.kind==='first_open').map(x=>x.id)).size,feedbacks:f.length,byVersion:{},byPlatform:{}};for(const x of e){out.byVersion[x.version]=(out.byVersion[x.version]||0)+1;out.byPlatform[x.platform]=(out.byPlatform[x.platform]||0)+1}return ok(res,out)}
-  if(u.pathname==='/admin/api/feedback'&&req.method==='GET'){if(!admin(req,res))return;return ok(res,{items:read(files.feedback).slice(-200).reverse().map(({id,...x})=>x)})}
+  if(u.pathname==='/admin/api/feedback'&&req.method==='GET'){if(!admin(req,res))return;return ok(res,{items:read(files.feedback).slice(-200).reverse()})}
   if(u.pathname==='/admin/api/feedback/reply'&&req.method==='POST'){if(!admin(req,res))return;const x=await readBody(req);if(!validId(x.id)||String(x.reply||'').length>4000||!['new','working','done','expired'].includes(x.state))throw Error('bad reply');const a=read(files.feedback),i=a.findIndex(v=>v.id===x.id);if(i<0)return json(res,404,{ok:false});a[i]={...a[i],state:x.state,reply:String(x.reply||''),updatedAt:new Date().toISOString()};fs.writeFileSync(files.feedback,a.map(v=>JSON.stringify(v)).join('\n')+'\n','utf8');return ok(res)}
   return json(res,404,{ok:false});
  }catch{return json(res,400,{ok:false,message:'请求未完成'})}
