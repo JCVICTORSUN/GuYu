@@ -1,0 +1,8 @@
+{
+  "name": "guyu-telemetry-service",
+  "private": true,
+  "version": "1.0.0",
+  "description": "谷屿匿名统计与反馈服务，不接收账本和图片",
+  "type": "module",
+  "scripts": {"start": "node server.js"}
+}

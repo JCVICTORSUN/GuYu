@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "谷屿 · 我的谷子收藏手账",
+  "short_name": "谷屿",
+  "description": "记录谷子收藏、到货与出谷，按番剧和月份看花费。资料保存在本机。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e5f7ff",
+  "theme_color": "#e5f7ff",
+  "categories": ["lifestyle","productivity"],
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"icon-safe.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"记一笔","short_name":"记一笔","url":"./?go=new","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"}]},
+    {"name":"待到货","short_name":"待到货","url":"./?go=waiting","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"}]}
+  ]
+}

@@ -279,19 +279,21 @@ function meView(){
     ${S.prior?rowLink('History','恢复前的副本','previous','可撤回上一次恢复或清理副本','','peach'):''}
     ${rowLink('FileSpreadsheet','导出表格明细','export-csv','可用 Excel 打开，不包含图片','','teal')}
   </section>
-  <p class="local-note">${ic('ShieldCheck',16)}<span>数据仅存在本机。卸载或清除数据会丢失修改，请定期备份并妥善保管。</span></p>
+  <p class="local-note">${ic('ShieldCheck',16)}<span>收藏仅保存在本机。卸载或清除数据会丢失修改，请定期备份并妥善保管。</span></p>
   <section class="glass menu-list">
     ${rowLink('Images','看看示例','sample','仅供浏览，不影响你的收藏','','purple')}
     ${rowLink('BookOpen','新手引导','tour','','','teal')}
     ${rowLink('CircleHelp','记录与统计说明','help')}
+    ${Telemetry.menu()}
   </section>
   <section class="glass menu-list policy-links">
     ${Updates.row()}
+    ${Telemetry.privacyRow()}
     ${rowLink('ShieldCheck','隐私政策','privacy','','','teal')}
     ${rowLink('ReceiptText','用户协议','terms')}
     ${rowLink('ListChecks',ownList[0],'own-list','','','purple')}
     ${rowLink('Share2',shareList[0],'share-list','','','teal')}
-    ${rowLink('Info','关于谷屿','about','','','grey','v1.3.0')}
+    ${rowLink('Info','关于谷屿','about','','','grey','v1.4.0')}
   </section>
   <p class="signed">由 JCVICTOR 开发</p>`;
 }

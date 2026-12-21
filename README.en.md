@@ -1,8 +1,15 @@
+## v1.4.0 · Feedback, replies and optional first-open counting
+
+- Submit feedback by category. Failed sends remain on the same device for a manual retry.
+- Keep a per-feedback receipt and check the developer reply on the original device.
+- First-open counting is opt-in. It sends one platform, version and random deduplication code after onboarding. Offline sends retry later.
+- The privacy text explains that the ledger, photos, amounts and username stay local.
+
 <h1 align="center">GuYu · 谷屿</h1>
 
-<p align="center"><a href="https://jcvictorsun.github.io/GuYu/"><img width="398" src="docs/assets/release-posters/谷屿-1.3.0-更新日志.png" alt="GuYu 1.3.0 release poster"></a></p>
+<p align="center"><a href="https://jcvictorsun.github.io/GuYu/"><img width="398" src="docs/assets/release-posters/谷屿-1.4.0-更新日志.png" alt="GuYu 1.4.0 release poster"></a></p>
 
-<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/Guyu-1.3.0-Android.apk"><strong>Download APK</strong></a> &nbsp; · &nbsp; <a href="README.en.md#quick-start"><strong>Quick guide</strong></a> &nbsp; · &nbsp; <a href="README.md"><strong>简体中文</strong></a> &nbsp; · &nbsp; <a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.3.0"><strong>Release notes</strong></a> &nbsp; · &nbsp; <a href="https://jcvictorsun.github.io/GuYu/"><strong>Product page</strong></a></p>
+<p align="center"><a href="https://github.com/JCVICTORSUN/GuYu/releases/download/v1.4.0/Guyu-1.4.0-Android.apk"><strong>Download APK</strong></a> &nbsp; · &nbsp; <a href="README.en.md#quick-start"><strong>Quick guide</strong></a> &nbsp; · &nbsp; <a href="README.md"><strong>简体中文</strong></a> &nbsp; · &nbsp; <a href="https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.4.0"><strong>Release notes</strong></a> &nbsp; · &nbsp; <a href="https://jcvictorsun.github.io/GuYu/"><strong>Product page</strong></a></p>
 
 <p align="center">
   <img src="docs/assets/android.svg" height="24" alt="Android 9+">
@@ -77,6 +84,6 @@ Under 我的, choose 备份到本地 to export a ZIP that includes your images. 
 
 When upgrading from an earlier public release, make a backup and install the official APK over the existing app. Keep the existing installation in place.
 
-[Download Guyu-1.3.0-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/Guyu-1.3.0-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/SHA256SUMS.txt) · [Build guide](BUILD.md) · [Gallery](GALLERY.md) · [Notices](NOTICE.md)
+[Download Guyu-1.3.0-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.4.0/Guyu-1.4.0-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/SHA256SUMS.txt) · [Build guide](BUILD.md) · [Gallery](GALLERY.md) · [Notices](NOTICE.md)
 
 Developed by **JCVICTOR**. [Report an issue](https://github.com/JCVICTORSUN/GuYu/issues) or [contact the developer](mailto:jcvictorsun@protonmail.com). Please remove personal data before sharing screenshots.

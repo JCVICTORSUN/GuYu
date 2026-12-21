@@ -83,7 +83,7 @@ const seed={
   await click('backup');await click('confirm');await click('restore');await click('confirm');
   await eq('JSON.stringify(S.db)',snapshot);
   await start();await eq('JSON.stringify(S.db)',snapshot);assert.deepEqual(errors,[]);
-  console.log('PASS 1.3.0 roles and cross-IP, full/batch presale, date validation, totals, edited balance, draft, undo, ZIP, 5 widths, updates');
+  console.log('PASS 1.4.0 roles and cross-IP, full/batch presale, date validation, totals, edited balance, draft, undo, ZIP, 5 widths, updates');
  }catch(e){
   console.error('FAIL',step,errors.slice(0,4),await val('[page()?.type,sheet()?.type,$("#message")?.innerText,$(".update-top")?.innerText]'));await shot('fail');throw e;
  }finally{await browser.close();}

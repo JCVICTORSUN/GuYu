@@ -1,0 +1,45 @@
+/* The native frame stops at the safe area and keyboard guide. Never add the insets twice. */
+:root{--faces:-apple-system,"PingFang SC","Helvetica Neue",system-ui,sans-serif;--digits:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+html,body{overscroll-behavior:none;-webkit-touch-callout:none}
+#app{font-variant-numeric:tabular-nums}
+button,input,textarea{-webkit-appearance:none;appearance:none}
+input,textarea,#app input:not([data-field="price"]),#app textarea{
+  font-size:16px;-webkit-touch-callout:default;-webkit-user-select:text;user-select:text;caret-color:#008dce
+}
+#app input::placeholder,#app textarea::placeholder{opacity:1;font-size:14px}
+#app .price-field input::placeholder{font-size:22px}
+#app input[type=search]::-webkit-search-cancel-button{display:none}
+#app .search-box input{border-radius:0}
+#app .qq-field input::placeholder{font-size:13px}
+#app .hero-money,#app .price,#app .metric b{font-variant-numeric:tabular-nums}
+#app .sheet-body,.photo-rail,.scroll-x{-webkit-overflow-scrolling:touch}
+.sheet-body{min-height:0}
+.ios-notice{margin-bottom:18px}
+.glass-nav{margin-bottom:7px}
+#dock:has(.glass-nav)::before{content:"";position:absolute;inset:-18px 0 0;background:linear-gradient(to bottom,transparent,#f2f7fc 89%);pointer-events:none}
+.glass-nav,.action-bar{background:rgba(253,254,255,.962);box-shadow:0 5px 25px rgba(22,81,118,.15),inset 0 1px 2px white}
+#dock .glass-nav .nav-item:not(.chosen){color:#586f89}
+#dock .glass-nav .nav-item.chosen{color:#007ebd}
+.action-bar{padding-bottom:10px}
+.glass-nav .nav-item{min-height:48px}
+.sheet .option,.sheet .choice{min-height:44px}
+#zoomArea{touch-action:none}
+@media(max-height:500px){
+  .sheet-ip-picker,.sheet-qq{height:96%}
+  #app .sheet-body{padding-bottom:12px}
+  .glass-nav{min-height:54px}
+  .action-bar{padding-bottom:6px}
+}
+@media(max-width:370px){
+  .time-chip{padding:0 9px}
+  #app .qq-field input::placeholder,#app .custom-line input::placeholder{font-size:12px}
+}
+@media(prefers-reduced-transparency:reduce){
+  .glass,.glass-nav,.sheet,.action-bar{background:#fcfeff!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
+/* WebKit can retain a wider offscreen IP row after a rotation or when
+   a confirmation sheet makes the list inert. Reflow those rows normally. */
+.ip-row,.ip-data,.ip-data>.ell{min-width:0;max-width:100%}
+.ip-data{flex:1 1 0%;overflow:hidden}
+.library .ip-rows>.ip-row{content-visibility:visible;contain-intrinsic-block-size:none}

@@ -1,0 +1,42 @@
+:root{--visual:100vh;--vvtop:0px;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+@supports(height:100dvh){:root{--visual:100dvh}}
+body{position:fixed;top:var(--vvtop);inset-inline:0;height:var(--visual);padding:var(--safe-top) env(safe-area-inset-right,0px) var(--safe-bottom) env(safe-area-inset-left,0px)}
+button:focus-visible,a:focus-visible{outline:3px solid #168ccc;outline-offset:3px}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#app{height:100%;width:100%}
+#app .local-badge{min-height:36px;max-width:67%;text-align:left}
+.welcome-shell .local-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:#22bb9b}
+.welcome-shell .local-badge svg{display:none}
+.pwa-hint,.install-face,.file-card{display:flex;align-items:center;text-align:left;gap:12px}
+.pwa-hint{padding:12px 15px;margin:12px 0 1px;color:#087db8;border:1px solid #fff;border-radius:20px;background:linear-gradient(116deg,#fff9,#e3f7ffbd);width:100%;box-shadow:0 2px 12px #537d9f08}
+.pwa-hint>span,.file-card>span,.install-face>div{display:flex;flex:1;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.pwa-hint b{font-size:14px;color:#096ea3}
+.pwa-hint small,.install-face small,.file-card small{font-size:12px;color:#526e87}
+.install-face{margin:4px 0 20px;gap:14px}
+.install-face img{width:54px;height:54px;border-radius:14px;box-shadow:0 8px 20px #2ba9df26}
+.install-face b{font-size:19px;color:var(--strong)}
+.platforms{display:flex;padding:4px;border-radius:16px;gap:3px;background:#e6f2f9}
+.platforms button{min-height:38px;flex:1;font-size:14px;border-radius:12px;color:#58738c;font-weight:600}
+.platforms .selected{background:white;box-shadow:0 3px 10px #2d88a915;color:#0479b2}
+.install-steps{list-style:none;margin:20px 0 16px}
+.install-steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.6;margin:14px 0}
+.install-steps i{display:grid;place-items:center;font-size:13px;font-style:normal;color:#0877af;font-weight:650;background:#dff2ff;border-radius:50%;width:24px;height:24px;flex:none}
+.pwa-alert,.pwa-note,.pwa-block p{font-size:14px;color:#4f6981;line-height:1.75;margin:12px 0 19px}
+.pwa-alert{border-radius:16px;background:#eaf5fc;padding:11px 14px;font-size:13px;color:#486983}
+.pwa-info>.pwa-hint{margin:0 0 16px}
+.pwa-block{padding:16px;border:1px solid #dfeef8;background:#ffffffb8;border-radius:20px;margin:0 0 12px}
+.pwa-block:last-child{margin-bottom:0}
+.pwa-block strong{display:flex;gap:9px;align-items:center;color:#174c73;font-size:16px}
+.pwa-block strong svg{color:#138ec5}
+.pwa-block p{margin:9px 0 0}
+.pwa-block .wide,.pwa-alt{margin-top:14px}
+.file-card{padding:17px;border-radius:19px;background:#ebf6ff;color:#0877ab}
+.file-card b{color:#213e5a}
+.sheet-pwa-install .primary,.sheet-pwa-save .primary,.sheet-pwa-info .primary{min-height:49px}
+#stale:not(:empty){position:absolute;top:8px;left:12px;right:12px;border-radius:16px;box-shadow:var(--card-shadow);padding:12px 15px;display:flex;align-items:center;gap:10px;line-height:1.55;background:#fff4d9;color:#81551e;font-size:13px;z-index:85}
+#stale>span{flex:1}
+#stale button{color:#004c84;padding:8px 4px;font-weight:600;flex:none}
+@media(min-width:800px){#app{max-width:760px}body{background-image:radial-gradient(ellipse at top left,#ccf6ff,#f1f8ff 52%),linear-gradient(#eef9ff,#f2f9ff)}}
+@media(max-height:760px){.welcome-shell .welcome-art{height:clamp(106px,20vh,154px)}.welcome-head{min-height:57px}.welcome-shell .identity-panel{padding:16px;margin-top:18px}.pwa-hint{padding:10px 14px}.welcome-shell .plain-sample{min-height:42px;margin-top:6px}.welcome-shell .welcome-footer{margin-top:3px}}
+@media(max-height:530px){.welcome-shell .welcome-art{display:none}.welcome-center h1{font-size:23px}.welcome-shell .welcome-lead{margin-top:0}.welcome-shell .identity-panel{margin:9px 0 2px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}

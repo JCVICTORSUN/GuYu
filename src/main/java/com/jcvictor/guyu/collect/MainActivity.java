@@ -38,6 +38,7 @@ public final class MainActivity extends Activity {
     private static final int PRIVACY_VERSION=2;
     private static final ExecutorService UPDATE_IO=ReleaseUpdate.IO;
     private ReleaseUpdate updater;
+    private Support support;
     private WebView web;
     private int requestId=-1;
     private boolean uiReady;
@@ -77,6 +78,7 @@ public final class MainActivity extends Activity {
         super.onCreate(saved);
         settings=getSharedPreferences("guyu",MODE_PRIVATE);
         updater=new ReleaseUpdate(this);
+        support=new Support(settings,PRIVACY_VERSION);
         if(saved==null)shortcut=launchAction(getIntent());
         SafeFrame frame=new SafeFrame();
         try { web=new WebView(this); }
@@ -168,7 +170,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume(){
         super.onResume();
         if(web!=null&&uiReady&&!closed)web.evaluateJavascript(
-            "window.guyuForeground && window.guyuForeground()",null);
+            "window.guyuForeground && window.guyuForeground();window.guyuSupportResume && window.guyuSupportResume()",null);
     }
     @Override protected void onPause() {
         if(web!=null)web.evaluateJavascript("window.flushDraft && window.flushDraft()",null);
@@ -270,7 +272,7 @@ public final class MainActivity extends Activity {
                     }
                     if("consent".equals(op)) {
                         boolean allow=args.getBoolean("allow");
-                        Ledger.require(settings.edit().putInt("privacy",allow?PRIVACY_VERSION:0).commit(),"未能保存隐私选择，请重试");
+                        support.consent(allow,args.optBoolean("stats",false));
                         if(!allow){
                             ledger=null;shortcut="";recoveredDraft=null;uiReady=false;
                             UPDATE_IO.execute(()->{try{updater.withdraw();}catch(Exception ignored){}});
@@ -279,6 +281,17 @@ public final class MainActivity extends Activity {
                         return;
                     }
                     Ledger.require(accepted(),"请先查看隐私政策");
+                    if("supportLocal".equals(op)){
+                        reply(id,support.local(args),null);return;
+                    }
+                    if("supportNetwork".equals(op)){
+                        Support.NET.execute(()->{
+                            if(closed)return;
+                            try{reply(id,support.send(args),null);}
+                            catch(Exception e){error(id,e,"暂时无法连接谷屿，请稍后重试");}
+                        });
+                        return;
+                    }
                     if(op.startsWith("update")){
                         UPDATE_IO.execute(()->{
                             try{
@@ -318,7 +331,7 @@ public final class MainActivity extends Activity {
                         }
                         case "guided":
                             Ledger.require(!settings.getString("nickname","").isEmpty(),"请先填写用户名");
-                            Ledger.require(settings.edit().putBoolean("guided",true).commit(),"未能保存引导进度，请重试");
+                            support.finishGuide();
                             break;
                         case "prefs":
                             settings.edit().putString("layout","list".equals(args.optString("layout"))?"list":"grid")

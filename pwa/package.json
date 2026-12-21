@@ -1,0 +1,21 @@
+{
+  "name": "guyu-local-pwa",
+  "version": "1.4.0",
+  "private": true,
+  "description": "谷屿 · 本地谷子收藏手账",
+  "author": "JCVICTOR",
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "start": "node tools/serve.cjs",
+    "test": "node tests/model.cjs && node tests/payments.cjs && node tests/collection.cjs && node tests/trade-model.cjs && node tests/flows.cjs && node tests/directions.cjs && node tests/fee.cjs && node tests/layout.cjs && node tests/ip-manager.cjs && node tests/resale.cjs && node tests/offline.cjs && node tests/update.cjs",
+    "test:online": "node tests/online.cjs",
+    "test:transfer": "node tests/transfer.cjs",
+    "pack:site": "node tools/package-site.cjs",
+    "test:upgrade": "node tests/upgrade.cjs"
+  },
+  "devDependencies": {
+    "jszip": "3.10.1",
+    "playwright": "1.62.1",
+    "sharp": "0.35.6"
+  }
+}

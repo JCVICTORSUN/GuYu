@@ -1,12 +1,12 @@
 # 谷屿 v1.3.0 使用指南
 
-[返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/Guyu-1.3.0-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
+[返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.4.0/Guyu-1.4.0-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
 
 谷屿是一款支持 Android 和 iPhone 网页版的本地收藏手账。用它记下买了什么、花了多少钱，还有哪些周边没到货。
 
 ## 开始使用
 
-在 Android 9 或更高版本的手机上下载 `Guyu-1.3.0-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.3.0)和[文件校验值](BUILD.md)，按系统提示安装。
+在 Android 9 或更高版本的手机上下载 `Guyu-1.3.0-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.4.0)和[文件校验值](BUILD.md)，按系统提示安装。
 
 iPhone 请用 Safari 打开[谷屿](https://guyu.jcvictor.com/)，分享 → 添加到主屏幕，再从图标进入。首次联网加载完成后可以离线记账。浏览器与主屏幕可能有各自的存储，请先备份再切换。
 
@@ -19,6 +19,10 @@ iPhone 请用 Safari 打开[谷屿](https://guyu.jcvictor.com/)，分享 → 添
 </p>
 
 想先熟悉界面，可以在首页点「看示例」。示例只读，点「退出示例」回到自己的收藏。实物示例只供浏览，退出后不会写入自己的收藏。操作演示中的交易使用测试数据。
+
+## 反馈、回复与可选统计
+
+在「我的」里提交建议、问题或好用之处。发送失败会保留文字，可在原设备手动重试。每条反馈有独立回执，可查看处理状态和开发者回复。首次打开统计默认关闭，只有主动勾选后才会在完成引导进入首页时发送一次平台、版本和随机去重码。收藏、照片、金额和用户名不会上传。
 
 ## 角色、预售和更新
 
