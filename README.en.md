@@ -13,7 +13,7 @@
 
 <p align="center">
   <img src="docs/assets/android.svg" height="24" alt="Android 9+">
-  <img src="docs/assets/version.svg" height="24" alt="APK 1004 KB">
+  <img src="docs/assets/version.svg" height="24" alt="APK 1016 KB">
   <img src="docs/assets/en-local.svg" height="24" alt="Offline · No login">
 </p>
 
@@ -84,6 +84,6 @@ Under 我的, choose 备份到本地 to export a ZIP that includes your images. 
 
 When upgrading from an earlier public release, make a backup and install the official APK over the existing app. Keep the existing installation in place.
 
-[Download Guyu-1.3.0-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.4.0/Guyu-1.4.0-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/SHA256SUMS.txt) · [Build guide](BUILD.md) · [Gallery](GALLERY.md) · [Notices](NOTICE.md)
+[Download Guyu-1.4.0-Android.apk](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.4.0/Guyu-1.4.0-Android.apk) · [SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.4.0/SHA256SUMS.txt) · [Build guide](BUILD.md) · [Gallery](GALLERY.md) · [Notices](NOTICE.md)
 
 Developed by **JCVICTOR**. [Report an issue](https://github.com/JCVICTORSUN/GuYu/issues) or [contact the developer](mailto:jcvictorsun@protonmail.com). Please remove personal data before sharing screenshots.

@@ -1,4 +1,4 @@
-# 谷屿 v1.3.0 使用指南
+# 谷屿 v1.4.0 使用指南
 
 [返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.4.0/Guyu-1.4.0-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
 
@@ -6,7 +6,7 @@
 
 ## 开始使用
 
-在 Android 9 或更高版本的手机上下载 `Guyu-1.3.0-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.4.0)和[文件校验值](BUILD.md)，按系统提示安装。
+在 Android 9 或更高版本的手机上下载 `Guyu-1.4.0-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.4.0)和[文件校验值](BUILD.md)，按系统提示安装。
 
 iPhone 请用 Safari 打开[谷屿](https://guyu.jcvictor.com/)，分享 → 添加到主屏幕，再从图标进入。首次联网加载完成后可以离线记账。浏览器与主屏幕可能有各自的存储，请先备份再切换。
 

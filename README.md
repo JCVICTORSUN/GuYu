@@ -16,6 +16,7 @@
 - **隐私文本更新。** 明确收藏、照片、金额和用户名不会上传。下载量按完整 APK 传输次数汇总，重复下载会重复计数。
 
 <p align="center"><a href="docs/assets/v1.4.0/feedback.png"><img src="docs/assets/v1.4.0/feedback.png" width="24%" alt="反馈与建议"></a> <a href="docs/assets/v1.4.0/reply.png"><img src="docs/assets/v1.4.0/reply.png" width="24%" alt="反馈详情与回复"></a> <a href="docs/assets/v1.4.0/privacy.png"><img src="docs/assets/v1.4.0/privacy.png" width="24%" alt="更新后的隐私政策"></a> <a href="docs/assets/v1.4.0/profile.png"><img src="docs/assets/v1.4.0/profile.png" width="24%" alt="我的页面入口"></a></p>
+
 ## v1.3.0 · 按角色找谷，定金和尾款分开记
 
 - **想看某个角色的收藏？** 进 IP 详情直接点角色，或者在首页筛选。以前没填的角色可以多选补上，也能批量换 IP。
@@ -45,7 +46,7 @@
 
 ## 安装、升级和换机
 
-**Android 9 及以上**　[官网下载页](https://guyu.jcvictor.com/releases/) · [GitHub 安装包](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.4.0/Guyu-1.4.0-Android.apk) · [核对 SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.3.0/SHA256SUMS.txt)。旧公开版请先导出 ZIP，再直接覆盖安装，保留原应用。
+**Android 9 及以上**　[官网下载页](https://guyu.jcvictor.com/releases/) · [GitHub 安装包](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.4.0/Guyu-1.4.0-Android.apk) · [核对 SHA-256](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.4.0/SHA256SUMS.txt)。旧公开版请先导出 ZIP，再直接覆盖安装，保留原应用。
 
 **iPhone**　用 Safari 打开[谷屿网页版](https://guyu.jcvictor.com/)，从分享菜单「添加到主屏幕」，再从桌面图标打开。首次联网加载后可以离线记账。
 
@@ -56,7 +57,8 @@
 
 | 版本 | 这次更新了什么 | 这一版的资料 |
 | --- | --- | --- |
-| [v1.3.0](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.4.0) | 角色筛选、批量整理、预售分期与双端更新 | [看图](docs/assets/v1.3.0/) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.3.0) |
+| [v1.4.0](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.4.0) | 反馈、开发者回复、可选首次打开统计与隐私说明 | [看图](docs/assets/v1.4.0/) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.4.0) |
+| [v1.3.0](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.3.0) | 角色筛选、批量整理、预售分期与双端更新 | [看图](docs/assets/v1.3.0/) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.3.0) |
 | [v1.2.3](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.3) | 横向切页更轻松，减少斜滑误触 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.3/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.3) |
 | [v1.2.2](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.2) | 长按整理 IP，单选改名、多选删除 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.2/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.2) |
 | [v1.2.1](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.2.1) | 闲鱼成交手续费自动估算 | [看图](https://github.com/JCVICTORSUN/GuYu/blob/v1.2.1/GALLERY.md) · [源码](https://github.com/JCVICTORSUN/GuYu/tree/v1.2.1) |
