@@ -30,7 +30,7 @@ import org.json.JSONObject;
 final class ReleaseUpdate {
     static final String BASE="https://guyu.jcvictor.com/releases/";
     static final String MIME="application/vnd.android.package-archive";
-    static final int CODE=10;
+    static final int CODE=12;
     static final java.util.concurrent.ScheduledExecutorService IO=
         java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
     private static final long WAIT_MS=6500;

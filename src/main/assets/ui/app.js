@@ -107,7 +107,7 @@ async function applyBackup(undo){
 async function action(act,k,el){
   const p=page(),s=sheet();
   if(S.demo&&!sampleCanRun(act,k))return;
-  if(['feedback','submit-feedback','telemetry-settings'].includes(act)||act.startsWith('support-'))return Telemetry.act(act,k);
+  if(['feedback','submit-feedback'].includes(act)||act.startsWith('support-'))return Telemetry.act(act,k);
   if(act.startsWith('col-'))return Collection.act(act,k);
   if(act.startsWith('update-'))return Updates.act(act);
   if(act==='step-qty'||act.startsWith('res-'))return Resale.action(act,k);

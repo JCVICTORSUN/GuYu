@@ -1,5 +1,6 @@
 'use strict';
 // Anonymous product metrics plus explicitly submitted feedback.
+// Metrics are described in the privacy policy and are sent without a prompt.
 // No account, ledger, photos, search terms, username, IP or hardware ID.
 const Telemetry=(()=>{
   const version='1.4.0',web=typeof GuShell!=='undefined',personal=false;
@@ -72,13 +73,6 @@ const Telemetry=(()=>{
     if(personal)return '';
     return rowLink('MessageCircle','反馈与建议','feedback','提建议、报问题或查看回复','','teal');
   }
-  function privacyRow(){return '';}
-  function settings(s){
-    const msg=s.sent?'本机已完成一次统计，不再发送。':s.pending?'暂未送达，联网后会重试。':'未参与统计。以后打开也不会补记。';
-    return ['首次打开统计',`<div class="feedback-head">${ic('ChartColumn',24)}<div><b>${s.pending?'等待联网':s.sent?'已完成':'未发送'}</b><p>${msg}</p></div></div>
-      <div class="help-copy"><p>只有首次使用时勾选才会发送。内容仅含平台、版本和一次性随机码，用来避免重复计数。服务端按接收日期汇总。</p><p>不读取用户名、照片、金额或收藏。使用反馈功能与此选项无关。</p></div>
-      ${s.pending?btn('support-cancel','取消待发送的统计','outline wide'):btn('close','知道了','primary wide')}`];
-  }
   function compose(s){
     const type=s.category||'idea';
     return ['反馈与建议',`<div class="feedback-head">${ic('MessageCircle',24)}<div><b>想和开发者说点什么？</b><p>提交后，可在这台设备上查看回复。</p></div></div>
@@ -104,7 +98,6 @@ const Telemetry=(()=>{
      ${btn('support-erase','删除这条反馈','link-btn red wide')}`];
   }
   function content(s){
-    if(s.type==='telemetry-settings')return settings(s);
     if(s.type==='support-list')return history(s);
     if(s.type==='support-detail')return detail(s);
     return compose(s);
@@ -128,10 +121,6 @@ const Telemetry=(()=>{
   async function act(act,k){
     if(!ready())return;
     const s=sheet();
-    if(act==='telemetry-settings')return;
-    if(act==='support-cancel'){
-      reset();await local('cancel');closeSheet();toast('已取消待发统计');return;
-    }
     if(act==='feedback')return show({type:act,count:(await local('list')).items.length,category:'idea',text:''});
     if(act==='support-tag'){if(Object.hasOwn(tags,k)){s.category=k;paintSheet();}return;}
     if(act==='support-list')return show({type:act,items:(await local('list')).items});
@@ -175,6 +164,6 @@ const Telemetry=(()=>{
   window.addEventListener('pagehide',endSession);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)endSession();else {firstOpen();startSession();}});
   window.guyuSupportResume=()=>{firstOpen();startSession();};
-  return {choice,firstOpen,startSession,endSession,menu,privacyRow,act,input,content,reset,version,token,personal};
+  return {choice,firstOpen,startSession,endSession,menu,privacyRow:()=>'',act,input,content,reset,version,token,personal};
 })();
 

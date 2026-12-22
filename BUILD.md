@@ -5,7 +5,7 @@
 | 项目 | 值 |
 | --- | --- |
 | 包名 | `com.jcvictor.guyu.collect` |
-| 版本 | 1.3.0 · 构建 10 |
+| 版本 | 1.4.0 · 构建 12 |
 | 最低系统 | Android 9，API 28 |
 | 编译与目标 SDK | Android 36 |
 | 入口 | [MainActivity.java](src/main/java/com/jcvictor/guyu/collect/MainActivity.java) |
@@ -20,7 +20,7 @@
 python build.py
 ```
 
-输出 `build/Guyu-1.3.0-local.apk`。本地开发密钥保存在 `ANDROID_USER_HOME` 指向的目录，未设置时放在 `~/.android/guyu-local.p12`。这是使用公开测试口令的本地开发密钥，只适合测试。请勿用于正式分发。开发包与发布包的签名不同，请用独立的模拟器或测试设备，避免影响已有收藏。
+输出 `build/Guyu-1.4.0-local.apk`。本地开发密钥保存在 `ANDROID_USER_HOME` 指向的目录，未设置时放在 `~/.android/guyu-local.p12`。这是使用公开测试口令的本地开发密钥，只适合测试。请勿用于正式分发。开发包与发布包的签名不同，请用独立的模拟器或测试设备，避免影响已有收藏。
 
 只生成对齐后的未签名包可运行 `python build.py --unsigned`。发布者的签名密钥不在仓库中。
 
@@ -52,7 +52,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\Guyu-1.4.0-Android.apk'
 ```
 
 ```text
-FB47ED17CAF0BFC94E45717BA5918B70431DD5E61891C5B549527C809232DD35
+1AFE951DCFE1D894C5707D2D2EE212BC5E326E78B27236F0C1E999AE4DABEB8A
 ```
 
 还可以用 Android SDK 工具验证 APK 签名。

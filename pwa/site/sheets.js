@@ -20,7 +20,7 @@ function sheetContent(s) {
     case 'own-list':return [ownList[0],infoList(ownList)];
     case 'share-list':return [shareList[0],infoList(shareList)];
     case 'rename':return ['修改用户名',renameForm()];
-    case 'telemetry-settings':case 'feedback':case 'support-list':case 'support-detail':return Telemetry.content(s);
+    case 'feedback':case 'support-list':case 'support-detail':return Telemetry.content(s);
     case 'sort': return ['下单与价格排序',Object.entries(M.SORTS).map(([v,label])=>option('apply-sort',v,label,page().f.sort===v)).join('')];
     case 'ip-sort':return ['IP 排序',Object.entries(ipSorts).map(([v,label])=>option('apply-ip-sort',v,label,page().sort===v)).join('')];
     case 'filter':return ['筛选谷子',filterSheet(s)];
