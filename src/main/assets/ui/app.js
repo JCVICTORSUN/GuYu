@@ -267,7 +267,6 @@ async function action(act,k,el){
 }
 function inputChanged(el) {
   const key=el.dataset.field,v=el.value,s=sheet();
-  if(el.id==='countFirst'&&s?.type==='privacy-start'){s.stats=el.checked;return;}
   if(!key||Telemetry.input(key,v))return;
   if(el.type==='search')el.parentElement.querySelector('.clear')?.classList.toggle('invisible',!v);
   if(Collection.input(key,v))return;

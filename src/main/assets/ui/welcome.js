@@ -85,6 +85,7 @@ function startCollection(){
   if(S.missing)toast(S.missing+' 张图片缺失，请从备份恢复');
   if(S.draft)show('draft');
   Updates.schedule();
+  Telemetry.startSession();
   void Telemetry.firstOpen();
 }
 async function finishGuide(){
@@ -105,7 +106,7 @@ async function openCollection(){
 async function allowLocal(){
   if(S.accepted||sheet()?.type!=='privacy-start')return;
   await task('正在打开',async()=>{
-    await native('consent',{allow:true,stats:!Telemetry.personal&&!!$('#countFirst')?.checked});closeSheet(true);
+    await native('consent',{allow:true});closeSheet(true);
     try{await openCollection();}catch(e){bootError(e);}
   });
 }

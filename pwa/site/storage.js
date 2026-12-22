@@ -149,7 +149,7 @@ const GuStore=(()=>{
         try{
           const local={...saved,allow,version:v};
           if(!allow){delete local.pending;delete local.offer;}
-          else if(changes===null){local.offer=stats&&!saved.finished;}
+          else if(changes===null){local.offer=!saved.finished;}
           if(changes?.guided){
             if(!account.guided&&!saved.finished&&saved.offer){
               local.pending=Telemetry.token();local.firstVersion=Telemetry.version;

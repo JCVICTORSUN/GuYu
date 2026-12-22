@@ -1,15 +1,15 @@
 'use strict';
-// Only one optional first-home event, plus explicitly submitted text.
-// No account, ledger, photos, search terms, device ID or general event API.
+// Anonymous product metrics plus explicitly submitted feedback.
+// No account, ledger, photos, search terms, username, IP or hardware ID.
 const Telemetry=(()=>{
-  const version='1.4.0',web=typeof GuShell!=='undefined',personal=false;
+  const version='1.3.1',web=typeof GuShell!=='undefined',personal=false;
   const tags={idea:'功能建议',bug:'遇到问题',like:'好用之处',other:'其他'};
   const labels={unsent:'待重试',new:'已收到',working:'处理中',done:'已处理',expired:'已清理'};
   const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
-  let busy=false,wait=0,active,delay=12000,session=0;
+  let busy=false,wait=0,active,delay=12000,session=0,sessionId='',sessionAt=0,sessionSent=false;
   const ready=()=>!personal&&S.accepted&&S.ready&&S.guided&&!S.demo;
   function reset(){
-    session++;clearTimeout(wait);active?.abort();delay=12000;
+    endSession();session++;clearTimeout(wait);active?.abort();delay=12000;
   }
   const offline='暂时无法连接谷屿，请稍后重试';
   async function request(op,body){
@@ -18,7 +18,7 @@ const Telemetry=(()=>{
     if(!['https://guyu.jcvictor.com'].includes(location.origin)&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('请在谷屿官网使用此功能');
     if(navigator.onLine===false)throw Error('当前离线，请联网后重试');
     const control=new AbortController(),timeout=setTimeout(()=>control.abort(),10500);
-    if(op==='first-open')active=control;
+    if(op==='first-open'||op==='metric')active=control;
     try{
       const response=await fetch('/api/guyu/v1/'+op,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:control.signal});
@@ -51,18 +51,28 @@ const Telemetry=(()=>{
       }
     }
   }
-  function choice(){
-    if(personal)return '';
-    return `<label class="support-opt"><input type="checkbox" id="countFirst" ${sheet()?.stats?'checked':''}><span><b>参与首次打开统计</b>　选填<br><small>只在首次进入首页时发送一次平台、版本和随机去重码。离线时稍后补发。</small></span></label>`;
+  async function metric(kind,duration=0){
+    if(!ready()||!sessionId)return;
+    try{await request('metric',{id:sessionId,kind,duration,platform:web?'pwa':'android',version});}
+    catch{}
   }
+  function startSession(){
+    if(!ready()||sessionSent)return;
+    sessionId=token();sessionAt=Date.now();sessionSent=false;
+    sessionSent=true;void metric('session_start',0);
+  }
+  function endSession(){
+    if(!sessionId||!sessionAt)return;
+    const seconds=Math.min(3600,Math.max(0,Math.floor((Date.now()-sessionAt)/30000)*30));
+    const id=sessionId;sessionId='';sessionAt=0;sessionSent=false;
+    if(ready())void request('metric',{id,kind:'session_end',duration:seconds,platform:web?'pwa':'android',version}).catch(()=>{});
+  }
+  function choice(){return '';}
   function menu(){
     if(personal)return '';
     return rowLink('MessageCircle','反馈与建议','feedback','提建议、报问题或查看回复','','teal');
   }
-  function privacyRow(){
-    if(personal)return '';
-    return rowLink('ChartColumn','首次打开统计','telemetry-settings','','','grey');
-  }
+  function privacyRow(){return '';}
   function settings(s){
     const msg=s.sent?'本机已完成一次统计，不再发送。':s.pending?'暂未送达，联网后会重试。':'未参与统计。以后打开也不会补记。';
     return ['首次打开统计',`<div class="feedback-head">${ic('ChartColumn',24)}<div><b>${s.pending?'等待联网':s.sent?'已完成':'未发送'}</b><p>${msg}</p></div></div>
@@ -118,7 +128,7 @@ const Telemetry=(()=>{
   async function act(act,k){
     if(!ready())return;
     const s=sheet();
-    if(act==='telemetry-settings')return show({type:act,...await local('event')});
+    if(act==='telemetry-settings')return;
     if(act==='support-cancel'){
       reset();await local('cancel');closeSheet();toast('已取消待发统计');return;
     }
@@ -160,9 +170,11 @@ const Telemetry=(()=>{
     const s=sheet();if(s?.type==='feedback'){s.text=v;$('#fbCount').textContent=v.length+' / 1200';}
     return true;
   }
-  window.addEventListener('online',firstOpen);
-  window.addEventListener('pageshow',firstOpen);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)firstOpen();});
-  window.guyuSupportResume=firstOpen;
-  return {choice,firstOpen,menu,privacyRow,act,input,content,reset,version,token,personal};
+  window.addEventListener('online',()=>{firstOpen();startSession();});
+  window.addEventListener('pageshow',()=>{firstOpen();startSession();});
+  window.addEventListener('pagehide',endSession);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)endSession();else {firstOpen();startSession();}});
+  window.guyuSupportResume=()=>{firstOpen();startSession();};
+  return {choice,firstOpen,startSession,endSession,menu,privacyRow,act,input,content,reset,version,token,personal};
 })();
+

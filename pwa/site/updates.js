@@ -1,7 +1,7 @@
 'use strict';
 // Only signed Android releases and the same-origin PWA worker are update sources.
 const Updates=(()=>{
-  const version='1.4.0',code=10,web=typeof GuShell!=='undefined';
+  const version='1.3.1',code=11,web=typeof GuShell!=='undefined';
   const interval=48*60*60*1000;
   let state={phase:'idle',auto:true,checked:0,defer:0},pending=false,clock,watch,checking=false,serial=0;
   const safe=()=>S?.ready&&S.accepted&&S.guided&&!!S.nickname&&!S.demo;

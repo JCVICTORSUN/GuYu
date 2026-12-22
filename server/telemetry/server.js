@@ -19,6 +19,7 @@ const hash=x=>crypto.createHash('sha256').update(String(x)).digest('hex');
 const validId=x=>/^[a-f0-9]{64}$/.test(String(x||''));
 const validVersion=x=>/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(String(x||''));
 const validPlatform=x=>/^(android|pwa)$/.test(String(x||''));
+const validMetric=x=>/^(session_start|session_end)$/.test(String(x||''));
 const validCategory=x=>/^(idea|bug|like|other)$/.test(String(x||''));
 const same=(a,b)=>{const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&crypto.timingSafeEqual(x,y)};
 const authorized=req=>adminToken.length>=32&&same(req.headers.authorization||'',`Bearer ${adminToken}`);
@@ -39,6 +40,11 @@ const server=http.createServer(async(req,res)=>{
    const x=await readBody(req);if(!validVersion(x.version)||!validPlatform(x.platform))throw Error('bad download');
    append(files.events,{kind:'download',version:String(x.version),platform:String(x.platform),at:new Date().toISOString()});return ok(res);
   }
+  if(req.method==='POST'&&u.pathname==='/api/guyu/v1/metric'){
+   const x=await readBody(req),duration=Number(x.duration||0);
+   if(!validId(x.id)||!validVersion(x.version)||!validPlatform(x.platform)||!validMetric(x.kind)||!Number.isInteger(duration)||duration<0||duration>3600)throw Error('bad metric');
+   append(files.events,{kind:String(x.kind),id:hash(x.id),version:String(x.version),platform:String(x.platform),duration:Math.floor(duration/30)*30,at:new Date().toISOString()});return ok(res);
+  }
   if(req.method==='POST'&&u.pathname==='/api/guyu/v1/feedback'){
    const x=await readBody(req),receipt=String(x.receipt||''),text=String(x.text||'').trim();
    if(!validId(receipt)||!validVersion(x.version)||!validPlatform(x.platform)||!validCategory(x.category)||!text||text.length>1200)throw Error('bad feedback');
@@ -52,7 +58,7 @@ const server=http.createServer(async(req,res)=>{
    const x=await readBody(req);if(!validId(x.receipt))throw Error('bad receipt');const id=hash(x.receipt);append(files.deletions,{id,at:new Date().toISOString()});return ok(res,{removed:read(files.feedback).some(i=>i.id===id)});
   }
   if(u.pathname==='/admin/'||u.pathname==='/admin/index.html'){if(!admin(req,res))return;res.writeHead(200,{'content-type':'text/html; charset=utf-8',...common});return res.end(fs.readFileSync(path.join(root,'admin/index.html')))}
-  if(u.pathname==='/admin/api/summary'){if(!admin(req,res))return;const e=read(files.events),f=read(files.feedback);const out={downloads:e.filter(x=>x.kind==='download').length,firstOpens:new Set(e.filter(x=>x.kind==='first_open').map(x=>x.id)).size,feedbacks:f.length,byVersion:{},byPlatform:{}};for(const x of e){out.byVersion[x.version]=(out.byVersion[x.version]||0)+1;out.byPlatform[x.platform]=(out.byPlatform[x.platform]||0)+1}return ok(res,out)}
+  if(u.pathname==='/admin/api/summary'){if(!admin(req,res))return;const e=read(files.events),f=read(files.feedback);const sessions=e.filter(x=>x.kind==='session_end');const durations=sessions.map(x=>Number(x.duration)||0);const out={downloads:e.filter(x=>x.kind==='download').length,firstOpens:new Set(e.filter(x=>x.kind==='first_open').map(x=>x.id)).size,sessionsStarted:e.filter(x=>x.kind==='session_start').length,sessionsEnded:sessions.length,avgSessionSeconds:durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length):0,feedbacks:f.length,byVersion:{},byPlatform:{}};for(const x of e){out.byVersion[x.version]=(out.byVersion[x.version]||0)+1;out.byPlatform[x.platform]=(out.byPlatform[x.platform]||0)+1}return ok(res,out)}
   if(u.pathname==='/admin/api/feedback'&&req.method==='GET'){if(!admin(req,res))return;return ok(res,{items:read(files.feedback).slice(-200).reverse()})}
   if(u.pathname==='/admin/api/feedback/reply'&&req.method==='POST'){if(!admin(req,res))return;const x=await readBody(req);if(!validId(x.id)||String(x.reply||'').length>4000||!['new','working','done','expired'].includes(x.state))throw Error('bad reply');const a=read(files.feedback),i=a.findIndex(v=>v.id===x.id);if(i<0)return json(res,404,{ok:false});a[i]={...a[i],state:x.state,reply:String(x.reply||''),updatedAt:new Date().toISOString()};fs.writeFileSync(files.feedback,a.map(v=>JSON.stringify(v)).join('\n')+'\n','utf8');return ok(res)}
   return json(res,404,{ok:false});

@@ -272,3 +272,4 @@ const Collection=(()=>{
   return {shortcuts,filters,roleLabel,roleField,paymentHead,planBody,apply,breakdown,batchBar,review,
     sheets,act,input,choice,start,setDate,dateTitle,setRole};
 })();
+

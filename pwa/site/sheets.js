@@ -64,7 +64,7 @@ function sheetContent(s) {
        <h3>怎样看花费？</h3><p>统计只计人民币谷价，不含邮费和手续费。赠品可填 0 元。选择年份或月份后点“看明细”，也可以按 IP 或渠道看排行。旧备份的合购记录每组只计一次。</p>
        <h3>换手机怎么办？</h3><p>先点“我的 → 备份到本地”，再在新设备安装谷屿，选择“从备份恢复”。恢复会替换当前收藏。导出的 CSV 不含图片，不能用于恢复。ZIP 没有加密，请妥善保管。</p>
      </div>`];
-    case 'about':return ['关于谷屿',`<div class="about"><img src="logo.svg" alt=""><h2>谷屿</h2><p>1.4.0 · 网页应用 PWA</p><b>开发者　JCVICTOR</b></div>
+    case 'about':return ['关于谷屿',`<div class="about"><img src="logo.svg" alt=""><h2>谷屿</h2><p>1.3.1 · 网页应用 PWA</p><b>开发者　JCVICTOR</b></div>
       <div class="help-copy"><p>可以离线使用的谷子收藏手账。无需注册或登录。新用户从空白收藏开始，只读示例展示 3 部作品的 9 条实物收藏。界面图标使用 Lucide。</p><p>可用 ZIP 在安卓、iPhone 和电脑之间转移收藏。网页应用没有云同步，建议从桌面或主屏幕图标打开后再开始记账。</p>
       <p>联系开发者<br><span class="contact">${CONTACT}</span></p></div>
       ${btn('update-open',ic('RefreshCw',18)+'软件更新','outline wide')}

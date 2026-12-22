@@ -294,7 +294,7 @@ function meView(){
     ${rowLink('ReceiptText','用户协议','terms')}
     ${rowLink('ListChecks',ownList[0],'own-list','','','purple')}
     ${rowLink('Share2',shareList[0],'share-list','','','teal')}
-    ${rowLink('Info','关于谷屿','about','','','grey','v1.4.0')}
+    ${rowLink('Info','关于谷屿','about','','','grey','v1.3.1')}
   </section>
   <p class="signed">由 JCVICTOR 开发</p>`;
 }

@@ -12,7 +12,7 @@ import org.json.*;
 
 final class Support {
     private static final String ROOT = "https://guyu.jcvictor.com/api/guyu/v1/";
-    private static final String VERSION = "1.4.0";
+    private static final String VERSION = "1.3.1";
     static final ExecutorService NET = Executors.newSingleThreadExecutor();
     private static volatile HttpsURLConnection eventConnection;
     private final SharedPreferences prefs;
@@ -32,7 +32,7 @@ final class Support {
     void consent(boolean allow, boolean stats) throws Exception {
         boolean onboarded = prefs.getBoolean("guided", false);
         SharedPreferences.Editor edit = prefs.edit().putInt("privacy", allow ? policy : 0)
-                .putBoolean("countOffer", allow && stats && !onboarded);
+                .putBoolean("countOffer", allow && !onboarded);
         if (!allow) edit.remove("firstPending");
         Ledger.require(edit.commit(), "未能保存隐私选择，请重试");
         if (!allow) cancelNetwork();
@@ -106,13 +106,19 @@ final class Support {
     JSONObject send(JSONObject arg) throws Exception {
         ensureReady();
         String op=arg.getString("op");
-        boolean event="first-open".equals(op);
+        boolean event="first-open".equals(op),metric="metric".equals(op);
         JSONObject payload=new JSONObject();
         if(event){
             String id=prefs.getString("firstPending","");
             validId(id);
             Ledger.require(id.equals(arg.getString("id")),"待发统计已取消");
             payload.put("id",id).put("version",prefs.getString("firstVersion",VERSION)).put("platform","android");
+        }else if(metric){
+            String id=arg.getString("id"),kind=arg.getString("kind");
+            validId(id); Ledger.require(kind.matches("session_start|session_end"),"统计事件格式不正确");
+            int duration=arg.optInt("duration",0); Ledger.require(duration>=0&&duration<=3600,"统计时长格式不正确");
+            payload.put("id",id).put("kind",kind).put("duration",duration)
+                .put("version",VERSION).put("platform","android");
         }else{
             Ledger.require("feedback".equals(op)||"status".equals(op)||"erase".equals(op),"未知操作");
             String receipt=arg.getString("receipt");
@@ -138,7 +144,7 @@ final class Support {
             c.setRequestProperty("Accept","application/json");
             c.setRequestProperty("User-Agent","GuYu");
             c.setFixedLengthStreamingMode(bytes.length);
-            if(event)eventConnection=c;
+            if(event||metric)eventConnection=c;
             ensureReady();
             if(event)Ledger.require(payload.getString("id").equals(prefs.getString("firstPending","")),"待发统计已取消");
             try(OutputStream out=c.getOutputStream()){out.write(bytes);}
@@ -158,6 +164,7 @@ final class Support {
             }
             ensureReady();
             return result;
-        }finally{if(event)eventConnection=null;c.disconnect();}
+        }finally{if(event||metric)eventConnection=null;c.disconnect();}
     }
 }
+
