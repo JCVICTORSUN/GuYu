@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://guyu.jcvictor.com/releases/"><strong>安卓下载</strong></a>　·　<a href="https://guyu.jcvictor.com/"><strong>iPhone 网页版</strong></a>　·　<a href="README.zh-CN.md">中文图文指南</a>　·　<a href="README.en.md">English</a>　·　<a href="https://github.com/JCVICTORSUN/GuYu/releases">所有发行版</a></p>
 
-<p align="center"><img src="docs/assets/android.svg" height="24" alt="Android 9 及以上"> <img src="docs/assets/local.svg" height="24" alt="本地离线记账 · 无需登录"> <img src="docs/assets/version.svg" height="24" alt="当前公开版 1.3.1"></p>
+<p align="center"><img src="docs/assets/android.svg" height="24" alt="Android 9 及以上"> <img src="docs/assets/local.svg" height="24" alt="本地离线记账 · 无需登录"> <img src="docs/assets/version.svg" height="24" alt="当前公开版 1.4.0"></p>
 
 ## 这是做什么的？
 

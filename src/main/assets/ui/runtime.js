@@ -47,7 +47,7 @@ function activeYears(){
 const statuses=()=>unique([...M.STATUS,...S.active.map(x=>x.status)]);
 const channels=()=>unique([...M.CHANNEL,...S.active.map(x=>x.channel)]);
 const basePage=type=>({
-  home:{type:'home',f:M.defaultFilter(),search:false}, library:{type:'library',q:'',mode:'all',sort:'recent'},
+  home:{type:'home',f:M.defaultFilter(),search:false}, library:{type:'library',q:'',mode:'all',sort:'count'},
   stats:{type:'stats',period:'',ip:'',rank:'ip',allRanks:false}, me:{type:'me'}
 }[type]);
 function avatar(p,key='',size=44) {

@@ -190,6 +190,7 @@ function statsView(p){
   const source=p.ip?S.idx.byIP.get(p.ip)||[]:S.active;
   const rows=M.cashRows(source,p.period);
   const t=M.sum(rows);
+  const trade=M.tradeSummary(source,p.period);
   const yearOptions=activeYears().slice(0,3);
   const year=p.period.slice(0,4);
   if(year && year!=='?' && !yearOptions.includes(year))yearOptions.unshift(year);
@@ -213,6 +214,7 @@ function statsView(p){
    <div class="stats-hints">${ic('Info',14)}<span>按实付日期统计，合购计一次${t.missing?'，':''}${t.missing?btn('stat-list',t.missing+' 条价格待补','tiny-link','missing'):''}</span>
    ${!p.period&&t.undated?btn('stat-list',t.undated+' 条日期待补'+ic('ChevronRight',12),'tiny-link push','undated'):''}</div>
    ${Resale.statsLink(p,source)}
+   ${trade.qty?`<section class="glass sale-summary stats-trade-summary"><div class="sale-summary-top"><span>出谷统计</span><small>按成交日期 · ${trade.qty} 件</small></div><div class="trade-metrics"><span><b>${cash(trade.received)}</b><small>售出实收</small></span><span><b>${trade.paid===null?'待分摊':cash(trade.paid)}</b><small>对应买入成本</small></span><span><b>${trade.delta===null?'待分摊':cash(trade.delta)}</b><small>${trade.delta===null?'净支出待补':trade.delta<0?'净支出':'差额'}</small></span></div></section>`:''}
    ${S.active.length ? summaryChart(p,source)+ranks(p,rows,t) : empty('ChartColumn','还没有花费记录','记下第一笔后，就能按月份、IP 和渠道查看花费。',sampleButton())}
    ${p.ip?btn('stats-reset','返回全部 IP','outline wide'):''}`;
 }
@@ -274,13 +276,12 @@ function meView(){
   </section>
   <h3 class="group-title">数据管理</h3>
   <section class="glass menu-list">
-    ${GuShell.settingsRow()}
     ${rowLink('DatabaseBackup','备份到本地','backup',S.lastBackup?'上次导出于 '+S.lastBackup:'完整记录和图片，换机前请先备份')}
     ${rowLink('FileArchive','从备份恢复','restore','仅支持谷屿导出的 ZIP 文件','','purple')}
     ${S.prior?rowLink('History','恢复前的副本','previous','可撤回上一次恢复或清理副本','','peach'):''}
     ${rowLink('FileSpreadsheet','导出表格明细','export-csv','可用 Excel 打开，不包含图片','','teal')}
   </section>
-  <p class="local-note">${ic('ShieldCheck',16)}<span>账本只存在当前应用或浏览器。清除网站数据、卸载或设备空间不足可能导致丢失，请定期导出 ZIP。</span></p>
+  <p class="local-note">${ic('ShieldCheck',16)}<span>收藏仅保存在本机。卸载或清除数据会丢失修改，请定期备份并妥善保管。</span></p>
   <section class="glass menu-list">
     ${rowLink('Images','看看示例','sample','仅供浏览，不影响你的收藏','','purple')}
     ${rowLink('BookOpen','新手引导','tour','','','teal')}
@@ -294,7 +295,7 @@ function meView(){
     ${rowLink('ReceiptText','用户协议','terms')}
     ${rowLink('ListChecks',ownList[0],'own-list','','','purple')}
     ${rowLink('Share2',shareList[0],'share-list','','','teal')}
-    ${rowLink('Info','关于谷屿','about','','','grey','v1.3.1')}
+    ${rowLink('Info','关于谷屿','about','','','grey','v1.4.0')}
   </section>
   <p class="signed">由 JCVICTOR 开发</p>`;
 }

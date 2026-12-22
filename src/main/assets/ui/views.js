@@ -190,6 +190,7 @@ function statsView(p){
   const source=p.ip?S.idx.byIP.get(p.ip)||[]:S.active;
   const rows=M.cashRows(source,p.period);
   const t=M.sum(rows);
+  const trade=M.tradeSummary(source,p.period);
   const yearOptions=activeYears().slice(0,3);
   const year=p.period.slice(0,4);
   if(year && year!=='?' && !yearOptions.includes(year))yearOptions.unshift(year);
@@ -213,6 +214,7 @@ function statsView(p){
    <div class="stats-hints">${ic('Info',14)}<span>按实付日期统计，合购计一次${t.missing?'，':''}${t.missing?btn('stat-list',t.missing+' 条价格待补','tiny-link','missing'):''}</span>
    ${!p.period&&t.undated?btn('stat-list',t.undated+' 条日期待补'+ic('ChevronRight',12),'tiny-link push','undated'):''}</div>
    ${Resale.statsLink(p,source)}
+   ${trade.qty?`<section class="glass sale-summary stats-trade-summary"><div class="sale-summary-top"><span>出谷统计</span><small>按成交日期 · ${trade.qty} 件</small></div><div class="trade-metrics"><span><b>${cash(trade.received)}</b><small>售出实收</small></span><span><b>${trade.paid===null?'待分摊':cash(trade.paid)}</b><small>对应买入成本</small></span><span><b>${trade.delta===null?'待分摊':cash(trade.delta)}</b><small>${trade.delta===null?'净支出待补':trade.delta<0?'净支出':'差额'}</small></span></div></section>`:''}
    ${S.active.length ? summaryChart(p,source)+ranks(p,rows,t) : empty('ChartColumn','还没有花费记录','记下第一笔后，就能按月份、IP 和渠道查看花费。',sampleButton())}
    ${p.ip?btn('stats-reset','返回全部 IP','outline wide'):''}`;
 }
@@ -293,7 +295,7 @@ function meView(){
     ${rowLink('ReceiptText','用户协议','terms')}
     ${rowLink('ListChecks',ownList[0],'own-list','','','purple')}
     ${rowLink('Share2',shareList[0],'share-list','','','teal')}
-    ${rowLink('Info','关于谷屿','about','','','grey','v1.3.1')}
+    ${rowLink('Info','关于谷屿','about','','','grey','v1.4.0')}
   </section>
   <p class="signed">由 JCVICTOR 开发</p>`;
 }

@@ -12,7 +12,7 @@ import org.json.*;
 
 final class Support {
     private static final String ROOT = "https://guyu.jcvictor.com/api/guyu/v1/";
-    private static final String VERSION = "1.3.1";
+    private static final String VERSION = "1.4.0";
     static final ExecutorService NET = Executors.newSingleThreadExecutor();
     private static volatile HttpsURLConnection eventConnection;
     private final SharedPreferences prefs;

@@ -2,7 +2,7 @@
 // Anonymous product metrics plus explicitly submitted feedback.
 // No account, ledger, photos, search terms, username, IP or hardware ID.
 const Telemetry=(()=>{
-  const version='1.3.1',web=typeof GuShell!=='undefined',personal=false;
+  const version='1.4.0',web=typeof GuShell!=='undefined',personal=false;
   const tags={idea:'功能建议',bug:'遇到问题',like:'好用之处',other:'其他'};
   const labels={unsent:'待重试',new:'已收到',working:'处理中',done:'已处理',expired:'已清理'};
   const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');

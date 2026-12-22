@@ -17,7 +17,8 @@ const shortDate=(day,full=false)=>day?(full?day.replaceAll('-','.'):day.slice(2)
 const shortStatus=x=>M.owing(x)?'待补尾款':x.status||'待确认';
 const statusText=(s)=>s==='?'?'待确认':s;
 const channelText=(s)=>s==='?'?'未填渠道':s;
-const pathImg=(key,alt,cls='',full=false,eager=false)=>key?`<img class="${cls}" alt="${h(alt)}" draggable="false" loading="${eager?'eager':'lazy'}" decoding="async" ${S.demo?'src="'+samplePath(key)+'"':'data-local-pic="'+h(key)+'" data-original="'+(full?1:0)+'"'}>`:'';
+const fileImg=(v,full=false)=>S.demo ? samplePath(v) : `/${full?'p':'t'}/${v}.webp`;
+const pathImg=(key,alt,cls='',full=false,eager=false)=>key?`<img class="${cls}" alt="${h(alt)}" draggable="false" loading="${eager?'eager':'lazy'}" decoding="async" src="${fileImg(key,full)}">`:'';
 function blankSession(){return {
  demo:false,nickname:"",guided:false,accepted:false,shortcut:"",missing:0,
  db:null,idx:null,rev:'',active:[],hidden:false,layout:'grid',lastBackup:'',prior:false,draft:null,
@@ -46,7 +47,7 @@ function activeYears(){
 const statuses=()=>unique([...M.STATUS,...S.active.map(x=>x.status)]);
 const channels=()=>unique([...M.CHANNEL,...S.active.map(x=>x.channel)]);
 const basePage=type=>({
-  home:{type:'home',f:M.defaultFilter(),search:false}, library:{type:'library',q:'',mode:'all',sort:'recent'},
+  home:{type:'home',f:M.defaultFilter(),search:false}, library:{type:'library',q:'',mode:'all',sort:'count'},
   stats:{type:'stats',period:'',ip:'',rank:'ip',allRanks:false}, me:{type:'me'}
 }[type]);
 function avatar(p,key='',size=44) {
@@ -223,7 +224,6 @@ function render(y=main.scrollTop,entry='') {
   syncJump();
   Pager.sync();
   Motion.reveal(main,entry);
-  GuShell.sync();
 }
 function syncJump(){
   const el=$('#jump');
