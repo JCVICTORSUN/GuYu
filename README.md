@@ -36,9 +36,12 @@
 
 ## 安装与备份
 
-**Android 9 及以上**　[官网下载页](https://guyu.jcvictor.com/releases/) · [GitHub 发行版](https://github.com/JCVICTORSUN/GuYu/releases)。安装新版本前建议先在「我的」导出 ZIP，覆盖安装会保留本机数据。
+**Android 9 及以上**　
+[官网下载页](https://guyu.jcvictor.com/releases/) · [GitHub 发行版](https://github.com/JCVICTORSUN/GuYu/releases)。
+安装新版本前建议先在「我的」导出 ZIP，覆盖安装会保留本机数据。
 
-**iPhone**　用 Safari 打开[谷屿网页版](https://guyu.jcvictor.com/)，从分享菜单选择「添加到主屏幕」。首次联网加载后可以离线记账，网站更新会随网页应用缓存更新。
+**iPhone**　
+用 Safari 打开[谷屿网页版](https://guyu.jcvictor.com/)，从分享菜单选择「添加到主屏幕」。首次联网加载后可以离线记账，网站更新会随网页应用缓存更新。
 
 > [!IMPORTANT]
 > 账本和照片只保存在当前应用或浏览器。清除数据、卸载、换机或更换浏览器前，请导出完整 ZIP 并妥善保管。ZIP 未加密，CSV 只含文字明细。
