@@ -1,8 +1,20 @@
 # GuYu · A local anime-merch journal
 
-<p align="center"><img src="docs/assets/promo.png" width="760" alt="GuYu core features and download entry points"></p>
+<p align="center"><strong>Android and iPhone (PWA) · No registration · Record purchases offline after setup</strong></p>
+
+<p align="center"><img src="docs/assets/promo.png" width="410" alt="GuYu core features and download entry points"></p>
 
 GuYu helps anime-merch collectors record purchases, photos, IPs, roles, channels, order dates, arrival status, deposits, balances and resales in one local journal. The public build starts with an empty ledger. Photos, amounts and collection data stay on the current device by default.
+
+<p align="center">
+  <a href="docs/assets/v1.4.1/01-home.png"><img src="docs/assets/v1.4.1/01-home.png" width="31%" alt="Home"></a>　
+  <a href="docs/assets/v1.4.1/02-library.png"><img src="docs/assets/v1.4.1/02-library.png" width="31%" alt="Library"></a>
+</p>
+
+<p align="center">
+  <a href="docs/assets/v1.4.1/03-stats.png"><img src="docs/assets/v1.4.1/03-stats.png" width="31%" alt="Stats"></a>　
+  <a href="docs/assets/v1.4.1/04-sold.png"><img src="docs/assets/v1.4.1/04-sold.png" width="31%" alt="Sold"></a>
+</p>
 
 ## Features
 
@@ -15,6 +27,7 @@ GuYu helps anime-merch collectors record purchases, photos, IPs, roles, channels
 - ☑ Deposit and balance tracking
 - ☑ Resale listings, sales and multi-platform records
 - ☑ Xianyu fee estimate, sale proceeds and net outlay
+- ☑ Profit or loss per sale, shared purchase costs and monthly resale charts
 - ☑ ZIP backup/restore and CSV export
 - ☑ Offline PWA and Android in-app update
 - ☑ Swipe navigation, lightweight motion and developer feedback

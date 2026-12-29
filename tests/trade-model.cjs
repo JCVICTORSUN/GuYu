@@ -70,7 +70,9 @@ assert.equal(M.tradeSummary([gift]).delta,-875);
 const csv=M.tradeCsv(db(gift));
 assert.ok(csv.includes('"待卖"')===false&&csv.includes('"已售"')&&csv.includes('"\'  =1+2"')&&csv.includes('"\'＠someone"')&&csv.includes('"-8.75"'));
 assert.equal(M.tradeSummary([{...gift,deleted:1}]).qty,0);
-for(const unknown of [{...gift,group:'shared'},{...gift,fen:null}]){
+const assigned=M.tradeSummary([{...gift,group:'shared'}]);
+assert.equal(assigned.paid,0);assert.equal(assigned.delta,-875);assert.equal(assigned.estimated,1);
+for(const unknown of [{...gift,group:'shared',fen:null},{...gift,fen:null}]){
  const t=M.tradeSummary([unknown]);assert.equal(t.delta,null);assert.equal(t.paid,null);assert.equal(t.received,-875);
 }
 const thirds=make(3);

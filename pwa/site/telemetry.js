@@ -3,14 +3,14 @@
 // Metrics are described in the privacy policy and are sent without a prompt.
 // No account, ledger, photos, search terms, username, IP or hardware ID.
 const Telemetry=(()=>{
-  const version='1.4.0',web=typeof GuShell!=='undefined',personal=false;
+  const version='1.4.1',web=typeof GuShell!=='undefined',personal=false;
   const tags={idea:'功能建议',bug:'遇到问题',like:'好用之处',other:'其他'};
   const labels={unsent:'待重试',new:'已收到',working:'处理中',done:'已处理',expired:'已清理'};
   const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
-  let busy=false,wait=0,active,delay=12000,session=0,sessionId='',sessionAt=0,sessionSent=false;
+  let busy=false,wait=0,active,delay=12000,session=0;
   const ready=()=>!personal&&S.accepted&&S.ready&&S.guided&&!S.demo;
   function reset(){
-    endSession();session++;clearTimeout(wait);active?.abort();delay=12000;
+    WebClock.set(false);session++;clearTimeout(wait);active?.abort();delay=12000;
   }
   const offline='暂时无法连接谷屿，请稍后重试';
   async function request(op,body){
@@ -19,7 +19,7 @@ const Telemetry=(()=>{
     if(!['https://guyu.jcvictor.com'].includes(location.origin)&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname))throw Error('请在谷屿官网使用此功能');
     if(navigator.onLine===false)throw Error('当前离线，请联网后重试');
     const control=new AbortController(),timeout=setTimeout(()=>control.abort(),10500);
-    if(op==='first-open'||op==='metric')active=control;
+    if(op==='first-open')active=control;
     try{
       const response=await fetch('/api/guyu/v1/'+op,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:control.signal});
@@ -52,22 +52,8 @@ const Telemetry=(()=>{
       }
     }
   }
-  async function metric(kind,duration=0){
-    if(!ready()||!sessionId)return;
-    try{await request('metric',{id:sessionId,kind,duration,platform:web?'pwa':'android',version});}
-    catch{}
-  }
-  function startSession(){
-    if(!ready()||sessionSent)return;
-    sessionId=token();sessionAt=Date.now();sessionSent=false;
-    sessionSent=true;void metric('session_start',0);
-  }
-  function endSession(){
-    if(!sessionId||!sessionAt)return;
-    const seconds=Math.min(3600,Math.max(0,Math.floor((Date.now()-sessionAt)/30000)*30));
-    const id=sessionId;sessionId='';sessionAt=0;sessionSent=false;
-    if(ready())void request('metric',{id,kind:'session_end',duration:seconds,platform:web?'pwa':'android',version}).catch(()=>{});
-  }
+  function startSession(){WebClock.start();}
+  function endSession(){WebClock.stop();}
   function choice(){return '';}
   function menu(){
     if(personal)return '';
@@ -98,6 +84,7 @@ const Telemetry=(()=>{
      ${btn('support-erase','删除这条反馈','link-btn red wide')}`];
   }
   function content(s){
+    if(s.type==='support-time')return UsageSheet.content(s);
     if(s.type==='support-list')return history(s);
     if(s.type==='support-detail')return detail(s);
     return compose(s);
@@ -120,6 +107,7 @@ const Telemetry=(()=>{
   }
   async function act(act,k){
     if(!ready())return;
+    if(['support-time','support-switch','support-retry'].includes(act))return UsageSheet.act(act);
     const s=sheet();
     if(act==='feedback')return show({type:act,count:(await local('list')).items.length,category:'idea',text:''});
     if(act==='support-tag'){if(Object.hasOwn(tags,k)){s.category=k;paintSheet();}return;}
@@ -164,6 +152,215 @@ const Telemetry=(()=>{
   window.addEventListener('pagehide',endSession);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)endSession();else {firstOpen();startSession();}});
   window.guyuSupportResume=()=>{firstOpen();startSession();};
-  return {choice,firstOpen,startSession,endSession,menu,privacyRow:()=>'',act,input,content,reset,version,token,personal};
+  return {choice,firstOpen,startSession,endSession,menu,privacyRow:()=>UsageSheet.menu(),act,input,content,reset,version,token,personal};
 })();
 
+
+// Timings are kept outside the ledger. Each event has its own storage key so
+// separate windows cannot overwrite another window's pending observations.
+const WebClock=(()=>{
+  const prefix='guyu.time.v1.',flag=prefix+'enabled',slot=prefix+'event.',receipt=prefix+'receipt',sample=prefix+'checkpoint';
+  const pending=new Map(),inflight=new Map();
+  let allowed=true,active=null,started=0,lastMs=-1,sentMs=-1,sentAt=0,retry=0,checkpoint=0,epoch=0,delay=5000,opened=false;
+  const safe=(fn,fallback=null)=>{try{return fn();}catch{return fallback;}};
+  const get=k=>safe(()=>localStorage.getItem(k));
+  const save=(k,v)=>safe(()=>localStorage.setItem(k,v));
+  const del=k=>safe(()=>localStorage.removeItem(k));
+  const valid=e=>e&&typeof e.id==='string'&&/^[a-f0-9]{64}$/.test(e.id)&&
+    ['session_start','session_end'].includes(e.kind)&&Number.isSafeInteger(e.durationMs)&&e.durationMs>=0&&
+    (e.kind!=='session_start'||e.durationMs===0)&&typeof e.version==='string'&&/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(e.version);
+  const event=(id,kind,durationMs=0,version=Telemetry.version)=>({id,kind,durationMs,platform:'pwa',version});
+  const key=e=>slot+e.id+'.'+e.kind;
+  const keys=()=>safe(()=>Object.keys(localStorage).filter(k=>k.startsWith(slot)),[]);
+  const elapsed=()=>active?Math.max(0,Math.round(performance.now()-started)):0;
+  const ready=()=>S.accepted&&S.ready&&S.guided&&!S.demo;
+  const checkpointOff=()=>{clearInterval(checkpoint);checkpoint=0;safe(()=>sessionStorage.removeItem(sample));};
+  function remember(e){
+    const k=key(e);
+    pending.set(k,e);
+    save(k,JSON.stringify(e));
+  }
+  function open(){
+    if(opened)return;
+    opened=true;allowed=get(flag)!=='off';
+    if(!allowed){checkpointOff();return;}
+    const receiptData=safe(()=>JSON.parse(get(receipt)));
+    if(receiptData&&['sentAt','sentMs','lastMs'].every(n=>Number.isSafeInteger(receiptData[n]))){
+      ({sentAt,sentMs,lastMs}=receiptData);
+    }
+    for(const k of keys()){
+      const e=safe(()=>JSON.parse(get(k)));
+      // Explicitly reconstruct the five allowed fields even after a restart.
+      if(valid(e)&&key(e)===k)pending.set(k,event(e.id,e.kind,e.durationMs,e.version));
+      else del(k);
+    }
+    const previous=safe(()=>JSON.parse(sessionStorage.getItem(sample)));
+    if(valid(previous)&&previous.kind==='session_end'&&previous.durationMs>0){
+      remember(event(previous.id,previous.kind,previous.durationMs,previous.version));
+      lastMs=previous.durationMs;
+    }
+    checkpointOff();
+  }
+  function storeStatus(){save(receipt,JSON.stringify({sentAt,sentMs,lastMs}));}
+  function schedule(){
+    if(retry||!pending.size||!active||!allowed||document.hidden)return;
+    retry=setTimeout(()=>{retry=0;flush();},delay);
+    delay=Math.min(300000,delay*3);
+  }
+  async function transmit(k,e){
+    if(inflight.has(k)||!allowed)return;
+    const id=epoch,control=new AbortController();
+    inflight.set(k,control);
+    const tm=setTimeout(()=>control.abort(),11000);
+    let ok=false;
+    try{
+      const r=await fetch('/api/guyu/v1/metric',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(e),credentials:'omit',cache:'no-store',redirect:'error',keepalive:true,
+        referrerPolicy:'no-referrer',signal:control.signal});
+      if(r.ok&&r.headers.get('content-type')?.startsWith('application/json')&&(await r.json()).ok===true&&id===epoch&&allowed){
+        ok=true;pending.delete(k);del(k);delay=5000;
+        if(e.kind==='session_end'){sentAt=Date.now();sentMs=e.durationMs;storeStatus();}
+      }
+    }catch{/* Leave this immutable event in the local retry queue. */}
+    finally{
+      clearTimeout(tm);
+      if(inflight.get(k)===control)inflight.delete(k);
+      if(id===epoch&&pending.size){if(ok&&!retry)flush();else schedule();}
+    }
+  }
+  function flush(){
+    if(!allowed||!pending.size)return;
+    if(location.origin!=='https://guyu.jcvictor.com'&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname))return;
+    if(navigator.onLine===false){schedule();return;}
+    for(const [k,e] of pending){
+      if(inflight.size>=2)break;
+      if(!inflight.has(k))void transmit(k,e);
+    }
+  }
+  function start(){
+    if(!ready()||document.hidden)return;
+    open();
+    if(!allowed)return;
+    clearTimeout(retry);retry=0;
+    if(!active){
+      active=Telemetry.token();started=performance.now();
+      remember(event(active,'session_start'));
+      // If the page disappears without a lifecycle callback, only recover
+      // the most recent measured value. Normal exits use the actual end.
+      checkpoint=setInterval(()=>{
+        if(active&&!document.hidden)safe(()=>sessionStorage.setItem(sample,JSON.stringify(event(active,'session_end',elapsed()))));
+      },5000);
+    }
+    flush();
+  }
+  function stop(){
+    if(!active)return;
+    lastMs=elapsed();
+    const e=event(active,'session_end',lastMs);active=null;
+    clearTimeout(retry);retry=0;checkpointOff();
+    remember(e);storeStatus();flush();
+  }
+  function set(value,sync=false){
+    open();allowed=!!value;
+    if(!sync)save(flag,allowed?'on':'off');
+    if(allowed){start();return;}
+    epoch++;active=null;clearTimeout(retry);retry=0;checkpointOff();
+    for(const c of inflight.values())c.abort();
+    inflight.clear();pending.clear();for(const k of keys())del(k);
+    sentMs=lastMs=-1;sentAt=0;del(receipt);
+  }
+  function status(options={}){
+    if(!ready())throw Error('请先进入收藏');
+    open();if(options.retry)flush();
+    return {enabled:allowed,running:!!active,pending:pending.size,elapsedMs:elapsed(),lastMs,sentAt,sentMs};
+  }
+  window.addEventListener('storage',e=>{
+    if(e.key===flag&&opened)set(e.newValue!=='off',true);
+    else if(e.key?.startsWith(slot)&&e.newValue===null)pending.delete(e.key);
+  });
+  document.addEventListener('freeze',stop);
+  document.addEventListener('resume',start);
+  return {start,stop,set,status};
+})();
+
+'use strict';
+// This sheet reads local counters only. The local timer owns the clock,
+// persisted pending events, fixed destination and transport.
+const UsageSheet=(()=>{
+  const menu=()=>rowLink('Clock','会话计时','support-time','查看本机前台时长和发送状态','','teal');
+  function duration(ms){
+    if(!Number.isSafeInteger(ms)||ms<0)return '暂无';
+    const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=(ms%60000)/1000;
+    return [h?h+' 小时':'',m?m+' 分':'',s||ms===0?s+' 秒':''].filter(Boolean).join(' ');
+  }
+  function when(ms){
+    if(!ms)return '暂无';
+    const d=new Date(ms);
+    const pad=v=>String(v).padStart(2,'0');
+    return pad(d.getMonth()+1)+' 月 '+pad(d.getDate())+' 日 '+[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':');
+  }
+  function rows(t){
+    const list=[['上次前台时长',duration(t.lastMs)],['上次确认的时长',duration(t.sentMs)],
+      ['服务器确认时间',when(t.sentAt)],['待发送事件',t.pending+' 条']];
+    return list.map(([k,v])=>`<div><span>${k}</span><strong>${h(v)}</strong></div>`).join('');
+  }
+  function content(s){
+    const t=s.snapshot;
+    watch(s);
+    return ['会话计时',`<section class="time-banner">
+      <span>${ic('Clock',16)}${t.enabled?'本次前台时长':'已关闭计时'}</span>
+      <strong id="timeNow">${t.enabled?duration(t.elapsedMs):'—'}</strong>
+      <p>${t.enabled?'切到后台时结算，计入 PWA 和总计。':'重新开启后，从当前时刻开始记录。'}</p>
+    </section>
+    ${t.enabled?`<div class="time-list" id="timeRows">${rows(t)}</div>`:''}
+    <p class="time-note">开始和结束各记一条事件，断网可补发。只发送本次随机码、版本、平台、事件类型和时长。账本、金额、用户名和照片都留在本机。</p>
+    ${t.enabled?btn('support-retry',ic('RefreshCw',17)+'刷新并重试待发送事件','outline wide'):''}
+    ${btn('support-switch',t.enabled?'关闭计时':'开启计时',t.enabled?'link-btn wide':'primary wide')}`];
+  }
+  let tick=0;
+  function watch(s){
+    clearTimeout(tick);
+    if(!s.snapshot.enabled)return;
+    tick=setTimeout(async()=>{
+      if(sheet()!==s||!S.accepted)return;
+      if(!document.hidden){
+        try{
+          const t=WebClock.status();
+          if(sheet()!==s||!S.accepted)return;
+          s.snapshot=t;
+          if(!t.enabled){paintSheet();return;}
+          const time=$('#timeNow'),list=$('#timeRows');
+          if(time)time.textContent=duration(t.elapsedMs);
+          if(list)list.innerHTML=rows(t);
+        }catch{/* Do not block collection use if the native sheet was closed. */}
+      }
+      if(sheet()===s)watch(s);
+    },1000);
+  }
+  async function act(action){
+    if(!S.accepted||S.demo)return;
+    const s=sheet();
+    if(action==='support-time'){
+      const snapshot=WebClock.status();
+      if(sheet()!==s||page().type!=='me')return;
+      show({type:'support-time',snapshot});return;
+    }
+    if(s?.type!=='support-time')return;
+    if(action==='support-retry'){
+      const snapshot=WebClock.status({retry:true});
+      if(sheet()!==s)return;
+      s.snapshot=snapshot;paintSheet();
+      toast(snapshot.pending?'已请求重试，请查看确认时间':'没有待发送的事件');return;
+    }
+    if(action==='support-switch'){
+      const change=async enabled=>{
+        WebClock.set(enabled);const snapshot=WebClock.status();
+        if(sheet()!==s)return;
+        s.snapshot=snapshot;paintSheet();
+      };
+      if(s.snapshot.enabled)confirmBox('关闭会话计时？','将停止本次计时，清空本机待发送事件和计时状态。已发送的统计和本机账本不受影响。','关闭计时',()=>change(false));
+      else await change(true);
+    }
+  }
+  return {menu,act,content};
+})();

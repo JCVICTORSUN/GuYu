@@ -190,7 +190,7 @@ function statsView(p){
   const source=p.ip?S.idx.byIP.get(p.ip)||[]:S.active;
   const rows=M.cashRows(source,p.period);
   const t=M.sum(rows);
-  const trade=M.tradeSummary(source,p.period);
+  const trade=M.tradeSummary(source,p.period,S.idx.costs);
   const yearOptions=activeYears().slice(0,3);
   const year=p.period.slice(0,4);
   if(year && year!=='?' && !yearOptions.includes(year))yearOptions.unshift(year);
@@ -213,8 +213,7 @@ function statsView(p){
    </section>
    <div class="stats-hints">${ic('Info',14)}<span>按实付日期统计，合购计一次${t.missing?'，':''}${t.missing?btn('stat-list',t.missing+' 条价格待补','tiny-link','missing'):''}</span>
    ${!p.period&&t.undated?btn('stat-list',t.undated+' 条日期待补'+ic('ChevronRight',12),'tiny-link push','undated'):''}</div>
-   ${Resale.statsLink(p,source)}
-   ${trade.qty?`<section class="glass sale-summary stats-trade-summary"><div class="sale-summary-top"><span>出谷统计</span><small>按成交日期 · ${trade.qty} 件</small></div><div class="trade-metrics"><span><b>${cash(trade.received)}</b><small>售出实收</small></span><span><b>${trade.paid===null?'待分摊':cash(trade.paid)}</b><small>对应买入成本</small></span><span><b>${trade.delta===null?'待分摊':cash(trade.delta)}</b><small>${trade.delta===null?'净支出待补':trade.delta<0?'净支出':'差额'}</small></span></div></section>`:''}
+   ${p.period!=='?'&&source.some(x=>x.sales?.length)?SalesReview.stats(p,trade,t):''}
    ${S.active.length ? summaryChart(p,source)+ranks(p,rows,t) : empty('ChartColumn','还没有花费记录','记下第一笔后，就能按月份、IP 和渠道查看花费。',sampleButton())}
    ${p.ip?btn('stats-reset','返回全部 IP','outline wide'):''}`;
 }
@@ -250,6 +249,7 @@ function itemView() {
     ${x.note||images.length>1?`<section class="glass note-card"><h3>${ic('NotebookPen',18)}备注与附图</h3>${x.note?`<p>${h(x.note)}</p>`:''}
       ${images.length>1?`<div class="attached">${images.slice(1).map((k,i)=>btn('see',pathImg(k,'附图 '+(i+1)),'',i+1)).join('')}</div>`:''}</section>`:''}
     ${x.group?`<section class="glass note-card"><h3>${ic('Link2',18)}合购记录</h3><p>这笔合购共 ${cash(x.fen)}，统计时仅计一次。修改谷价、IP、日期和渠道会同步到同单记录。</p>
+      ${!x.deleted&&!S.demo?SalesReview.costButton(x):''}
       ${group.map(a=>btn('thing',pathImg(a.pics[0],a.role)+`<span class="ell">${h(a.role||p.name)}</span>${statusTag(a)}${ic('ChevronRight',15)}`,'group-row',a.id)).join('')}</section>`:''}
     <p class="source-line">${S.demo?'实物示例 · 原购买记录':x.row?'来源于 Excel 第 '+x.row+' 行':'本机添加'} · 谷价不含邮费和手续费</p>`;
 }
@@ -295,7 +295,7 @@ function meView(){
     ${rowLink('ReceiptText','用户协议','terms')}
     ${rowLink('ListChecks',ownList[0],'own-list','','','purple')}
     ${rowLink('Share2',shareList[0],'share-list','','','teal')}
-    ${rowLink('Info','关于谷屿','about','','','grey','v1.4.0')}
+    ${rowLink('Info','关于谷屿','about','','','grey','v1.4.1')}
   </section>
   <p class="signed">由 JCVICTOR 开发</p>`;
 }

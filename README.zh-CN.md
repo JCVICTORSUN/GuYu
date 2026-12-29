@@ -1,12 +1,12 @@
-# 谷屿 v1.4.0 使用指南
+# 谷屿 v1.4.1 使用指南
 
-[返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.4.0/Guyu-1.4.0-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
+[返回中文首页](README.md) · [下载本版 APK](https://github.com/JCVICTORSUN/GuYu/releases/download/v1.4.1/Guyu-1.4.1-Android.apk) · [English](README.en.md) · [完整图库](GALLERY.md)
 
 谷屿是一款支持 Android 和 iPhone 网页版的本地收藏手账。用它记下买了什么、花了多少钱，还有哪些周边没到货。
 
 ## 开始使用
 
-在 Android 9 或更高版本的手机上下载 `Guyu-1.4.0-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.4.0)和[文件校验值](BUILD.md)，按系统提示安装。
+在 Android 9 或更高版本的手机上下载 `Guyu-1.4.1-Android.apk`，核对[发布页](https://github.com/JCVICTORSUN/GuYu/releases/tag/v1.4.1)和[文件校验值](BUILD.md)，按系统提示安装。
 
 iPhone 请用 Safari 打开[谷屿](https://guyu.jcvictor.com/)，分享 → 添加到主屏幕，再从图标进入。首次联网加载完成后可以离线记账。浏览器与主屏幕可能有各自的存储，请先备份再切换。
 
@@ -22,7 +22,7 @@ iPhone 请用 Safari 打开[谷屿](https://guyu.jcvictor.com/)，分享 → 添
 
 ## 反馈、回复与匿名统计
 
-在「我的」里提交建议、问题或好用之处。发送失败会保留文字，可在原设备手动重试。每条反馈有独立回执，可查看处理状态和开发者回复。完成首次引导并进入首页后，应用会自动发送一次匿名的平台、版本和随机去重码，用于了解覆盖范围与改进交互。收藏、照片、金额和用户名不会上传，也不会弹出统计确认框。
+在「我的」里提交建议、问题或好用之处。发送失败会保留文字，可在原设备手动重试。每条反馈有独立回执，可查看处理状态和开发者回复。首次进入首页时，应用发送平台、版本和随机去重码。前台会话按实际时长计时，可在「我的 → 会话计时」中查看或关闭。未送达的会话在恢复联网并打开应用后补发。统计不含收藏、照片、金额、搜索词或用户名。
 
 ## 角色、预售和更新
 
@@ -85,6 +85,28 @@ iPhone 请用 Safari 打开[谷屿](https://guyu.jcvictor.com/)，分享 → 添
 
 **闲鱼成交的估算。** 填入成交总价后，谷屿会按 0.6% 预填手续费。包邮、另收邮费和自提都按商品成交总价算。按实际账单改费后，点「恢复自动」可以重新估算。界面显示的费率仅供参考。
 
+### 看一笔成交赚了多少
+
+打开「我的 → 出谷管理 → 已售」。右侧上方显示实收，下面是扣掉这次买入成本后的盈亏。绿色为赚，红色为亏，持平为灰色。点排序可以切换成交早晚、成交价高低、盈亏高低。缺少成本的记录会单独标明，按盈亏排序时排在最后。
+
+已有合购记录默认按整单件数估算。点成交记录中的「调整分摊」，可手填每款总成本，余款分给最后一款。分摊金额之和必须等于整单总价。分批卖出时只扣掉已卖部分的成本。
+
+<p align="center">
+  <a href="docs/assets/v1.4.1/04-sold.png"><img src="docs/assets/v1.4.1/04-sold.png" width="30%" alt="已售明细与逐笔盈亏"></a>　
+  <a href="docs/assets/v1.4.1/05-sort.png"><img src="docs/assets/v1.4.1/05-sort.png" width="30%" alt="六种成交排序"></a>　
+  <a href="docs/assets/v1.4.1/11-allocation.png"><img src="docs/assets/v1.4.1/11-allocation.png" width="30%" alt="合购成本分摊"></a>
+</p>
+
+### 看一年或一个月的出谷情况
+
+从「统计」或已售列表打开「出谷分析」，点年份看 12 个月，再点月份查看买入和成交明细。实付按付款日期、卖出按成交日期归入月份。净支出等于同期已记实付减去同期实收，和逐笔成交盈亏是两个指标。
+
+<p align="center">
+  <a href="docs/assets/v1.4.1/03-stats.png"><img src="docs/assets/v1.4.1/03-stats.png" width="30%" alt="统计与净支出"></a>　
+  <a href="docs/assets/v1.4.1/09-year.png"><img src="docs/assets/v1.4.1/09-year.png" width="30%" alt="年度盈亏图表"></a>　
+  <a href="docs/assets/v1.4.1/10-month.png"><img src="docs/assets/v1.4.1/10-month.png" width="30%" alt="月度出谷与收支"></a>
+</p>
+
 ### 跟着算一遍
 
 下面是使用实物照片和测试交易演示的流程。两张挂单分别标价 ¥25 和 ¥23，库存都是同一批 15 枚。
@@ -97,7 +119,7 @@ iPhone 请用 Safari 打开[谷屿](https://guyu.jcvictor.com/)，分享 → 添
 
 先在闲鱼卖 4 枚，成交 ¥100，寄件 ¥8，手续费 ¥0.60，实收 **¥91.40**。两个平台都剩 11 枚可卖。
 
-余下 11 枚在 QQ 群成交 ¥253，另收 ¥8 邮费，寄件 ¥6，实收 **¥255**。这两笔合计 **¥346.40**，库存变为 0。
+余下 11 枚在 QQ 群成交 ¥253，另收 ¥8 邮费，寄件 ¥6，实收 **¥255**。这两笔合计 **¥346.40**，库存变为 0。扣除 ¥300 的买入成本，这批共赚 **¥46.40**。
 
 <p align="center">
   <a href="docs/assets/partial.jpg"><img src="docs/assets/partial.jpg" width="44%" alt="余下 11 件"></a>
@@ -118,6 +140,8 @@ iPhone 请用 Safari 打开[谷屿](https://guyu.jcvictor.com/)，分享 → 添
 </p>
 
 ## 备份、换机和恢复
+
+在 iPhone 上先把完整 ZIP 下载到「文件」，从原来的主屏幕图标进入谷屿导入。等待图片校验完成再确认。仅有 CSV 或图片编号无法还原照片。更新或遇到图片显示问题时，请保留原应用和网站数据。
 
 1. 在旧手机点「我的 → 备份到本地」。将生成的 ZIP 另存到安全的位置。ZIP 含图片和记录，未加密，请勿公开分享。
 2. 新手机安装谷屿，在「我的 → 从备份恢复」选择 ZIP。恢复会替换这台手机上现有的收藏，操作前请先备份。

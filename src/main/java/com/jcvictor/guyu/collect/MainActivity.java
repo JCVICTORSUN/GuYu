@@ -41,7 +41,9 @@ public final class MainActivity extends Activity {
     private Support support;
     private WebView web;
     private int requestId=-1;
-    private boolean uiReady;
+    private volatile boolean uiReady;
+    private boolean resumed;
+    private SessionReporter sessions;
     private JSONObject recoveredDraft;
     private volatile String shortcut="";
     private String csv;
@@ -79,6 +81,7 @@ public final class MainActivity extends Activity {
         settings=getSharedPreferences("guyu",MODE_PRIVATE);
         updater=new ReleaseUpdate(this);
         support=new Support(settings,PRIVACY_VERSION);
+        sessions=new SessionReporter(this);
         if(saved==null)shortcut=launchAction(getIntent());
         SafeFrame frame=new SafeFrame();
         try { web=new WebView(this); }
@@ -167,16 +170,24 @@ public final class MainActivity extends Activity {
             if(!"true".equals(value) && !closed) moveTaskToBack(true);
         });
     }
+    private void startTiming(){
+        if(resumed&&uiReady&&!closed&&accepted()&&settings.getBoolean("guided",false))
+            sessions.timing.start();
+    }
     @Override protected void onResume(){
         super.onResume();
-        if(web!=null&&uiReady&&!closed)web.evaluateJavascript(
-            "window.guyuForeground && window.guyuForeground();window.guyuSupportResume && window.guyuSupportResume()",null);
+        resumed=true;startTiming();
+        if(web!=null&&uiReady&&!closed)web.evaluateJavascript("window.guyuForeground && window.guyuForeground();window.guyuSupportResume && window.guyuSupportResume()",null);
     }
     @Override protected void onPause() {
+        resumed=false;
+        sessions.timing.stop();
         if(web!=null)web.evaluateJavascript("window.flushDraft && window.flushDraft()",null);
         super.onPause();
     }
     @Override protected void onDestroy() {
+        if(resumed)sessions.timing.stop();
+        resumed=false;
         closed=true;
         if(web!=null) {
             web.removeJavascriptInterface("GuziNative");
@@ -274,6 +285,7 @@ public final class MainActivity extends Activity {
                         boolean allow=args.getBoolean("allow");
                         support.consent(allow,args.optBoolean("stats",false));
                         if(!allow){
+                            sessions.timing.setEnabled(false);
                             ledger=null;shortcut="";recoveredDraft=null;uiReady=false;
                             UPDATE_IO.execute(()->{try{updater.withdraw();}catch(Exception ignored){}});
                         }
@@ -281,6 +293,21 @@ public final class MainActivity extends Activity {
                         return;
                     }
                     Ledger.require(accepted(),"请先查看隐私政策");
+                    if("timingStatus".equals(op)||"timingSet".equals(op)){
+                        final boolean change="timingSet".equals(op);
+                        final boolean enable=change&&args.getBoolean("enabled");
+                        final boolean retry=args.optBoolean("retry",false);
+                        runOnUiThread(()->{
+                            if(closed)return;
+                            try{
+                                Ledger.require(accepted(),"请先查看隐私政策");
+                                if(change){sessions.timing.setEnabled(enable);if(enable)startTiming();}
+                                if(retry&&resumed)sessions.timing.flush();
+                                reply(id,sessions.status(),null);
+                            }catch(Exception e){error(id,e,"无法读取会话计时");}
+                        });
+                        return;
+                    }
                     if("supportLocal".equals(op)){
                         reply(id,support.local(args),null);return;
                     }
@@ -308,7 +335,7 @@ public final class MainActivity extends Activity {
                             result=withPreferences(ledger.load()).put("shortcut",shortcut);
                             shortcut="";
                             break;
-                        case "ready":runOnUiThread(()->{uiReady=true;deliverRecovered();deliverShortcut();});break;
+                        case "ready":runOnUiThread(()->{uiReady=true;startTiming();deliverRecovered();deliverShortcut();});break;
                         case "save":
                             result=ledger.save(args.getJSONObject("data"),args.getString("revision"),args.optBoolean("clearDraft"));
                             if(args.optBoolean("clean")) ledger.forgetUnused();
@@ -332,6 +359,7 @@ public final class MainActivity extends Activity {
                         case "guided":
                             Ledger.require(!settings.getString("nickname","").isEmpty(),"请先填写用户名");
                             support.finishGuide();
+                            runOnUiThread(()->startTiming());
                             break;
                         case "prefs":
                             settings.edit().putString("layout","list".equals(args.optString("layout"))?"list":"grid")

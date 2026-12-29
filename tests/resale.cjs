@@ -62,7 +62,7 @@ const {touch}=require('./touch.cjs');
    await back();await click('edit');await fill('qty','14');await click('save');await eq('page().type','edit');
    await back();await click('confirm');await back();await eq('page().type','home');
    await click('tab','stats');await click('period','picker');await click('period-choose','2026-07');
-   await eq('M.sum(S.active).fen',30000);await eq('$(".res-stat").textContent.includes("86.50")',true);
+   await eq('M.sum(S.active).fen',30000);await eq('$(".rv-stats").textContent.includes("86.50")',true);
    await snap('stats');await click('res-sold');await eq('[page().period,$$(".market-row").length]',['2026-07',1]);
    await click('res-period');await click('res-time','2026-08');await eq('$(".sale-summary strong").textContent','¥249.50');
    await click('res-period');await click('res-time','');await snap('hub');await widths('hub');

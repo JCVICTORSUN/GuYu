@@ -12,15 +12,20 @@ const add=(name,content)=>{
 };
 const license=f=>fs.readFileSync(path.join(base,'licenses',f),'utf8');
 const notices=['fflate.txt','webp-COPYING','webp-PATENTS','webp-AUTHORS'].map(x=>x+'\n'+license(x)).join('\n\n');
-const allowScripts=('fflate icons model runtime views forms sheets editor viewer privacy welcome sample motion pager library trades notices archive photos storage touch system collection updates telemetry app').split(' ').map(s=>s+'.js');
-const allowStyles='theme pages forms adaptive public trades collection motion mobile pwa'.split(' ').map(s=>s+'.css');
-const fixed=new Date('2026-12-21T00:00:00Z');
+const allowScripts=('fflate icons model runtime views forms sheets editor viewer privacy welcome sample motion pager library trades review notices archive photos storage touch system collection updates telemetry app').split(' ').map(s=>s+'.js');
+const allowStyles='theme pages forms adaptive public trades review collection motion mobile pwa'.split(' ').map(s=>s+'.css');
+const fixed=new Date('2026-12-29T00:00:00Z');
 (async()=>{
   let doc=read('index.html');
   const js=Array.from(doc.matchAll(/<script defer src="([\w.-]+)"><\/script>/g),m=>m[1]);
   const css=Array.from(doc.matchAll(/<link rel="stylesheet" href="([\w.-]+)">/g),m=>m[1]);
   assert.deepEqual(js,allowScripts);assert.deepEqual(css,allowStyles);
   assert(!doc.includes('guyu:'));
+  // Do not silently regress to Android /p and /t URLs when syncing the UI.
+  const runtime=read('runtime.js');
+  assert(runtime.includes('data-local-pic=')&&runtime.includes('data-original=')&&runtime.includes('GuShell.sync()')&&!runtime.includes('const fileImg='),'Expected the PWA photo binding');
+  assert(read('storage.js').includes('img[data-local-pic]')&&read('storage.js').includes('URL.createObjectURL('),'Missing IndexedDB photo loader');
+  assert(!/android_personal|\br\d{3,}\b|oldBadge\(/.test(js.filter(s=>s!=='notices.js').map(read).join('\n')),'Non-public migration code');
   const code=js.map(x=>x==='notices.js'?'window.GuyuThirdParty='+JSON.stringify(notices)+';':read(x)).join('\n;\n');
   const style=css.map(read).join('\n');
   const scriptName='app-'+digest(code).slice(0,12)+'.js',styleName='style-'+digest(style).slice(0,12)+'.css';

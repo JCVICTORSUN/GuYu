@@ -19,7 +19,7 @@ const {open}=require('./browser.cjs');
    assert.equal(ops.length,n);
    await click('layout');await click('eye');
    await click('tab','library');await eq('document.querySelectorAll(".ip-row").length',3);
-   await click('ip');await eq('S.list.length',2);await back();
+   await click('ip');await eq('S.list.length',4);await back();
    await click('tab','stats');await click('period','2026');
    await click('rank','channel');await click('rank-detail');await back();
    await p.evaluate(()=>action('backup',''));await eq('!sheet()',true);

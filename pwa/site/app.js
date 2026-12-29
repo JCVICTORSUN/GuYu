@@ -109,7 +109,8 @@ async function action(act,k,el){
   if(['feedback','submit-feedback'].includes(act)||act.startsWith('support-'))return Telemetry.act(act,k);
   if(act.startsWith('col-'))return Collection.act(act,k);
   if(act.startsWith('update-'))return Updates.act(act);
-  if(act==='step-qty'||act.startsWith('res-'))return Resale.action(act,k);
+  if(act.startsWith('review-'))return SalesReview.action(act,k);
+  if(act==='step-qty'||act.startsWith('res-'))return Resale.action(act,k,el);
   switch(act){
     case 'ask-agree':show('privacy-start');break;
     case 'agree':await allowLocal();break;
@@ -266,7 +267,8 @@ async function action(act,k,el){
 }
 function inputChanged(el) {
   const key=el.dataset.field,v=el.value,s=sheet();
-  if(!key||Telemetry.input(key,v))return;
+  if(!key)return;
+  if(key.startsWith('review-'))return SalesReview.input(key,v);
   if(el.type==='search')el.parentElement.querySelector('.clear')?.classList.toggle('invisible',!v);
   if(Collection.input(key,v))return;
   if(key.startsWith("trade-")||key==="trades"||key==="qty"){Resale.input(key,v);return;}

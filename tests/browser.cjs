@@ -7,7 +7,7 @@ const shotRoot=process.env.GUYU_SHOTS;
 const blank=JSON.parse(fs.readFileSync(path.join(src,'seed/ledger.json'),'utf8'));
 assert.deepEqual(blank,{schema:1,items:[],series:[]});
 async function open(width=412,height=875){
- const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME||undefined,
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
    args:['--disable-background-networking','--disable-sync','--disable-component-update','--no-first-run','--disable-default-apps','--disable-extensions','--no-default-browser-check']});
  const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,locale:'zh-CN',timezoneId:'Asia/Shanghai',deviceScaleFactor:2,serviceWorkers:'block'});
  const p=await context.newPage();const errors=[],ops=[];
@@ -28,15 +28,37 @@ async function open(width=412,height=875){
    const a=JSON.parse(json);
    ops.push(op);
    if(op==='access')return {accepted:state.accepted};
-   if(op==='consent'){state.accepted=a.allow;return {accepted:state.accepted};}
+   if(op==='consent'){state.accepted=a.allow;state.stats=!!a.allow&&!!a.stats&&!state.guided;if(!a.allow)state.pending='';return {accepted:state.accepted};}
    if(!state.accepted)throw Error('ledger access before consent');
+   if(op==='timingStatus'||op==='timingSet'){
+     state.clock??={enabled:true,running:true,pending:0,elapsedMs:29123,lastMs:-1,sentAt:0,sentMs:-1};
+     if(op==='timingSet'){
+       assert.deepEqual(Object.keys(a),['enabled']);
+       state.clock={enabled:a.enabled,running:a.enabled,pending:0,elapsedMs:0,lastMs:-1,sentAt:0,sentMs:-1};
+     }else assert(Object.keys(a).every(k=>k==='retry'));
+     return structuredClone(state.clock);
+   }
+   if(op==='supportLocal'){
+     state.items??=[];
+     if(a.op==='event')return {pending:state.pending||'',sent:!!state.sent,version:'1.4.1'};
+     if(a.op==='ack'&&a.id===state.pending){state.pending='';state.sent=true;}
+     if(a.op==='cancel')state.pending='';
+     if(a.op==='list')return {items:structuredClone(state.items)};
+     if(a.op==='save')state.items=[a.ticket,...state.items.filter(t=>t.receipt!==a.ticket.receipt)];
+     if(a.op==='remove')state.items=state.items.filter(t=>t.receipt!==a.receipt);
+     return {};
+   }
+   if(op==='supportNetwork'){
+     if(!state.network)throw Error('network not enabled');
+     return state.network(a);
+   }
    switch(op){
     case 'updateState':case 'updateCheck':return {phase:'current',auto:true,checked:Date.now(),defer:0};
     case 'updatePrefs':return a;
-    case 'load':return structuredClone(state);
+    case 'load':return structuredClone({...state,network:undefined});
     case 'ready':break;
     case 'nickname':state.nickname=a.value;break;
-    case 'guided':state.guided=true;break;
+    case 'guided':if(!state.guided&&state.stats)state.pending='a'.repeat(64);state.guided=true;break;
     case 'save':
      assert.equal(a.revision,state.revision);
      state.data=a.data;state.revision=String(+state.revision+1);if(a.clearDraft)state.draft=null;return {revision:state.revision};

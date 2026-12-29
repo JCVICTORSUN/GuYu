@@ -8,8 +8,12 @@ const GuStore=(()=>{
     hidden:false,layout:'grid',lastBackup:'',previous:null,draft:null,revision:'initial'});
   let db=null,account=null,permission=false,version=0,pending=null,serial=Promise.resolve(),broadcast=null;
   let outdated=false;
+  function release(el){
+    el.onload=null;el.onerror=null;
+    if(urls.has(el)){URL.revokeObjectURL(urls.get(el));urls.delete(el);}
+  }
   function clear(){
-    for(const url of urls.values())URL.revokeObjectURL(url);
+    for(const el of urls.keys())release(el);
     photos.clear();urls.clear();account=null;pending=null;
   }
   // WebKit can stall a transaction that includes an encoded canvas Blob.
@@ -20,18 +24,40 @@ const GuStore=(()=>{
     const bytes=await transaction([name],false,(st,set)=>{
       const r=st(name).get(key);r.onsuccess=()=>set(r.result);
     });
-    return bytes?new Blob([bytes],{type:full?'image/webp':'image/jpeg'}):null;
+    if(!bytes||!(bytes.size||bytes.byteLength))return full?null:image(key,true);
+    // Some earlier WebKit builds stored the WebP original in place of a
+    // JPEG thumbnail. Keep serving both formats from the local object stores.
+    const webp=full||bytes.type==='image/webp'||(bytes instanceof ArrayBuffer&&GuArchive.webp(new Uint8Array(bytes)));
+    return new Blob([bytes],{type:webp?'image/webp':'image/jpeg'});
   }
-  async function attach(el){
+  const loading=new WeakSet();
+  async function attach(el,original=false){
     const key=el.dataset.localPic;
-    if(!key||!el.isConnected||urls.has(el))return;
+    if(!key||!el.isConnected||urls.has(el)||loading.has(el))return;
+    const full=original||el.dataset.original==='1';
+    loading.add(el);
+    const failed=()=>{
+      if(!el.isConnected||el.dataset.localPic!==key)return;
+      el.classList.add('broken');el.alt='图片暂不可用';
+    };
     try{
-      const b=await image(key,el.dataset.original==='1');
+      const b=await image(key,full);
       if(!b||!permission)throw Error();
       if(!el.isConnected||urls.has(el)||el.dataset.localPic!==key)return;
       const href=URL.createObjectURL(b);
+      if(el.dataset.caption===undefined)el.dataset.caption=el.alt;
+      // The intersection observer already made the visibility decision.
+      // Avoid a second native lazy-load gate on iPhone.
+      el.loading='eager';
+      el.onload=()=>{if(urls.get(el)===href){el.classList.remove('broken');el.alt=el.dataset.caption;}};
+      el.onerror=()=>{
+        if(urls.get(el)!==href)return;
+        release(el);
+        if(!full)void attach(el,true);else failed();
+      };
       urls.set(el,href);el.src=href;
-    }catch{el.alt='图片暂不可用';el.classList.add('broken');}
+    }catch{failed();}
+    finally{loading.delete(el);}
   }
   const lazy=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(entries=>{
     for(const e of entries)if(e.isIntersecting){lazy.unobserve(e.target);attach(e.target);}
@@ -44,7 +70,7 @@ const GuStore=(()=>{
     for(const c of changes){
       for(const node of c.removedNodes)for(const el of find(node))if(!el.isConnected){
         lazy?.unobserve(el);
-        if(urls.has(el)){URL.revokeObjectURL(urls.get(el));urls.delete(el);}
+        release(el);
       }
       for(const node of c.addedNodes)for(const el of find(node))if(el.isConnected){
         if(!lazy||el.loading==='eager')attach(el);else lazy.observe(el);
@@ -254,7 +280,10 @@ const GuStore=(()=>{
       case 'inspect':{
         pending=null;
         const [f]=await picker;if(!f)return null;
-        const read=await GuArchive.inspect(f,b=>GuPhotos.read(b,true));
+        const read=await GuArchive.inspect(f,b=>GuPhotos.read(b,true),(done,total)=>{
+          const label=document.querySelector('#loading .busy-screen b');
+          if(label)label.textContent='正在校验图片 '+done+' / '+total;
+        });
         pending={...read,version};return {data:structuredClone(read.data)};
       }
       case 'cancelInspect':pending=null;return {};
@@ -292,7 +321,13 @@ const GuStore=(()=>{
       const v=await transaction(['meta'],false,(st,set)=>{
         const r=st('meta').get('local');r.onsuccess=()=>set(r.result?.version||0);
       });
-      if(v>version)conflict();
+      if(v>version){conflict();return;}
+      // iOS may have evicted blob URLs while a page was suspended.
+      for(const el of document.querySelectorAll('img[data-local-pic]')){
+        if(el.classList.contains('broken')||(urls.has(el)&&el.complete&&!el.naturalWidth)){
+          release(el);void attach(el);
+        }
+      }
     }catch{}
   }
   window.addEventListener('pageshow',e=>{if(e.persisted)recheck();});

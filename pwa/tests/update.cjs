@@ -9,7 +9,7 @@ const types={js:'application/javascript',svg:'image/svg+xml',webp:'image/webp',c
 const flag='-test-local';
 const doc=resources.get('index.html'),updated=Buffer.from(doc.toString().replace('<body>','<body data-ui="new">'));
 assert.notEqual(sha(doc),sha(updated));
-const nextWorker=Buffer.from(resources.get('sw.js').toString().replace(meta.version,meta.version+flag).replace(sha(doc),sha(updated)));
+const nextWorker=Buffer.from(resources.get('sw.js').toString().replace(meta.version,meta.version+flag).replace(sha(doc),sha(updated)).replace('"code":13','"code":14').replace('"version":"1.4.1"','"version":"1.4.2"'));
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
 let mode='old',badSent=0;
 const server=http.createServer((req,res)=>{
@@ -72,10 +72,10 @@ const server=http.createServer((req,res)=>{
   },newName);
   let next=await fetchUpdate();if(next==='none'||next==='redundant'){await wait(850);next=await fetchUpdate();}
   assert.equal(next,'installed');await check('old');
-  await p.locator('[data-act=tab][data-key=me]').first().click();await ready();await act('pwa-info');
-  await p.waitForSelector('[data-act=pwa-update]');await act('pwa-update');
+  await p.locator('[data-act=tab][data-key=me]').first().click();await ready();await act('update-open');
+  await p.waitForSelector('[data-act=update-go]');
   const loaded=p.waitForEvent('load');
-  await p.locator('button[data-act=confirm]').first().click();await loaded;await check('new');
+  await p.locator('button[data-act=update-go]').first().click();await loaded;await check('new');
   assert.equal(await p.evaluate('navigator.serviceWorker.ready.then(reg=>!!reg.waiting)'),false);
   const entries=await p.evaluate(async key=>{
     const c=await caches.open(key);

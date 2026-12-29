@@ -97,7 +97,7 @@ const release=require('../release/checksums.json');
    if(engine==='chromium')await ctx.setOffline(false);
    await btn('tab','me');await btn('update-open');
    await p.waitForFunction(()=>document.querySelector('.update-top h3')?.innerText.includes('已是最新版本'),null,{timeout:24000});
-   assert.ok(await p.locator('.update-top').innerText().then(text=>text.includes('1.4.0')));
+   assert.ok(await p.locator('.update-top').innerText().then(text=>text.includes('1.4.1')));
    await shot('check');await btn('close');
    assert.deepEqual(errors,[]);
    const result={date:new Date().toISOString(),phase,engine,site,version:release.version,verifiedAssets:Object.keys(info.assets).length,controlled:true,offlineReload:engine==='chromium',samples:9,realEntries:0,syntheticTest:'role, presale, batch balance, split months, reload, updater',requests:requests.length,externalOrNonGet:0,errors};

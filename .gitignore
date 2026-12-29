@@ -24,3 +24,5 @@ server/telemetry/data/
 *.sqlite
 *.db
 .env
+/pwa/dist/
+/pwa/release/

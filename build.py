@@ -16,8 +16,11 @@ ANDROID = "{http://schemas.android.com/apk/res/android}"
 EXE = ".exe" if os.name == "nt" else ""
 
 
-def run(*args):
-    subprocess.run([str(a) for a in args], cwd=ROOT, check=True)
+def run(*args, cwd=ROOT):
+    # Keep input paths relative for native Windows tools when TEMP contains Unicode.
+    command = [str(a.relative_to(cwd) if isinstance(a, Path) and a.is_relative_to(cwd) else a)
+               for a in args]
+    subprocess.run(command, cwd=cwd, check=True)
 
 
 def main():
@@ -78,9 +81,9 @@ def main():
         # Keep input paths ASCII for Windows aapt2 even in a Unicode checkout.
         shutil.copytree(SRC / "res", tmp / "res")
         manifest = shutil.copyfile(manifest, tmp / "AndroidManifest.xml")
-        run(aapt, "compile", "--dir", tmp / "res", "-o", resources)
+        run(aapt, "compile", "--dir", tmp / "res", "-o", resources, cwd=tmp)
         run(aapt, "link", "-o", base, "-I", platform, "--manifest", manifest,
-            "--java", generated, "--auto-add-overlay", "-R", resources)
+            "--java", generated, "--auto-add-overlay", "-R", resources, cwd=tmp)
         sources = sorted((SRC / "java").rglob("*.java")) + sorted(generated.rglob("*.java"))
         run(javac, "-encoding", "UTF-8", "-g:none", "--release", "8",
             "-classpath", platform, "-d", classes, *sources)
@@ -93,7 +96,7 @@ def main():
                           ZIP_STORED if f.suffix == ".webp" else ZIP_DEFLATED)
             for f in sorted(dex.glob("*.dex")):
                 apk.write(f, f.name, ZIP_DEFLATED)
-        run(align, "-p", "4", base, aligned)
+        run(align, "-p", "4", base, aligned, cwd=tmp)
         if args.unsigned:
             result = aligned
         else:
@@ -114,7 +117,7 @@ def main():
                 "--v2-signing-enabled", "true", "--v3-signing-enabled", "true",
                 "--v4-signing-enabled", "false", "--out", result, aligned)
             run(java, "-jar", signer, "verify", result)
-        run(align, "-c", "-p", "4", result)
+        run(align, "-c", "-p", "4", result, cwd=tmp)
         shutil.copyfile(result, dest)
     print(dest)
 

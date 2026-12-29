@@ -126,3 +126,14 @@
 .light-bottom{min-height:56px}
 #zoomArea{width:100%;height:0;flex:1;display:grid;place-items:center;overflow:hidden;touch-action:none;position:relative}
 .zoomed{position:absolute;max-width:100%;max-height:100%;width:auto;height:auto;will-change:transform;pointer-events:none}
+
+.time-chip{min-height:37px;padding:0 14px;border-radius:14px;color:#536c88;font-size:13px;background:#ffffffa6;white-space:nowrap;border:1px solid #ffffffcd}
+.time-chip.on{background:#fff;color:#007fbe;box-shadow:0 3px 8px #187abc0d;border-color:#a4eaff;font-weight:700}
+.time-banner{border-radius:20px;padding:16px 18px;color:#174565;background:linear-gradient(115deg,#d7f6ff,#e7eeff)}
+.time-banner span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#116799}
+.time-banner strong{display:block;margin:8px 0;font-size:clamp(21px,6vw,28px);line-height:1.3;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.time-banner p,.time-note{font-size:13px;line-height:1.65;color:#4b6680}
+.time-list{margin:11px 2px}
+.time-list div{display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 0;font-size:14px;border-bottom:1px solid #dceaf5}
+.time-list span{color:#567490}.time-list strong{color:#1d435f;font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.time-note{margin:13px 2px 18px}

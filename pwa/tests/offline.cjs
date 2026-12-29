@@ -26,6 +26,10 @@ const zipPath=path.join(process.env.GUYU_TMP||require('node:os').tmpdir(),'round
    phase='offline guide';
    // Stop the origin server itself. WebKit's Playwright adapter can fail a
    // simulated offline navigation before passing it to a Service Worker.
+   if(engine==='webkit'){
+     await p.addInitScript(()=>{if(sessionStorage.getItem('simulateOffline'))Object.defineProperty(navigator,'onLine',{value:false,configurable:true});});
+     await p.evaluate(()=>{sessionStorage.setItem('simulateOffline','1');Object.defineProperty(navigator,'onLine',{value:false,configurable:true});});
+   }
    await service.pause();
    await assert.rejects(fetch(url,{signal:AbortSignal.timeout(2000)}));
    if(engine==='chromium')await context.setOffline(true);
@@ -73,6 +77,7 @@ const zipPath=path.join(process.env.GUYU_TMP||require('node:os').tmpdir(),'round
    log('actual downloaded ZIP, image hashes, corrupt archive rejected without a write');
    phase='two windows';
    await service.resume();
+   if(engine==='webkit')await p.evaluate(()=>{sessionStorage.removeItem('simulateOffline');delete navigator.onLine;window.dispatchEvent(new Event('online'));});
    if(engine==='chromium')await context.setOffline(false);
    const other=await context.newPage();await other.goto(url);await other.waitForFunction(()=>typeof S!=='undefined'&&S.ready);
    await click('rename');await fill('nickname','更新后的昵称');await click('save-nickname');await settle();

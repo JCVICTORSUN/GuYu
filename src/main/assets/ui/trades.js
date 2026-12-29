@@ -10,6 +10,8 @@ const Resale=(()=>{
   const time=(a,b)=>a.day===b.day?0:a.day>b.day?-1:1;
   const validPrice=value=>{try{return M.parseFen(value);}catch{return null;}};
   const validQty=value=>{try{return M.parseCount(value);}catch{return 0;}};
+  const averageCaption=x=>M.owing(x)?'待补尾款':x.fen===null?'待补买入价':
+    x.group?(S.idx.costs.get(x.id)?.kind==='custom'?'分摊均价':'估算均价'):'买入均价';
   const increment=(key,count,max=MAX,label='购买数量')=>{
     const step=(dir,img,word)=>btn('step-qty',ic(img,18,2.3),'step-key',key+dir,word+label);
     return `<span class="quantity-box" data-quantity="${key}">${step('-','Minus','减少')}
@@ -20,7 +22,15 @@ const Resale=(()=>{
     let n=validQty(e.count??M.quantity(e.item)),price=validPrice(e.price);
     if(!n)return '<span class="warning">数量请填 1 到 99999 的整数</span>';
     if(n===1)return '';
-    if(e.item.group)return '合购金额未拆分，暂不计算均价';
+    if(e.item.group){
+      if(price===null)return '填写合购总价后，按同单购买件数估算';
+      const rows=S.db.items.filter(x=>x.group===e.item.group).map(x=>x.id===e.item.id?{...x,qty:n}:x);
+      const pos=rows.findIndex(x=>x.id===e.item.id);
+      if(pos<0)return '';
+      const custom=rows[pos].fen===price&&S.idx.costs.get(e.item.id)?.kind==='custom';
+      const amount=custom?rows[pos].groupCost:M.equalShares(rows,price)[pos];
+      return '<span>合购 · 本款 '+n+' 件</span><strong>'+(custom?'分摊':'估算')+'均价 '+money(Math.round(amount/n))+' / 件</strong>';
+    }
     if(e.plan?.mode==='presale'){
       if(!e.plan.settled||price===null||validPrice(e.plan.balance)===null)return '补齐尾款后，按实际总价计算均价';
       price+=validPrice(e.plan.balance);
@@ -37,7 +47,7 @@ const Resale=(()=>{
     const q=M.quantity(x);
     if(q===1)return '';
     return `<div class="item-pieces">${ic('Boxes',15)}<b>复数 ${q} 件</b>
-      <span>${M.owing(x)?'补款后计算均价':x.group?'合购未拆价':x.fen===null?'均价待补':'均价 '+(x.fen%q&&!S.hidden?'≈ ':'')+money(M.unitCost(x))+' / 件'}</span></div>`;
+      <span>${M.owing(x)?'补款后计算均价':x.fen===null?'均价待补':averageCaption(x)+' '+(S.idx.costs.get(x.id)?.fen%q&&!S.hidden?'≈ ':'')+money(M.unitCost(x,S.idx.costs))+' / 件'}</span></div>`;
   };
   function summary(x){
     const st=M.stock(x);
@@ -64,12 +74,6 @@ const Resale=(()=>{
     return rowLink('ArrowLeftRight','出谷管理','res-hub','','','teal',
       [ads?ads+' 款待卖':'',deals?deals+' 件已售':''].filter(Boolean).join(' · '));
   }
-  function statsLink(p,source){
-    if(S.demo||!source.some(x=>x.sales?.length)||p.period==='?')return '';
-    const stat=M.tradeSummary(source,p.period);
-    return btn('res-sold',`<span class="res-mark">${ic('Banknote',19)}</span><span class="grow min">出谷实收
-      <small>按成交日期 · 已售 ${stat.qty} 件</small></span><b>${money(stat.received)}</b>${ic('ChevronRight',16)}`,'glass res-stat');
-  }
   const thumb=x=>`<span class="res-thumb">${x.pics[0]?pathImg(x.pics[0],x.name||ipName(x.ip)):ic('Image',24)}</span>`;
   const nameOf=x=>h(x.name||x.role||ipName(x.ip));
   const roleOf=x=>h([ipName(x.ip),x.role].filter(Boolean).join(' · '));
@@ -79,12 +83,12 @@ const Resale=(()=>{
       <small>${extra||('买入 '+M.quantity(x)+' 件 · '+(x.group?'合购总价 ':M.quantity(x)>1?'均价 ':'谷价 ')+money(x.group?x.fen:M.unitCost(x)))}</small></div></div>`;
   }
   function moneyMetric(title,value){return `<span><b>${value}</b><small>${title}</small></span>`;}
-  function openHub(mode='',period='',ip=''){
+  function openHub(mode='',period='',ip='',review=''){
     if(!mode)mode=S.active.some(x=>x.offers?.length)?'listed':S.active.some(x=>x.sales?.length)?'sold':'stock';
-    push({type:'deals',mode,q:'',period,ip});
+    push({type:'deals',mode,q:'',period,ip,order:'newest',review});
   }
   function dealPage(p){
-    const controls=iconBtn('res-export','FileDown','导出全部出谷明细','plain');
+    const controls=S.demo?'':iconBtn('res-export','FileDown','导出全部出谷明细','plain');
     return `${header('出谷管理',controls)}
       ${searchbar('trades',p.q,'搜谷子、IP、角色或平台')}
       <div id="dealResults">${dealResults(p)}</div>`;
@@ -106,25 +110,20 @@ const Resale=(()=>{
       if(hits.length)quotes.set(x,hits.sort(time));
     }
     const ads=Array.from(quotes.keys()).sort((x,y)=>time(quotes.get(x)[0],quotes.get(y)[0]));
-    const total=M.tradeSummary(all,p.period);
-    const sales=total.rows.filter(({x,r})=>has(x,r.platform+' '+r.note));
     const sold=p.mode==='sold',listed=p.mode==='listed';
-    const n=sales.reduce((v,line)=>v+line.r.qty,0);
-    const after=sales.reduce((v,line)=>v+line.net,0);
-    const diff=sales.some(line=>line.delta===null)?null:sales.reduce((v,line)=>v+line.delta,0);
+    const matches=sold?M.tradeSummary(all,p.period,S.idx.costs).rows.filter(({x,r})=>has(x,r.platform+' '+r.note)):[];
+    const sales=M.sortSales(matches.filter(t=>!p.review||(p.review==='missing'?t.paid===null:t.kind==='estimate')),p.order);
     const segment=(key,label)=>btn('res-mode',label,'segment '+(key===p.mode?'on':''),key,label,'aria-pressed="'+(key===p.mode)+'"');
-    const tabs=`<div class="segments deal-tabs">${segment('listed','待卖') }${segment('sold','已售') }${segment('stock','可出谷')}</div>`;
-    const meta=sold?`<div class="glass sale-summary">
-      <div class="sale-summary-top"><span>出谷实收</span>${btn('res-period',M.periodLabel(p.period)+ic('ChevronDown',14),'res-period')}</div>
-      <strong>${money(after)}</strong>
-      <div>售出 ${n} 件 · ${sales.length} 笔${n?'　'+(diff===null?'部分谷价待分摊':'与谷价差额 '+signed(diff)):''}</div>
-    </div>`:'';
+    const tabs=S.demo?'<p class="res-small">示例成交 · 售价与费用仅用于演示</p>':`<div class="segments deal-tabs">${segment('listed','待卖') }${segment('sold','已售') }${segment('stock','可出谷')}</div>`;
+    const meta=sold?SalesReview.overview(p,M.summarizeSales(sales)):'';
     const matched=sold?sales:listed?ads:open;
     const count=sold?sales.length+' 笔成交':listed?ads.length+' 款待卖':open.length+' 款可出';
-    const why=sold?'按成交日期':listed?'同款多平台只计一次':'选一款记挂单或成交';
-    const cue=`<div class="market-caption"><b>${count}</b><span>${why}</span></div>`;
+    const why=sold?btn('review-sort',M.saleOrders[p.order]+ic('ArrowDownUp',15),'sort-btn deal-sort','','成交排序，'+M.saleOrders[p.order])
+      :'<span>'+(listed?'同款多平台只计一次':'选一款记挂单或成交')+'</span>';
+    const cue=`<div class="market-caption"><b>${count}</b>${why}</div>`;
     const choose=btn('res-mode','从收藏里选'+ic('ChevronRight',15),'button-soft','stock');
     const none=!S.active.length?empty('ShoppingBag','还没有谷子','收藏里的谷子都可以在这里登记出谷。',btn('add',ic('Plus',17)+'记一笔','primary')):
+      sold&&p.review?empty('CircleCheck','当前范围没有需要核对的成交','',btn('review-filter','查看全部成交','outline')):
       p.q||p.ip||sold&&p.period?empty('SearchX','没有符合条件的记录','',btn('res-clear','清空筛选','outline')):
       sold?empty('Coins','还没有成交','在谷子详情中记录售出后，这里会显示实收。',choose):
       listed?empty('Tags','暂时没有挂单','同一款可以在不同平台设置不同价格。',choose):
@@ -132,12 +131,14 @@ const Resale=(()=>{
     const card=(x,line=null)=>{
       const s=M.stock(x),ad=quotes.get(x)||[];
       const prices=ad.map(a=>a.fen),low=prices.reduce((n,v)=>Math.min(n,v),M.MAX_PRICE);
-      const price=line?money(line.net):listed?money(low)+(prices.some(f=>f!==low)?' 起':''):money(M.unitCost(x));
+      const price=line?money(line.net):listed?money(low)+(prices.some(f=>f!==low)?' 起':''):money(M.unitCost(x,S.idx.costs));
       const desc=line?line.r.platform+' · '+line.r.qty+' 件 · '+shortDate(line.r.day,true)
         :listed?unique(ad.map(a=>a.platform)).join(' / ')+' · 剩 '+s.left+' 件':ipName(x.ip)+' · 剩 '+s.left+' 件';
-      return btn('res-item',`${thumb(x)}<span class="grow min"><b class="ell">${nameOf(x)}</b><small class="ell">${h(desc)}</small></span>
-        <span class="res-amount"><b>${price}</b><small>${line?'实收':listed?'标价 / 件':x.group?'未拆价':'买入均价'}</small></span>${ic('ChevronRight',15)}`,
-        'market-row',x.id);
+      const cost=line?SalesReview.rowCost(line,p.order):'';
+      const second=line?SalesReview.difference(line):'<small>'+(listed?'标价 / 件':averageCaption(x))+'</small>';
+      return btn('res-item',`${thumb(x)}<span class="grow min"><b class="ell">${nameOf(x)}</b><small class="ell">${h(desc)}</small>${cost}</span>
+        <span class="res-amount"><b>${price}</b>${second}</span>${ic('ChevronRight',15)}`,
+        'market-row'+(line?' sold-row':''),x.id,'',line?'data-sale="'+h(line.r.id)+'"':'');
     };
     const max=p.limit||36;
     const list=matched.length?`<div class="glass market-items">${matched.slice(0,max).map(v=>sold?card(v.x,v):card(v)).join('')}</div>
@@ -165,26 +166,27 @@ const Resale=(()=>{
       </div>
     </section>`;
   }
-  function soldCard(line){
-    const {r,delta}=line;
-    return `<section class="glass resale-card sold-card">
+  function soldCard(line,focus){
+    const {r}=line;
+    return `<section class="glass resale-card sold-card${r.id===focus?' chosen-deal':''}">
       <div class="offer-top">${platformLogo(r.platform)}
        <div class="offer-title grow min"><b>${h(r.platform)}</b><small>${shortDate(r.day,true)} · 售出 ${r.qty} 件</small></div>
-       <div class="offer-price"><b>${money(line.net)}</b><small>实收</small></div>
+       <div class="offer-price"><b>${money(line.net)}</b>${SalesReview.difference(line)}</div>
       </div>
       <div class="entry-detail">成交 ${money(r.fen)} · ${postageText(r)}${r.note?'<p>'+h(r.note)+'</p>':''}</div>
-      <div class="offer-foot"><span>${delta===null?'谷价待分摊':'与谷价差额 <b>'+signed(delta)+'</b>'}</span>
-      ${btn('res-edit-sale',ic('PencilLine',14)+'编辑','button-soft slim',r.id)}</div>
+      <div class="offer-foot"><span>${SalesReview.costText(line)}</span>
+      ${S.demo?'':btn('res-edit-sale',ic('PencilLine',14)+'编辑','button-soft slim',r.id)}</div>
     </section>`;
   }
   function itemPage(p){
     const x=thing(p.id),s=M.stock(x),remaining=s.left;
     const cards=M.offers(x).slice().reverse().sort(time).map(offerCard).join('');
-    const moved=M.saleRows(x).reverse().map(soldCard).join('');
+    const moved=M.saleRows(x,S.idx.costs).reverse().map(t=>soldCard(t,p.focus)).join('');
     return `${header('出谷管理',iconBtn('res-help','CircleHelp','出谷说明','plain'))}
       <section class="glass res-overview">
         ${smallHeader(x)}
         <div class="res-counters">${moneyMetric('剩余',s.left+' 件')}${moneyMetric('已售',s.moved+' 件')}${moneyMetric('累计实收',money(s.received))}</div>
+        ${SalesReview.costButton(x)}
       </section>
       ${cards?`<div class="res-title"><h2>待卖 <em>${s.ads}</em></h2><span>${s.ads>1?'多处挂单共用库存':'按标价和费用预估'}</span></div>${cards}`:''}
       ${moved?`<div class="res-title"><h2>已售 <em>${s.deals}</em></h2><span>${remaining?'按成交日期':'这款已全部售出'}</span></div>${moved}`:''}
@@ -246,7 +248,7 @@ const Resale=(()=>{
     const label=ad?'挂单数量':'售出数量';
     const keys=platforms.concat('其他').map(v=>[v,v]);
     return `${header(quoteTitle(p),p.editing?btn('res-remove',ad?'下架':'删除','link-btn red'):'')}
-      <div class="glass res-form-product">${smallHeader(x,'本次最多 '+p.limit+' 件'+(M.unitCost(x)!==null?' · 买入均价 '+money(M.unitCost(x)):''))}</div>
+      <div class="glass res-form-product">${smallHeader(x,'本次最多 '+p.limit+' 件'+(M.unitCost(x,S.idx.costs)!==null?' · '+averageCaption(x)+' '+money(M.unitCost(x,S.idx.costs)):''))}</div>
       <section class="glass form-box">
         <div class="trade-options"><b>出谷平台</b>
         ${picker('res-platform',keys,p.custom?'其他':p.platform,'platforms')}
@@ -384,12 +386,14 @@ const Resale=(()=>{
     },true);
   }
   function period(key){
-    const p=page();p.period=key;p.limit=36;render(0);Motion.refresh($('#dealResults',main));
+    const p=page();p.period=key;p.limit=36;render(0);Motion.refresh($('#dealResults',main)||$('.rv-main',main));
   }
   function openPeriod(){
     const p=page(),all=p.ip?S.idx.byIP.get(p.ip)||[]:S.active;
-    const periods=unique(all.flatMap(x=>M.sold(x).map(r=>r.day.slice(0,7)))).sort().reverse();
-    show({type:'sale-period',values:periods,current:p.period});
+    const periods=unique(all.flatMap(x=>[
+      ...M.sold(x).map(r=>r.day.slice(0,7)),...(p.type==='review'?[x.day?.slice(0,7),x.pre?.day?.slice(0,7),x.pre?.paid?.slice(0,7)]:[])
+    ])).sort().reverse();
+    show({type:'sale-period',values:periods.filter(Boolean),current:p.period});
   }
   function periods(s){
     const years=unique(s.values.map(k=>k.slice(0,4)));
@@ -398,7 +402,7 @@ const Resale=(()=>{
       <div>${s.values.filter(v=>v.startsWith(year)).slice().reverse().map(v=>btn('res-time',Number(v.slice(5))+' 月','chip '+(s.current===v?'on':''),v)).join('')}</div>
     </div>`).join('');
   }
-  async function action(act,k){
+  async function action(act,k,el){
     const p=page();
     switch(act){
       case 'step-qty':step(k);break;
@@ -406,11 +410,17 @@ const Resale=(()=>{
       case 'res-sold':openHub('sold',p.period,p.ip);break;
       case 'res-item':
         if(sheet())closeSheet(true);
-        if(thing(k)&&!thing(k).deleted)push({type:'selling',id:k});break;
+        if(thing(k)&&!thing(k).deleted){
+          const focus=el?.dataset.sale||'';
+          push({type:'selling',id:k,focus});
+          const selected=focus&&$('.chosen-deal',main);
+          if(selected&&selected.offsetTop+selected.offsetHeight>main.clientHeight-110)
+            main.scrollTop=Math.max(0,selected.offsetTop-90);
+        }break;
       case 'res-mode':
         if(k===p.mode)break;
         p.mode=k;p.limit=36;render(0);Motion.refresh($('#dealResults',main));break;
-      case 'res-clear':p.ip='';p.period='';p.q='';p.limit=36;render(0);break;
+      case 'res-clear':p.ip='';p.period='';p.q='';p.review='';p.limit=36;render(0);break;
       case 'res-no-ip':p.ip='';render(0);break;
       case 'res-period':openPeriod();break;
       case 'res-time':closeSheet();period(k);break;
@@ -437,5 +447,6 @@ const Resale=(()=>{
       case 'res-remove':remove();break;
     }
   }
-  return {quantityLine,avgLine,badge,allQty,myRow,statsLink,detailAction,dealPage,itemPage,quotePage,footer,input,back,periods,action};
+  return {quantityLine,avgLine,badge,allQty,myRow,detailAction,dealPage,itemPage,quotePage,footer,input,back,periods,action,
+    openHub,money,signed,thumb,nameOf};
 })();

@@ -52,7 +52,7 @@ function editorBack(){
   confirmBox('放弃这次编辑？','尚未保存的改动和新选的图片会被丢弃。','放弃编辑',discardEditor,true);
 }
 function resetSplit(x) {
-  x.group='';x.fen=null;x.priceNote='';
+  x.group='';x.fen=null;x.priceNote='';delete x.groupCost;
   S.edit.price='';
   queueDraft();render();
 }
@@ -81,7 +81,8 @@ async function saveEdit(next=false,confirmed=false) {
     const old=thing(x.id);
     if(['ip','fen','day','channel','detail'].some(k=>x[k]!==old[k])) {
       const count=S.db.items.filter(a=>a.group===x.group).length;
-      confirmBox('同步这笔合购？','谷价、IP、日期和渠道会同步到同单的 '+count+' 条记录。','同步保存',()=>saveEdit(next,true));
+      const warn=x.fen!==old.fen&&old.groupCost!==undefined?'改动合购总价会取消手动分摊，按件数重新估算。':'';
+      confirmBox('同步这笔合购？','谷价、IP、日期和渠道会同步到同单的 '+count+' 条记录。'+warn,'同步保存',()=>saveEdit(next,true));
       return;
     }
   }
@@ -233,7 +234,11 @@ function purge(id) {
   const n=id?1:S.db.items.length-S.active.length;
   confirmBox(id?'彻底删除这条记录？':'清空回收站？',
    `将永久移除 ${n} 条已删除的记录。只在这些记录里使用的本机图片也会清理，此操作无法撤销。`,'彻底删除',async()=>{
-    await commit(db=>{db.items=db.items.filter(x=>!x.deleted||(id&&x.id!==id));},{clean:true});
+    await commit(db=>{
+      const affected=new Set(db.items.filter(x=>x.group&&x.deleted&&(!id||x.id===id)).map(x=>x.group));
+      db.items=db.items.filter(x=>!x.deleted||(id&&x.id!==id));
+      for(const x of db.items)if(affected.has(x.group))delete x.groupCost;
+    },{clean:true});
     if(id)popPage();else render();
     toast('已彻底删除');
   },true);

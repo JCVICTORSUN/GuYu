@@ -6,17 +6,18 @@ const assert=require('node:assert/strict'),Zip=require('jszip'),meta=require('..
 const sha=data=>crypto.createHash('sha256').update(data).digest('hex');
 const types={js:'text/javascript',svg:'image/svg+xml',webp:'image/webp',css:'text/css',json:'application/json',png:'image/png',wasm:'application/wasm',html:'text/html'};
 (async()=>{
- const previous=await Zip.loadAsync(fs.readFileSync(process.env.GUYU_PREVIOUS_PWA||path.resolve(__dirname,'../release/GuYu-PWA-1.3.0.zip')));
+ const previous=await Zip.loadAsync(fs.readFileSync(process.env.GUYU_PREVIOUS_PWA||path.resolve(__dirname,'../release/GuYu-PWA-1.4.0.zip')));
  const old=new Map();
  for(const file of Object.keys(previous.files))old.set(file,await previous.file(file).async('nodebuffer'));
  const now=new Map(Object.keys(meta.files).map(f=>[f,fs.readFileSync(path.join(__dirname,'../dist',f))]));
  const next=new Map(now),html=next.get('index.html');
  next.set('index.html',Buffer.from(html.toString().replace('<body>','<body data-localtest="ok">')));
  next.set('sw.js',Buffer.from(next.get('sw.js').toString().replace(meta.version,meta.version+'-next')
-    .replace(sha(html),sha(next.get('index.html'))).replace('"code":10','"code":11').replace('"version":"1.4.0"','"version":"1.4.1"')));
+    .replace(sha(html),sha(next.get('index.html'))).replace('"code":13','"code":14').replace('"version":"1.4.1"','"version":"1.4.2"')));
  let current=old;
  const server=http.createServer((req,res)=>{
    const file=new URL(req.url,'http://127.0.0.1').pathname.slice(1)||'index.html';
+   if(['api/guyu/v1/first-open','api/guyu/v1/metric'].includes(file)&&req.method==='POST'){req.resume();res.writeHead(200,{'Content-Type':'application/json'});res.end('{"ok":true}');return;}
    const data=current.get(file)||old.get(file);
    if(!data){res.writeHead(404);res.end();return;}
    res.writeHead(200,{'Content-Type':types[file.split('.').pop()],'Cache-Control':'no-store','Content-Length':data.length});
@@ -29,8 +30,17 @@ const types={js:'text/javascript',svg:'image/svg+xml',webp:'image/webp',css:'tex
   b=await launch();const ctx=await b.newContext(viewport(393,852)),p=await ctx.newPage();
   p.setDefaultTimeout(18000);
   const errors=[],writes=[];
-  p.on('request',r=>{if(/^https?:/.test(r.url())&&(r.method()!=='GET'||!r.url().startsWith(url)))writes.push(r.url());});
-  p.on('pageerror',e=>errors.push(e.message));
+
+  p.on('request',r=>{if(/^https?:/.test(r.url())&&((r.method()!=='GET'&&!r.url().startsWith(url+'api/guyu/v1/'))||!r.url().startsWith(url)))writes.push(r.url());});
+  p.on('pageerror',e=>{
+    // WebKit can terminate a legacy 1.4.0 beacon on navigation. This can
+    // only apply to the old script, never the candidate or other exceptions.
+    const oldScript=Object.keys(previous.files).find(k=>/^app-.*[.]js$/.test(k));
+    if(engine==='webkit'&&oldScript&&!now.has(oldScript)&&e.stack?.includes(oldScript+':')&&e.stack.includes('endSession')&&e.message.includes('/api/guyu/v1/metric due to access control checks.')){
+      console.log('Previous build discarded its legacy unload beacon');return;
+    }
+    errors.push(e.message);
+  });
   const idle=()=>p.waitForFunction(()=>typeof S!=='undefined'&&S.ready&&!S.busy&&!S.locked&&!!navigator.serviceWorker.controller);
   const btn=(n,k)=>p.locator('button:not([inert] *)[data-act="'+n+'"]'+(k==null?'':'[data-key="'+k+'"]')).first();
   const click=async(n,k)=>{await btn(n,k).click();await idle();};
@@ -60,12 +70,12 @@ const types={js:'text/javascript',svg:'image/svg+xml',webp:'image/webp',css:'tex
     await click('pwa-update');const load=p.waitForEvent('load');await btn('confirm').click();await load;
   }
   await checkData();assert(await p.evaluate('typeof Updates!=="undefined"'));
-  console.log('PASS previous -> 1.4.0 kept exact ledger, nickname, layout, revision and readable photo',engine);
+  console.log('PASS previous -> 1.4.1 kept exact ledger, nickname, layout, revision and readable photo',engine);
   await p.waitForTimeout(1900);
   await p.evaluate(()=>localStorage.setItem('guyu:update:1',JSON.stringify({checked:Date.now()-48*3600000,auto:true})));
   current=next;await p.evaluate('Updates.schedule()');await swWait();
   await p.waitForSelector('.sheet-software-update button[data-act=update-go]');
-  assert.match(await p.locator('.sheet-software-update').innerText(),/1\.4\.1/);
+  assert.match(await p.locator('.sheet-software-update').innerText(),/1\.4\.2/);
   await click('close');
   const mark=await p.evaluate(()=>localStorage.getItem('guyu:update:1'));
   assert(JSON.parse(mark).defer>0);

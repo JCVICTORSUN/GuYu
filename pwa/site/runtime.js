@@ -17,8 +17,7 @@ const shortDate=(day,full=false)=>day?(full?day.replaceAll('-','.'):day.slice(2)
 const shortStatus=x=>M.owing(x)?'待补尾款':x.status||'待确认';
 const statusText=(s)=>s==='?'?'待确认':s;
 const channelText=(s)=>s==='?'?'未填渠道':s;
-const fileImg=(v,full=false)=>S.demo ? samplePath(v) : `/${full?'p':'t'}/${v}.webp`;
-const pathImg=(key,alt,cls='',full=false,eager=false)=>key?`<img class="${cls}" alt="${h(alt)}" draggable="false" loading="${eager?'eager':'lazy'}" decoding="async" src="${fileImg(key,full)}">`:'';
+const pathImg=(key,alt,cls='',full=false,eager=false)=>key?`<img class="${cls}" alt="${h(alt)}" draggable="false" loading="${eager?'eager':'lazy'}" decoding="async" ${S.demo?'src="'+samplePath(key)+'"':'data-local-pic="'+h(key)+'" data-original="'+(full?1:0)+'"'}>`:'';
 function blankSession(){return {
  demo:false,nickname:"",guided:false,accepted:false,shortcut:"",missing:0,
  db:null,idx:null,rev:'',active:[],hidden:false,layout:'grid',lastBackup:'',prior:false,draft:null,
@@ -207,7 +206,7 @@ function screenContent(p){
   const limit=p.limit||28;
   const list=p.type==='home'||p.type==='results'?itemsFor(p):[];
   const views={welcome:welcomeView,guide:guideView,home:collectionView,results:collectionView,library:libraryView,stats:statsView,me:meView,item:itemView,edit:editView,trash:trashView,deals:Resale.dealPage,selling:Resale.itemPage,quote:Resale.quotePage};
-  return {html:views[p.type](p,list,limit),limit,list};
+  return {html:p.type==='review'?SalesReview.screen(p):views[p.type](p,list,limit),limit,list};
 }
 function render(y=main.scrollTop,entry='') {
   Pager.reset();
@@ -224,10 +223,11 @@ function render(y=main.scrollTop,entry='') {
   syncJump();
   Pager.sync();
   Motion.reveal(main,entry);
+  GuShell.sync();
 }
 function syncJump(){
   const el=$('#jump');
-  const needed=!['guide','welcome'].includes(page()?.type) && main.scrollTop>Math.max(560,main.clientHeight*.94) && !S.photo && !sheet() && !S.edit;
+  const needed=!['guide','welcome','review'].includes(page()?.type) && main.scrollTop>Math.max(560,main.clientHeight*.94) && !S.photo && !sheet() && !S.edit;
   if(needed&&!el.firstChild)el.innerHTML=iconBtn('jump-top','ArrowUp','返回顶部','float-top','',20);
   else if(!needed&&el.firstChild)el.innerHTML='';
 }

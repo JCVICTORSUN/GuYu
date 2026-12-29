@@ -1,9 +1,205 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>谷屿管理端</title>
-<style>body{font-family:system-ui,sans-serif;background:#effaff;color:#092d52;margin:0;padding:24px}main{max-width:980px;margin:auto}section{background:#fff;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 8px 28px #8acff733}button{border:0;border-radius:12px;background:#16a8ee;color:white;padding:10px 16px;font-weight:700;margin:4px}input,textarea,select{padding:10px;border:1px solid #c8e8f6;border-radius:12px}input{width:320px}textarea{width:min(100%,650px);min-height:70px;display:block;margin-top:8px}pre{white-space:pre-wrap;background:#f7fcff;padding:12px;border-radius:12px}.feedback{border-top:1px solid #dcecf5;padding:14px 0}.muted{color:#5d7990}</style>
-<main><h1>谷屿管理端</h1><p class="muted">只保存下载汇总、匿名打开与粗粒度会话统计和用户主动发送的反馈。账本、照片、金额和用户名不会进入这里。</p><section><input id=t placeholder="管理员令牌" type=password><button onclick="loadData()">加载数据</button><span id=msg></span></section><section id=summary>尚未加载</section><section><h2>最近反馈</h2><div id=feedback>尚未加载</div></section></main>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>谷屿管理端</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--fg:#132e4c;--muted:#536f87;--blue:#006aa8;--line:#e0edf5;--accent:#33c3ff;color:var(--fg);background:#eff6fb;font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 7% 0,#c4f4ff,transparent 47%),radial-gradient(ellipse at 98% 0,#dae8ff,transparent 46%);background-repeat:no-repeat;background-size:100% 600px}
+main{max-width:1060px;margin:auto;padding:40px 24px 75px}
+header,.heading,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{justify-content:flex-start;margin-bottom:24px}
+.logo{display:grid;place-items:center;background:linear-gradient(145deg,#32caff,#167be1);width:52px;height:52px;box-shadow:0 5px 18px #338fd426;border-radius:17px}
+.logo svg{width:36px;stroke:white;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:.04em}h2{font-size:18px}p{overflow-wrap:anywhere}
+small,.muted,label,summary,footer{color:var(--muted);font-size:13px}footer{margin:22px 6px}
+.panel,.tile{background:#ffffffeb;border:1px solid #fff;border-radius:21px;padding:22px;box-shadow:0 6px 24px #2867950b;min-width:0}
+.panel{margin:16px 0}.heading{margin-bottom:14px}
+button,input,select,textarea{font:inherit;min-width:0;border-radius:12px;padding:11px 14px;line-height:1.45;border:1px solid #cfe1ef;color:var(--fg);background:white}
+button,summary,select{cursor:pointer}button{background:#0478bf;color:white;border-color:transparent;font-weight:650;white-space:nowrap}
+button:hover{background:#015d99}button:disabled{opacity:.55;cursor:wait}
+.secondary{background:#e4f5ff;color:var(--blue)}.secondary:hover{background:#d2edff}
+:focus-visible{outline:3px solid #33c3ff70;outline-offset:2px}
+form.row{flex-wrap:nowrap;gap:10px;margin-top:8px}input{flex:1;width:100%}
+.actions{justify-content:flex-start;gap:10px}#msg{min-height:20px}#msg.bad,.bad{color:#a23539}#login small{display:block;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{padding:20px}.tile b{display:block;font-size:clamp(22px,2.5vw,29px);margin:8px 0;line-height:1.25;letter-spacing:-.03em;overflow-wrap:anywhere}
+.tile.focus{background:linear-gradient(125deg,#d5f6ff,#e8f1ff);border-color:#fff}.tile.focus b{color:#0068a2}
+.tilespan{grid-column:span 2}.platforms{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.platform{background:#f3f8fc;border-radius:16px;padding:16px;min-width:0}
+.platform.pwa{background:#ecf9ff}.platform h3{margin:0;font-size:16px}
+#personal{padding:15px 16px;border:1px solid #d7eafa;border-radius:16px;margin-top:12px;background:#f8fcff}
+#personal .numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-top:10px}
+#personal .numbers b{display:block;overflow-wrap:anywhere;color:#075b87;font-variant-numeric:tabular-nums}
+#personal p{margin-top:6px}
+.platform .row{gap:8px}.platform .row+.row{margin-top:6px}.platform .row b{overflow-wrap:anywhere}
+.platform .row:last-child{margin-top:10px;padding-top:10px;border-top:1px solid #dce9f0;font-size:13px}
+.tag{color:#086ca1;border-radius:8px;background:#d9f1ff;padding:3px 8px;font-weight:600;font-size:12px}
+.track{margin:12px 0 15px;height:6px;border-radius:10px;overflow:hidden;background:#dce9f4}
+.track i{background:#398ce5;display:block;height:100%;border-radius:inherit}.pwa i{background:#16b2dd}
+.note{margin-top:14px;line-height:1.8}details{margin-top:14px}pre{padding:14px;background:#f4f8fb;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:14px}
+article{padding:16px 0;border-top:1px solid var(--line)}article:last-child{padding-bottom:0}
+article p{white-space:pre-wrap;margin:12px 0}textarea{resize:vertical;min-height:86px;display:block;width:100%;margin-bottom:10px}
+select{max-width:100%}.row .muted{flex-shrink:1}
+@media(max-width:780px){main{padding:22px 14px 54px}.panel,.tile{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.platforms{grid-template-columns:1fr}h1{font-size:22px}.logo{width:46px;height:46px}header{margin-bottom:18px}.row{gap:8px}}
+@media(max-width:480px){.row input{width:100%}button,input,select,textarea{font-size:16px;padding:10px 11px}form.row{display:grid;grid-template-columns:minmax(0,1fr) auto}form.row .secondary{grid-column:1/-1}.tile{padding:14px;border-radius:17px}.tile small{font-size:12px}.tile b{font-size:21px}.heading{gap:6px}header{gap:10px}header .muted{font-size:12px}.platform{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M6 29h28M10 23v-7m10 7V7m10 16V12"/></svg></span><div><h1>谷屿管理端</h1><p class="muted">使用统计与反馈 · 仅管理员可查看</p></div></header>
+<section class="panel" id="login">
+<div class="heading"><h2>管理访问</h2><span id="msg" role="status" class="muted" aria-live="polite">尚未加载</span></div>
+<label for="t">管理员令牌</label>
+<form class="row" id="loginForm" autocomplete="off">
+<input id="t" type="password" placeholder="在这里粘贴令牌" autocomplete="off" spellcheck="false" autocapitalize="none" required>
+<button type="submit" id="load">加载数据</button>
+<button type="button" class="secondary" id="lock" hidden>退出</button>
+</form>
+<small>令牌只填在这个输入框里，请勿放入网址或截图。刷新页面后需要重新输入。</small>
+</section>
+<div id="content" hidden>
+<section id="summary" aria-label="累计概览" class="grid"></section>
+<section class="panel" id="distribution">
+<div class="heading"><h2>平台对比</h2><span class="muted">按会话开始次数计算占比</span></div>
+<div id="platforms" class="platforms"></div>
+<div id="personal" aria-label="Android 自用版"></div>
+<p class="muted note" id="pwaStatus"></p>
+<p class="muted note">总时长累加已收到的结束记录，平均时长按已结束次数计算。公开版从 1.4.1 起和自用版一样按实际前台毫秒数记录。旧版 1.4.0 按 30 秒向下取整，单次最多 1 小时。会话次数无法换算成用户人数。</p>
+<details id="legacy" hidden><summary>旧版时长为什么偏低？</summary><p class="muted note" id="legacyStatus"></p></details>
+<details><summary>查看汇总数据和版本分布</summary><pre id="raw"></pre></details>
+</section>
+<section class="panel"><div class="heading"><h2>最近反馈</h2><span class="muted" id="feedbackCount"></span></div><div id="feedback"></div></section>
+</div>
+<footer>管理端不读取本地账本、照片、金额或昵称。反馈区只显示用户主动提交的内容。时间按北京时间显示。</footer>
+</main>
 <script>
-const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-async function api(path,options={}){const token=document.querySelector('#t').value;const headers={authorization:'Bearer '+token,'content-type':'application/json',...(options.headers||{})};const r=await fetch(path,{...options,headers});if(!r.ok)throw Error('鉴权失败或服务不可用');return r.json()}
-async function reply(id){const text=document.querySelector('[data-reply="'+id+'"]')?.value||'';const state=document.querySelector('[data-state="'+id+'"]')?.value||'working';await api('/admin/api/feedback/reply',{method:'POST',body:JSON.stringify({id,reply:text,state})});await loadData()}
-async function loadData(){try{const s=await api('/admin/api/summary');summary.innerHTML='<b>完整下载 '+s.downloads+'　首次打开 '+s.firstOpens+'　会话 '+(s.sessionsStarted||0)+'　平均会话 '+(s.avgSessionSeconds||0)+' 秒　反馈 '+s.feedbacks+'</b><pre>'+esc(JSON.stringify(s,null,2))+'</pre>';const f=await api('/admin/api/feedback');feedback.innerHTML=f.items.map(x=>'<article class="feedback"><b>'+esc(x.submittedAt)+' · '+esc(x.platform)+' · '+esc(x.version)+' · '+esc(x.state)+'</b><p>'+esc(x.text)+'</p><p class="muted">'+(x.reply?'当前回复：'+esc(x.reply):'尚未回复')+'</p><select data-state="'+esc(x.id||'')+'"><option>working</option><option>done</option><option>expired</option></select><textarea data-reply="'+esc(x.id||'')+'" placeholder="写给用户的回复">'+esc(x.reply||'')+'</textarea><button onclick="reply(\''+esc(x.id||'')+'\')">保存回复</button></article>').join('')||'暂无反馈';msg.textContent=' 已更新'}catch(e){summary.textContent=e.message;msg.textContent=''}}
+'use strict';
+const $=id=>document.getElementById(id);
+const names={pwa:'PWA 网页端',android:'Android 安卓端'},categories={idea:'功能建议',bug:'遇到问题',like:'好用之处',other:'其他'};
+const states={new:'已收到',working:'处理中',done:'已处理',expired:'已清理'};
+const fmt=n=>Number(n||0).toLocaleString('zh-CN');
+const date=iso=>iso&&Number.isFinite(Date.parse(iso))?new Date(iso).toLocaleString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'}):'暂无';
+function duration(v){
+ const n=Math.max(0,Math.round((Number(v)||0)*1000)),h=Math.floor(n/3600000),m=Math.floor(n%3600000/60000),s=(n%60000)/1000;
+ return [h?fmt(h)+' 小时':'',m?m+' 分':'',s||!n?fmt(s)+' 秒':''].filter(Boolean).join(' ');
+}
+function el(tag,label,cls=''){
+ const node=document.createElement(tag);
+ if(label!==undefined)node.textContent=String(label);
+ if(cls)node.className=cls;
+ return node;
+}
+let version=0,busy=false;
+function message(label,bad=false){$('msg').textContent=label;$('msg').className=bad?'muted bad':'muted';}
+function clear(){
+ version++;$('content').hidden=true;$('lock').hidden=true;$('load').textContent='加载数据';
+ for(const id of ['feedback','summary','raw','platforms','pwaStatus','personal','legacyStatus','feedbackCount'])$(id).replaceChildren();
+ $('legacy').hidden=true;
+ message('尚未加载');
+}
+async function api(path,options={}){
+ const token=$('t').value.trim();
+ if(!token||/\s|:\/\//.test(token))throw Error('请在输入框中填写令牌原文，不要粘贴链接。');
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
+ try{
+  const r=await fetch('/admin/api/'+path,{...options,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctrl.signal,headers:{authorization:'Bearer '+token,'content-type':'application/json'}});
+  if(r.status===401)throw Error('管理员令牌不正确，请检查后重试。');
+  if(!r.ok)throw Error('管理服务暂时不可用，请稍后重试。');
+  const result=await r.json();if(!result.ok)throw Error('读取失败，请稍后重试。');return result;
+ }finally{clearTimeout(timer);}
+}
+function tile(title,value,detail,cls=''){
+ const div=el('div',undefined,'tile '+cls);
+ div.append(el('span',title,'muted'),el('b',value),el('small',detail));return div;
+}
+function platform(k,s,all){
+ const box=el('div',undefined,'platform '+k);box.dataset.platform=k;
+ const percent=all.sessionsStarted?Math.round(s.sessionsStarted*1000/all.sessionsStarted)/10:0;
+ function line(label,value,cls=''){
+  const row=el('div',undefined,'row');row.append(el('span',label,'muted'),el('b',value,cls));box.append(row);
+ }
+ const head=el('div',undefined,'row');head.append(el('h3',names[k]),el('span',percent+'%','tag'));box.append(head);
+ const track=el('div',undefined,'track'),bar=el('i');bar.style.width=percent+'%';track.append(bar);box.append(track);
+ line('首次打开',fmt(s.firstOpens));line('会话开始 / 已结束',fmt(s.sessionsStarted)+' / '+fmt(s.sessionsEnded));
+ line('总会话时长',duration(s.totalSessionSeconds));line('平均会话时长',s.sessionsEnded?duration(s.avgSessionSeconds):'—');
+ line('最近会话',date(s.lastSessionAt));return box;
+}
+function showPersonal(p){
+ const box=$('personal'),head=el('div',undefined,'row');
+ head.append(el('b','Android 自用版'),el('span','已计入 Android 和总计','tag'));
+ box.replaceChildren(head);
+ if(!p.sessionsStarted&&!p.sessionsEnded){
+  box.append(el('p','还没收到自用版会话。安装支持会话计时的自用版后打开再切到后台，联网后刷新即可查看。','muted'));return;
+ }
+ const numbers=el('div',undefined,'numbers');
+ for(const [k,v] of [['会话开始 / 已结束',fmt(p.sessionsStarted)+' / '+fmt(p.sessionsEnded)],['总会话时长',duration(p.totalSessionSeconds)],['平均会话时长',p.sessionsEnded?duration(p.avgSessionSeconds):'—'],['最近收到',date(p.lastSessionAt)]]){
+  const cell=el('div');cell.append(el('small',k),el('b',v));numbers.append(cell);
+ }
+ box.append(numbers);
+}
+function summary(s){
+ if(!Number.isSafeInteger(s.totalSessionMs)||!Number.isFinite(s.totalSessionSeconds)||!s.platformStats||!s.personalStats)throw Error('统计服务仍是旧版本，暂时无法读取总时长。');
+ $('summary').replaceChildren(
+  tile('总会话时长',duration(s.totalSessionSeconds),'累计 '+fmt(s.totalSessionSeconds)+' 秒 · 已结束 '+fmt(s.sessionsEnded)+' 次','focus tilespan'),
+  tile('平均会话时长',s.sessionsEnded?duration(s.avgSessionSeconds):'—','按已结束会话计算'),
+  tile('会话次数',fmt(s.sessionsStarted),'按开始次数累计'),
+  tile('下载记录',fmt(s.downloads),'收到的下载事件'),
+  tile('首次打开',fmt(s.firstOpens),'按首次打开标识去重'),
+  tile('PWA 会话',fmt(s.platformStats.pwa.sessionsStarted),'含 iPhone 等浏览器'),
+  tile('用户反馈',fmt(s.feedbacks),'累计提交条数')
+ );
+ $('platforms').replaceChildren(platform('android',s.platformStats.android,s),platform('pwa',s.platformStats.pwa,s));
+ showPersonal(s.personalStats);
+ $('legacy').hidden=!s.legacyEnds;
+ $('legacyStatus').textContent='旧版共 '+fmt(s.legacyEnds)+' 次结束，上报 '+duration(s.legacyReportedMs/1000)+'。不足 30 秒的部分已被旧客户端舍去，无法精确恢复。'+(s.legacyPaired?'其中 '+fmt(s.legacyPaired)+' 次可按服务器收件时间粗估为 '+duration(s.legacyEstimatedMs/1000)+'，这部分原报 '+duration(s.legacyMatchedMs/1000)+'。网络延迟会影响估算，估值不计入总时长。':'');
+ const w=s.platformStats.pwa;
+ $('pwaStatus').textContent=(w.sessionsStarted||w.sessionsEnded?'已收到 PWA 会话。':'目前还没收到 PWA 会话。')+'PWA 包括添加到主屏幕的网页和普通浏览器，不能单独区分 iPhone。';
+ $('raw').textContent=JSON.stringify(s,null,2);
+}
+function feedback(items){
+ $('feedbackCount').textContent='最近 '+fmt(items.length)+' 条，最多 200 条';
+ const list=$('feedback');list.replaceChildren();
+ if(!items.length){list.textContent='暂无反馈';return;}
+ for(const item of items){
+  const a=el('article'),head=el('div',undefined,'row'),end=el('div',undefined,'row');
+  head.append(el('b',categories[item.category]||'反馈'),el('span',[date(item.submittedAt),names[item.platform]||'其他',item.version].join(' · '),'muted'));
+  const select=el('select');select.setAttribute('aria-label','反馈状态');
+  for(const [k,label] of Object.entries(states)){const opt=el('option',label);opt.value=k;select.append(opt);}
+  select.value=item.state||'new';
+  const text=el('textarea');text.value=item.reply||'';text.placeholder='写给用户的回复';text.setAttribute('aria-label',text.placeholder);text.maxLength=4000;
+  const save=el('button','保存回复'),status=el('small');status.setAttribute('role','status');
+  save.onclick=async()=>{
+   if(save.disabled)return;save.disabled=true;const v=version;status.textContent='正在保存…';
+   if(select.value==='new'&&text.value.trim())select.value='working';
+   try{
+    await api('feedback/reply',{method:'POST',body:JSON.stringify({id:item.id,reply:text.value,state:select.value})});
+    if(v===version)status.textContent='已保存';
+   }catch(e){if(v===version)status.textContent=e.message;}
+   finally{save.disabled=false;}
+  };
+  end.append(select,status,save);a.append(head,el('p',item.text),text,end);list.append(a);
+ }
+}
+async function loadData(){
+ if(busy)return;busy=true;clear();const v=version;
+ $('load').disabled=true;message('正在读取…');
+ try{
+  const s=await api('summary');if(v!==version)return;
+  summary(s);$('content').hidden=false;$('lock').hidden=false;$('load').textContent='刷新数据';
+  message('更新于 '+date(new Date().toISOString()));
+  try{const f=await api('feedback');if(v===version)feedback(f.items);}
+  catch{if(v===version)$('feedback').textContent='反馈暂未加载，请刷新重试。';}
+ }catch(e){if(v===version){clear();message(e.message||'加载失败，请稍后重试。',true);}}
+ finally{busy=false;$('load').disabled=false;}
+}
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();loadData();});
+$('t').addEventListener('input',clear);
+function lock(){clear();$('t').value='';}
+$('lock').onclick=()=>{lock();$('t').focus();};
+window.addEventListener('pagehide',lock);
 </script>
+</body>
+</html>

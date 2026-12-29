@@ -21,6 +21,15 @@ function sampleData(){
     ...M.newItem('gift'+(n+1)),...r,ip:series[titles.indexOf(r.ip)].id,
     pics:[String(n+1).padStart(64,'0')]
   }));
+  // Illustrative resale entries are isolated in the read-only sample.
+  const examples=[
+    [0,'2026-12-23',3600,'闲鱼',0],[1,'2026-12-13',4100,'QQ群',800],
+    [2,'2026-11-16',2800,'闲鱼',0],[3,'2026-09-21',3500,'线下',0],
+    [4,'2026-06-26',2500,'QQ群',0],[7,'2026-04-18',2980,'闲鱼',0]
+  ];
+  for(const [i,day,fen,platform,post] of examples)
+    M.putTrade(items[i],'sales',{id:'demosale'+i,day,qty:1,fen,platform,post,ship:'extra',
+      fee:platform==='闲鱼'?M.xianyuFee(fen):0,buyerPost:0,note:''});
   return M.validate({schema:1,series,items});
 }
 let personalSession=null;
@@ -55,7 +64,7 @@ function sampleNav(){
   const nav=(key,icon,name)=>btn('tab',ic(icon,22)+`<span>${name}</span>`,'nav-item '+(S.tab===key?'chosen':''),key,name,S.tab===key?'aria-current="page"':'');
   return `<nav class="glass-nav sample-nav">${nav('home','Home','首页')}${nav('library','LibraryBig','IP 库')}${nav('stats','ChartColumn','统计')}</nav>`;
 }
-const sampleActions=new Set(('back jump-top close tab layout eye metric thing ip lib-mode ip-sort apply-ip-sort ip-stats search end-search clear-query sort apply-sort state filter filter-period filter-channel filter-status toggle-filter set-period date-from date-to filter-reset filter-ok unset reset more see go-image hide-photo photo-step zoom filter-ip stats-ip choose-ip date-choose date-written date-step period year-step year-pick period-choose stat-list rank more-ranks rank-detail stats-reset exit-sample col-roles col-role-more col-role-choose col-role-missing col-role-direct col-role-none col-filter-pay col-basis col-deposit col-owing').split(' '));
+const sampleActions=new Set(('back jump-top close tab layout eye metric thing ip lib-mode ip-sort apply-ip-sort ip-stats search end-search clear-query sort apply-sort state filter filter-period filter-channel filter-status toggle-filter set-period date-from date-to filter-reset filter-ok unset reset more see go-image hide-photo photo-step zoom filter-ip stats-ip choose-ip date-choose date-written date-step period year-step year-pick period-choose stat-list rank more-ranks rank-detail stats-reset exit-sample col-roles col-role-more col-role-choose col-role-missing col-role-direct col-role-none col-filter-pay col-basis col-deposit col-owing res-sold res-item res-period res-time res-no-ip res-more res-clear res-help review-open review-sort review-order review-no-ip review-ip review-board review-expand review-period review-metric review-sales review-buys').split(' '));
 function sampleCanRun(act,k){
   return sampleActions.has(act)&&(act!=='tab'||['home','library','stats'].includes(k));
 }

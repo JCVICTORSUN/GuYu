@@ -207,7 +207,7 @@ function screenContent(p){
   const limit=p.limit||28;
   const list=p.type==='home'||p.type==='results'?itemsFor(p):[];
   const views={welcome:welcomeView,guide:guideView,home:collectionView,results:collectionView,library:libraryView,stats:statsView,me:meView,item:itemView,edit:editView,trash:trashView,deals:Resale.dealPage,selling:Resale.itemPage,quote:Resale.quotePage};
-  return {html:views[p.type](p,list,limit),limit,list};
+  return {html:p.type==='review'?SalesReview.screen(p):views[p.type](p,list,limit),limit,list};
 }
 function render(y=main.scrollTop,entry='') {
   Pager.reset();
@@ -227,7 +227,7 @@ function render(y=main.scrollTop,entry='') {
 }
 function syncJump(){
   const el=$('#jump');
-  const needed=!['guide','welcome'].includes(page()?.type) && main.scrollTop>Math.max(560,main.clientHeight*.94) && !S.photo && !sheet() && !S.edit;
+  const needed=!['guide','welcome','review'].includes(page()?.type) && main.scrollTop>Math.max(560,main.clientHeight*.94) && !S.photo && !sheet() && !S.edit;
   if(needed&&!el.firstChild)el.innerHTML=iconBtn('jump-top','ArrowUp','返回顶部','float-top','',20);
   else if(!needed&&el.firstChild)el.innerHTML='';
 }

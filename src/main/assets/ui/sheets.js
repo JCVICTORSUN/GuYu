@@ -10,6 +10,7 @@ function pickerResults(s){
     </div>${ipRows(s.q,'all','recent',true,s.selected)}`;
 }
 function sheetContent(s) {
+  if(s.type.startsWith('review-'))return SalesReview.sheetContent(s);
   if(s.type.startsWith('col-'))return Collection.sheets(s);
   if(s.type==='software-update')return Updates.content(s);
   switch(s.type) {
@@ -19,7 +20,7 @@ function sheetContent(s) {
     case 'own-list':return [ownList[0],infoList(ownList)];
     case 'share-list':return [shareList[0],infoList(shareList)];
     case 'rename':return ['修改用户名',renameForm()];
-    case 'feedback':case 'support-list':case 'support-detail':return Telemetry.content(s);
+    case 'feedback':case 'support-list':case 'support-detail':case 'support-time':return Telemetry.content(s);
     case 'sort': return ['下单与价格排序',Object.entries(M.SORTS).map(([v,label])=>option('apply-sort',v,label,page().f.sort===v)).join('')];
     case 'ip-sort':return ['IP 排序',Object.entries(ipSorts).map(([v,label])=>option('apply-ip-sort',v,label,page().sort===v)).join('')];
     case 'filter':return ['筛选谷子',filterSheet(s)];
@@ -43,11 +44,12 @@ function sheetContent(s) {
        <div class="dialog-actions">${btn('forget-draft','丢弃草稿','outline red')}${btn('resume','继续编辑','primary')}</div>`];
     case 'previous':return ['恢复前的副本',`<p class="dialog-copy">上次恢复之前的记录和图片仍保存在本机。撤回恢复会替换当前所有记录，包括之后的修改。</p>
        ${btn('undo-restore','撤回上次恢复','primary wide')}${btn('drop-backup','清理旧副本','link-btn red wide')}`];
-    case 'sale-period':return ['按成交日期筛选',Resale.periods(s)];
+    case 'sale-period':return [page().type==='review'?'选择收支月份':'按成交日期筛选',Resale.periods(s)];
     case 'res-help':return ['出谷说明',`<div class="help-copy">
        <h3>挂单会减少库存吗？</h3><p>不会。可在多个平台分别记单件标价、数量和费用。所有挂单共用这款的剩余数量。请自行到相应平台调整商品，本应用只记录信息。</p>
        <h3>怎样记录部分售出？</h3><p>点挂单的「标记售出」，填本次售出的件数与成交总价。没挂单也能直接记录。成交后扣减库存，挂单最多保留剩余件数。全部售出后自动结束各平台挂单。</p>
-       <h3>怎样看实际收到多少钱？</h3><p>实收为商品成交总价加另收邮费，再减实际寄件费和手续费。包邮价不另加邮费。与谷价差额为实收减去已售件数对应的买入谷价，不含买入运费。合购或谷价待补时不估算差额。</p>
+       <h3>怎样看实际收到多少钱？</h3><p>实收为商品成交总价加另收邮费，再减实际寄件费和手续费。包邮价不另加邮费。金额下方显示实收减已售部分买入成本，绿色为赚，红色为亏。买入成本不含买入运费。</p>
+       <h3>为什么有估算？</h3><p>合购按同一单每款的件数分配总价，标有「估」。知道各款原价时，可在出谷详情点「调整分摊」。缺价和未付尾款仍计入实收，补全前不算盈亏。</p>
        <h3>记错了怎么办？</h3><p>点编辑可改价、下架或删除成交。删除成交会恢复库存，不会重新挂单。买入花费按实付日期统计，实收按成交日统计。</p>
     </div>`];
     case 'help':return ['记录与统计说明',`<div class="help-copy">
@@ -63,7 +65,7 @@ function sheetContent(s) {
        <h3>怎样看花费？</h3><p>统计只计人民币谷价，不含邮费和手续费。赠品可填 0 元。选择年份或月份后点“看明细”，也可以按 IP 或渠道看排行。旧备份的合购记录每组只计一次。</p>
        <h3>换手机怎么办？</h3><p>先点“我的 → 备份到本地”，再在新设备安装谷屿，选择“从备份恢复”。恢复会替换当前收藏。导出的 CSV 不含图片，不能用于恢复。ZIP 没有加密，请妥善保管。</p>
      </div>`];
-    case 'about':return ['关于谷屿',`<div class="about"><img src="logo.svg" alt=""><h2>谷屿</h2><p>1.4.0 · Android · 构建 11</p><b>开发者　JCVICTOR</b></div>
+    case 'about':return ['关于谷屿',`<div class="about"><img src="logo.svg" alt=""><h2>谷屿</h2><p>1.4.1 · Android · 构建 13</p><b>开发者　JCVICTOR</b></div>
       <div class="help-copy"><p>离线的谷子收藏手账。无需注册或登录。新用户从空白收藏开始，只读示例展示 3 部作品的 9 条实物收藏。界面图标使用 Lucide。</p>
       <p>联系开发者<br><span class="contact">${CONTACT}</span></p></div>
       ${btn('update-open',ic('RefreshCw',18)+'软件更新','outline wide')}
